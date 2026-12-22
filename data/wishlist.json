@@ -1419,24 +1419,6 @@
     "cover_url": null
   },
   {
-    "id": "watch-dogs-ps4",
-    "title": "Watch Dogs",
-    "year": 2014,
-    "platform": "PS4",
-    "category": "Third-Party & Rare",
-    "tags": [
-      "ubisoft",
-      "watch-dogs"
-    ],
-    "aliases": [],
-    "exclude_keywords": [
-      "watch dogs 2",
-      "legion",
-      "complete pack"
-    ],
-    "cover_url": null
-  },
-  {
     "id": "watch-dogs-2-ps4",
     "title": "Watch Dogs 2",
     "year": 2016,
@@ -1767,6 +1749,24 @@
     ],
     "aliases": [],
     "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "watch-dogs-ps4",
+    "title": "Watch Dogs",
+    "year": 2014,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "ubisoft",
+      "watch-dogs"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "watch dogs 2",
+      "legion",
+      "complete pack"
+    ],
     "cover_url": null
   }
 ]

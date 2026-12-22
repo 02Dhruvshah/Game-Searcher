@@ -7,6 +7,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
 FRONTEND_DIR = BASE_DIR / "frontend"
 WISHLIST_PATH = DATA_DIR / "wishlist.json"
+PURCHASED_PATH = DATA_DIR / "purchased.json"
 DB_PATH = DATA_DIR / "prices.db"
 
 FALLBACK_FX_RATES: Dict[str, float] = {

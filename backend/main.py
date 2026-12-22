@@ -9,6 +9,7 @@ import re
 import signal
 import uuid
 from contextlib import asynccontextmanager
+from datetime import date
 from typing import Any, Dict, List, Optional
 
 import httpx
@@ -23,6 +24,7 @@ from .config import (
     CEX_ALGOLIA_URL,
     DEFAULT_HEADERS,
     FRONTEND_DIR,
+    PURCHASED_PATH,
     STORE_METADATA,
     WISHLIST_PATH,
 )
@@ -32,6 +34,7 @@ from .insights import generate_smart_insights
 from .matcher import strip_accents
 from .models import (
     Platform,
+    PurchaseCreateRequest,
     QuickSearchResponse,
     ScrapedItem,
     ScrapeProgress,
@@ -63,6 +66,14 @@ def save_wishlist(entries: List[WishlistEntry]) -> None:
     WISHLIST_PATH.parent.mkdir(parents=True, exist_ok=True)
     WISHLIST_PATH.write_text(
         json.dumps([e.model_dump() for e in entries], indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+
+def save_purchased(items: List[Dict[str, Any]]) -> None:
+    PURCHASED_PATH.parent.mkdir(parents=True, exist_ok=True)
+    PURCHASED_PATH.write_text(
+        json.dumps(items, indent=2, ensure_ascii=False),
         encoding="utf-8",
     )
 
@@ -183,6 +194,97 @@ async def get_purchased() -> Dict[str, Any]:
 
     items = load_purchased(db=db)
     return {"count": len(items), "items": items}
+
+
+@app.post("/api/purchased")
+async def add_purchased_item(req: PurchaseCreateRequest) -> Dict[str, Any]:
+    """Mark a disc as purchased/collected: save to data/purchased.json & SQLite and move out of active wishlist."""
+    from .export_snapshot import _normalize_purchased_record, load_purchased
+
+    async with _wishlist_lock:
+        entries = load_wishlist()
+        wish_match = next((e for e in entries if e.id == req.id), None)
+
+        title = (req.title or (wish_match.title if wish_match else "")).strip()
+        if not title:
+            raise HTTPException(status_code=400, detail="Game title is required")
+        platform = req.platform or (wish_match.platform if wish_match else "PS4")
+
+        raw_record: Dict[str, Any] = {
+            "id": req.id,
+            "title": title,
+            "platform": platform,
+            "purchase_price_inr": req.purchase_price_inr,
+            "store": (req.store or "").strip() or None,
+            "purchased_at": (req.purchased_at or "").strip() or date.today().isoformat(),
+            "year": req.year if req.year is not None else (wish_match.year if wish_match else None),
+            "category": req.category or (wish_match.category if wish_match else None),
+            "tags": req.tags or (wish_match.tags if wish_match else []),
+            "aliases": req.aliases or (wish_match.aliases if wish_match else []),
+            "exclude_keywords": req.exclude_keywords or (wish_match.exclude_keywords if wish_match else []),
+            "cover_url": req.cover_url or (wish_match.cover_url if wish_match else None),
+        }
+        record = _normalize_purchased_record(raw_record)
+
+        if wish_match:
+            filtered = [e for e in entries if e.id != req.id]
+            save_wishlist(filtered)
+
+        existing = load_purchased(db=db)
+        by_id = {p["id"]: p for p in existing}
+        by_id[record["id"]] = record
+        updated = sorted(by_id.values(), key=lambda x: (x["platform"], x["title"].lower()))
+        db.upsert_purchased(record)
+        save_purchased(updated)
+
+        return {
+            "purchased": record,
+            "moved_from_wishlist": wish_match is not None,
+            "count": len(updated),
+            "items": updated,
+        }
+
+
+@app.delete("/api/purchased/{purchased_id}")
+async def remove_purchased_item(purchased_id: str) -> Dict[str, Any]:
+    """Remove a disc from Collection / Purchased (JSON & SQLite) and move it back into data/wishlist.json."""
+    from .export_snapshot import load_purchased
+
+    async with _wishlist_lock:
+        existing = load_purchased(db=db)
+        target = next((p for p in existing if p["id"] == purchased_id), None)
+        db_removed = db.delete_purchased(purchased_id)
+        if not target:
+            target = db_removed
+        if not target:
+            raise HTTPException(status_code=404, detail="Purchased item not found")
+
+        remaining = [p for p in existing if p["id"] != purchased_id]
+        save_purchased(remaining)
+
+        entries = load_wishlist()
+        restored: Optional[WishlistEntry] = None
+        if not any(e.id == purchased_id for e in entries):
+            restored = WishlistEntry(
+                id=str(target["id"]),
+                title=str(target["title"]),
+                year=target.get("year"),
+                platform=target.get("platform") or "PS4",
+                category=str(target.get("category") or "Third-Party & Rare"),
+                tags=list(target.get("tags") or []),
+                aliases=list(target.get("aliases") or []),
+                exclude_keywords=list(target.get("exclude_keywords") or []),
+                cover_url=target.get("cover_url"),
+            )
+            entries.append(restored)
+            save_wishlist(entries)
+
+        return {
+            "deleted": purchased_id,
+            "restored_entry": restored.model_dump() if restored else None,
+            "count": len(remaining),
+            "items": remaining,
+        }
 
 
 @app.post("/api/fx/refresh")
@@ -554,8 +656,26 @@ async def remove_wishlist_item(wishlist_id: str) -> Dict[str, Any]:
 
 @app.get("/api/wishlist/{wishlist_id}/details")
 async def get_wishlist_item_details(wishlist_id: str) -> Dict[str, Any]:
+    from .export_snapshot import load_purchased
+
     entries = load_wishlist()
     entry = next((e for e in entries if e.id == wishlist_id), None)
+    purchased_items = load_purchased(db=db)
+    purchase_info = next((p for p in purchased_items if p["id"] == wishlist_id), None)
+
+    if not entry and purchase_info:
+        entry = WishlistEntry(
+            id=str(purchase_info["id"]),
+            title=str(purchase_info["title"]),
+            year=purchase_info.get("year"),
+            platform=purchase_info.get("platform") or "PS4",
+            category=str(purchase_info.get("category") or "Owned Collection"),
+            tags=list(purchase_info.get("tags") or []),
+            aliases=list(purchase_info.get("aliases") or []),
+            exclude_keywords=list(purchase_info.get("exclude_keywords") or []),
+            cover_url=_normalize_cover_for_browser(purchase_info.get("cover_url")),
+        )
+
     if not entry:
         raise HTTPException(status_code=404, detail="Wishlist item not found")
     latest = sort_items_availability_first(db.get_latest_for_wishlist(wishlist_id))
@@ -569,6 +689,8 @@ async def get_wishlist_item_details(wishlist_id: str) -> Dict[str, Any]:
         "out_of_stock": out_of_stock,
         "all_time_low": atl,
         "history": history,
+        "is_purchased": purchase_info is not None,
+        "purchase_info": purchase_info,
     }
 
 

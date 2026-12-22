@@ -62,6 +62,10 @@ def test_wishlist_cleanup_lost_soul_aside_and_api_routes():
     assert "View / Edit List" in r_home.text
     assert "Quit App" in r_home.text
     assert "Collection / Purchased" in r_home.text
+    assert "image/svg+xml" in r_home.text
+    assert "Search Snapshot" not in r_home.text
+    assert 'id="profile-picker-btn"' in r_home.text
+    assert "novalidate" in r_home.text
 
     assert client.get("/styles.css").status_code == 200
     r_js = client.get("/app.js")
@@ -125,6 +129,38 @@ def test_add_and_delete_wishlist_roundtrip():
         r_det = client.get(f"/api/wishlist/{wid}/details")
         assert r_det.status_code == 200
         assert r_det.json()["game"]["title"] == "__Temp Test Disc__"
+
+        # Purchase persistence roundtrip: move wishlist -> purchased (JSON + SQLite) -> restore -> delete
+        r_buy = client.post(
+            "/api/purchased",
+            json={
+                "id": wid,
+                "purchase_price_inr": 1499,
+                "store": "CeX India",
+                "purchased_at": "2026-12-22",
+            },
+        )
+        assert r_buy.status_code == 200
+        assert r_buy.json()["purchased"]["purchase_price_inr"] == 1499.0
+        assert r_buy.json()["moved_from_wishlist"] is True
+
+        pur_ids = {p["id"] for p in client.get("/api/purchased").json()["items"]}
+        assert wid in pur_ids
+        wish_ids = {row["game"]["id"] for row in client.get("/api/wishlist").json()["items"]}
+        assert wid not in wish_ids
+
+        # Details endpoint still works for purchased discs
+        r_det_pur = client.get(f"/api/wishlist/{wid}/details")
+        assert r_det_pur.status_code == 200
+        assert r_det_pur.json()["is_purchased"] is True
+
+        # Move back to wishlist
+        r_unbuy = client.delete(f"/api/purchased/{wid}")
+        assert r_unbuy.status_code == 200
+        assert r_unbuy.json()["restored_entry"]["title"] == "__Temp Test Disc__"
+        wish_ids_after = {row["game"]["id"] for row in client.get("/api/wishlist").json()["items"]}
+        assert wid in wish_ids_after
     finally:
+        client.delete(f"/api/purchased/{wid}")
         r_del = client.delete(f"/api/wishlist/{wid}")
         assert r_del.status_code == 200

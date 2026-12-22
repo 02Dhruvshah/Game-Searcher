@@ -62,6 +62,21 @@ class WishlistCreateRequest(BaseModel):
     cover_url: Optional[str] = None
 
 
+class PurchaseCreateRequest(BaseModel):
+    id: str
+    title: Optional[str] = None
+    platform: Optional[Platform] = None
+    purchase_price_inr: Optional[float] = None
+    store: Optional[str] = None
+    purchased_at: Optional[str] = None
+    year: Optional[int] = None
+    category: Optional[str] = None
+    tags: List[str] = Field(default_factory=list)
+    aliases: List[str] = Field(default_factory=list)
+    exclude_keywords: List[str] = Field(default_factory=list)
+    cover_url: Optional[str] = None
+
+
 class QuickSearchResponse(BaseModel):
     query: str
     platform: SearchPlatform

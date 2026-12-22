@@ -161,12 +161,21 @@ body {
   color: var(--text-muted);
 }
 
+.quick-search-wrap {
+  flex: 1 1 20rem;
+  max-inline-size: 38rem;
+}
+
 .quick-search {
-  flex: 1 1 22rem;
-  max-inline-size: 40rem;
+  inline-size: 100%;
   display: flex;
   gap: 0.45rem;
   align-items: stretch;
+}
+
+.btn-svg-icon {
+  flex: none;
+  pointer-events: none;
 }
 
 .quick-search input,
@@ -263,6 +272,50 @@ body {
 .btn-ghost {
   background: transparent;
   border-color: var(--border);
+}
+
+.btn-success {
+  background: var(--good-bg);
+  border-color: var(--good-border);
+  color: var(--good);
+}
+
+.btn-success:hover:not(:disabled) {
+  background: rgba(16, 185, 129, 0.25);
+}
+
+.btn-profile {
+  padding-inline: 0.45rem 0.65rem;
+  background: var(--surface);
+  border-color: var(--border-strong);
+  gap: 0.45rem;
+}
+
+.profile-avatar {
+  inline-size: 1.55rem;
+  block-size: 1.55rem;
+  border-radius: 0.35rem;
+  background: linear-gradient(135deg, var(--ps-blue), #38bdf8);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.78rem;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.profile-filter-chip {
+  font-size: 0.7rem;
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.14);
+  color: #bae6fd;
+}
+
+.profile-chevron {
+  flex: none;
+  color: var(--text-muted);
 }
 
 /* Status Strip */
@@ -947,9 +1000,19 @@ dialog.modal {
   overflow: hidden;
 }
 
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
 dialog.modal::backdrop {
   background: rgba(5, 8, 15, 0.78);
   backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog.modal-profile {
+  max-inline-size: min(46rem, 95vw);
 }
 
 .modal-header {
@@ -1121,6 +1184,232 @@ dialog.modal::backdrop {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Details Modal Purchase Action Bar */
+.purchase-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: rgba(8, 12, 20, 0.65);
+}
+
+.purchase-bar-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.purchase-meta-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.84rem;
+}
+
+.purchase-inline-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(8.5rem, 1fr)) auto;
+  gap: 0.55rem;
+  align-items: end;
+  padding-block-start: 0.45rem;
+  border-block-start: 1px solid rgba(40, 54, 80, 0.65);
+}
+
+.purchase-inline-form input {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 0.65rem;
+  font-size: 0.85rem;
+  min-block-size: 2.2rem;
+}
+
+.purchase-inline-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+/* Netflix-Style Profile Cards & Presets */
+.profile-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.55rem;
+}
+
+.profile-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.profile-card.active {
+  border-color: var(--accent);
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.profile-card-switch {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.profile-card-avatar {
+  inline-size: 2.2rem;
+  block-size: 2.2rem;
+  border-radius: 0.42rem;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: #ffffff;
+  flex: none;
+}
+
+.profile-card-info {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.profile-card-name {
+  font-weight: 700;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile-card-meta {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.profile-delete-btn {
+  background: transparent;
+  border: 0;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0.2rem 0.35rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+}
+
+.profile-delete-btn:hover {
+  color: var(--bad);
+  background: var(--bad-bg);
+}
+
+.profile-create-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: flex-end;
+  padding-block-start: 0.4rem;
+  border-block-start: 1px solid rgba(40, 54, 80, 0.6);
+}
+
+.profile-create-form input[type="text"] {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.42rem 0.7rem;
+  font-size: 0.86rem;
+  min-block-size: 2.25rem;
+}
+
+.inline-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  min-block-size: 2.25rem;
+  cursor: pointer;
+}
+
+.preset-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.preset-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.preset-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+
+.preset-toggle.cat-sony {
+  border-color: rgba(56, 189, 248, 0.48);
+  color: #93c5fd;
+}
+
+.preset-toggle.cat-bundle {
+  border-color: rgba(251, 191, 36, 0.48);
+  color: #fde68a;
+}
+
+.preset-toggle.cat-third {
+  border-color: rgba(34, 211, 238, 0.42);
+  color: #a5f3fc;
+}
+
+.preset-toggle.cat-rare {
+  border-color: rgba(192, 132, 252, 0.62);
+  color: #f3e8ff;
+}
+
+.profile-io-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+}
+
+@media (max-width: 720px) {
+  .purchase-inline-form {
+    grid-template-columns: 1fr 1fr;
+  }
+  .purchase-inline-actions {
+    grid-column: 1 / -1;
+  }
 }
 
 .shutdown-overlay {

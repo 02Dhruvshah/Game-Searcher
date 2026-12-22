@@ -1,32 +1,152 @@
 [
-  { "id": "star-wars-jedi-survivor-ps5", "title": "Star Wars Jedi: Survivor", "platform": "PS5" },
-  { "id": "the-callisto-protocol-ps5", "title": "The Callisto Protocol", "platform": "PS5" },
-  { "id": "avatar-frontiers-of-pandora-ps5", "title": "Avatar: Frontiers of Pandora", "platform": "PS5" },
-  { "id": "the-witcher-3-wild-hunt-ps5", "title": "The Witcher 3: Wild Hunt", "platform": "PS5" },
-  { "id": "judgment-ps5", "title": "Judgment", "platform": "PS5" },
-  { "id": "lost-judgment-ps4", "title": "Lost Judgment", "platform": "PS4" },
-  { "id": "metal-gear-solid-master-collection-vol-1-ps5", "title": "Metal Gear Solid: Master Collection Vol. 1", "platform": "PS5" },
-  { "id": "fifa-17-ps4", "title": "FIFA 17", "platform": "PS4" },
-  { "id": "uncharted-the-nathan-drake-collection-ps4", "title": "Uncharted: The Nathan Drake Collection", "platform": "PS4" },
-  { "id": "bloodborne-ps4", "title": "Bloodborne", "platform": "PS4" },
-  { "id": "knack-ps4", "title": "Knack", "platform": "PS4" },
-  { "id": "ratchet-and-clank-ps4", "title": "Ratchet & Clank", "platform": "PS4" },
-  { "id": "infamous-second-son-ps4", "title": "inFAMOUS Second Son", "platform": "PS4" },
-  { "id": "the-order-1886-ps4", "title": "The Order: 1886", "platform": "PS4" },
-  { "id": "shadow-of-the-colossus-ps4", "title": "Shadow of the Colossus", "platform": "PS4" },
-  { "id": "the-last-guardian-ps4", "title": "The Last Guardian", "platform": "PS4" },
-  { "id": "driveclub-ps4", "title": "DRIVECLUB", "platform": "PS4" },
-  { "id": "bayonetta-and-vanquish-ps4", "title": "Bayonetta & Vanquish", "platform": "PS4" },
-  { "id": "marvels-spider-man-ps4", "title": "Marvel's Spider-Man", "platform": "PS4" },
-  { "id": "far-cry-6-ps4", "title": "Far Cry 6", "platform": "PS4" },
-  { "id": "far-cry-5-ps4", "title": "Far Cry 5", "platform": "PS4" },
-  { "id": "far-cry-4-ps4", "title": "Far Cry 4", "platform": "PS4" },
-  { "id": "watch-dogs-legion-ps4", "title": "Watch Dogs: Legion", "platform": "PS4" },
-  { "id": "assassins-creed-ezio-collection-ps4", "title": "Assassin's Creed: The Ezio Collection", "platform": "PS4" },
-  { "id": "assassins-creed-syndicate-ps4", "title": "Assassin's Creed Syndicate", "platform": "PS4" },
-  { "id": "assassins-creed-odyssey-ps4", "title": "Assassin's Creed Odyssey", "platform": "PS4" },
-  { "id": "cyberpunk-2077-ps4", "title": "Cyberpunk 2077", "platform": "PS4" },
-  { "id": "fallout-4-ps4", "title": "Fallout 4", "platform": "PS4" },
-  { "id": "red-dead-redemption-ii-ps4", "title": "Red Dead Redemption II", "platform": "PS4" },
-  { "id": "resident-evil-7-biohazard-ps4", "title": "Resident Evil 7: Biohazard", "platform": "PS4" }
+  {
+    "id": "assassins-creed-odyssey-ps4",
+    "title": "Assassin's Creed Odyssey",
+    "platform": "PS4"
+  },
+  {
+    "id": "assassins-creed-syndicate-ps4",
+    "title": "Assassin's Creed Syndicate",
+    "platform": "PS4"
+  },
+  {
+    "id": "assassins-creed-ezio-collection-ps4",
+    "title": "Assassin's Creed: The Ezio Collection",
+    "platform": "PS4"
+  },
+  {
+    "id": "bayonetta-and-vanquish-ps4",
+    "title": "Bayonetta & Vanquish",
+    "platform": "PS4"
+  },
+  {
+    "id": "bloodborne-ps4",
+    "title": "Bloodborne",
+    "platform": "PS4"
+  },
+  {
+    "id": "cyberpunk-2077-ps4",
+    "title": "Cyberpunk 2077",
+    "platform": "PS4"
+  },
+  {
+    "id": "driveclub-ps4",
+    "title": "DRIVECLUB",
+    "platform": "PS4"
+  },
+  {
+    "id": "fallout-4-ps4",
+    "title": "Fallout 4",
+    "platform": "PS4"
+  },
+  {
+    "id": "far-cry-4-ps4",
+    "title": "Far Cry 4",
+    "platform": "PS4"
+  },
+  {
+    "id": "far-cry-5-ps4",
+    "title": "Far Cry 5",
+    "platform": "PS4"
+  },
+  {
+    "id": "far-cry-6-ps4",
+    "title": "Far Cry 6",
+    "platform": "PS4"
+  },
+  {
+    "id": "fifa-17-ps4",
+    "title": "FIFA 17",
+    "platform": "PS4"
+  },
+  {
+    "id": "infamous-second-son-ps4",
+    "title": "inFAMOUS Second Son",
+    "platform": "PS4"
+  },
+  {
+    "id": "knack-ps4",
+    "title": "Knack",
+    "platform": "PS4"
+  },
+  {
+    "id": "lost-judgment-ps4",
+    "title": "Lost Judgment",
+    "platform": "PS4"
+  },
+  {
+    "id": "marvels-spider-man-ps4",
+    "title": "Marvel's Spider-Man",
+    "platform": "PS4"
+  },
+  {
+    "id": "ratchet-and-clank-ps4",
+    "title": "Ratchet & Clank",
+    "platform": "PS4"
+  },
+  {
+    "id": "red-dead-redemption-ii-ps4",
+    "title": "Red Dead Redemption II",
+    "platform": "PS4"
+  },
+  {
+    "id": "resident-evil-7-biohazard-ps4",
+    "title": "Resident Evil 7: Biohazard",
+    "platform": "PS4"
+  },
+  {
+    "id": "shadow-of-the-colossus-ps4",
+    "title": "Shadow of the Colossus",
+    "platform": "PS4"
+  },
+  {
+    "id": "the-last-guardian-ps4",
+    "title": "The Last Guardian",
+    "platform": "PS4"
+  },
+  {
+    "id": "the-order-1886-ps4",
+    "title": "The Order: 1886",
+    "platform": "PS4"
+  },
+  {
+    "id": "uncharted-the-nathan-drake-collection-ps4",
+    "title": "Uncharted: The Nathan Drake Collection",
+    "platform": "PS4"
+  },
+  {
+    "id": "watch-dogs-legion-ps4",
+    "title": "Watch Dogs: Legion",
+    "platform": "PS4"
+  },
+  {
+    "id": "avatar-frontiers-of-pandora-ps5",
+    "title": "Avatar: Frontiers of Pandora",
+    "platform": "PS5"
+  },
+  {
+    "id": "judgment-ps5",
+    "title": "Judgment",
+    "platform": "PS5"
+  },
+  {
+    "id": "metal-gear-solid-master-collection-vol-1-ps5",
+    "title": "Metal Gear Solid: Master Collection Vol. 1",
+    "platform": "PS5"
+  },
+  {
+    "id": "star-wars-jedi-survivor-ps5",
+    "title": "Star Wars Jedi: Survivor",
+    "platform": "PS5"
+  },
+  {
+    "id": "the-callisto-protocol-ps5",
+    "title": "The Callisto Protocol",
+    "platform": "PS5"
+  },
+  {
+    "id": "the-witcher-3-wild-hunt-ps5",
+    "title": "The Witcher 3: Wild Hunt",
+    "platform": "PS5"
+  }
 ]

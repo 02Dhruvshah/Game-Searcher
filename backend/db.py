@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -98,6 +99,17 @@ class PriceDatabase:
                     region TEXT NOT NULL,
                     last_status TEXT NOT NULL,
                     last_message TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS purchased (
+                    id TEXT PRIMARY KEY,
+                    title TEXT NOT NULL,
+                    platform TEXT NOT NULL,
+                    purchase_price_inr REAL,
+                    store TEXT,
+                    purchased_at TEXT,
+                    meta_json TEXT,
                     updated_at TEXT NOT NULL
                 );
                 """
@@ -354,6 +366,81 @@ class PriceDatabase:
     def delete_wishlist_data(self, wishlist_id: str) -> None:
         with self.connect() as conn:
             conn.execute("DELETE FROM latest_listings WHERE wishlist_id = ?", (wishlist_id,))
+
+    def upsert_purchased(self, entry: Dict[str, object]) -> None:
+        """Persist an owned/purchased game entry and optional restoration metadata in SQLite."""
+        meta_keys = ("year", "category", "tags", "aliases", "exclude_keywords", "cover_url")
+        meta = {k: entry[k] for k in meta_keys if entry.get(k) not in (None, [], "")}
+        now = utc_now_iso()
+        with self.connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO purchased (id, title, platform, purchase_price_inr, store, purchased_at, meta_json, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(id) DO UPDATE SET
+                    title = excluded.title,
+                    platform = excluded.platform,
+                    purchase_price_inr = excluded.purchase_price_inr,
+                    store = excluded.store,
+                    purchased_at = excluded.purchased_at,
+                    meta_json = excluded.meta_json,
+                    updated_at = excluded.updated_at
+                """,
+                (
+                    str(entry["id"]),
+                    str(entry["title"]),
+                    str(entry.get("platform") or "PS4"),
+                    float(entry["purchase_price_inr"]) if entry.get("purchase_price_inr") is not None else None,
+                    str(entry["store"]).strip() if entry.get("store") else None,
+                    str(entry["purchased_at"]).strip() if entry.get("purchased_at") else None,
+                    json.dumps(meta, ensure_ascii=False) if meta else None,
+                    now,
+                ),
+            )
+
+    def delete_purchased(self, purchased_id: str) -> Optional[Dict[str, object]]:
+        """Delete a purchased record by id and return its decoded record if it existed."""
+        with self.connect() as conn:
+            row = conn.execute(
+                "SELECT id, title, platform, purchase_price_inr, store, purchased_at, meta_json FROM purchased WHERE id = ?",
+                (purchased_id,),
+            ).fetchone()
+            if not row:
+                return None
+            out = self._decode_purchased_row(row)
+            conn.execute("DELETE FROM purchased WHERE id = ?", (purchased_id,))
+            return out
+
+    def get_purchased(self) -> List[Dict[str, object]]:
+        with self.connect() as conn:
+            rows = conn.execute(
+                "SELECT id, title, platform, purchase_price_inr, store, purchased_at, meta_json FROM purchased"
+            ).fetchall()
+            return [self._decode_purchased_row(r) for r in rows]
+
+    @staticmethod
+    def _decode_purchased_row(row: sqlite3.Row) -> Dict[str, object]:
+        out: Dict[str, object] = {
+            "id": str(row["id"]),
+            "title": str(row["title"]),
+            "platform": str(row["platform"] or "PS4"),
+        }
+        if row["purchase_price_inr"] is not None:
+            out["purchase_price_inr"] = float(row["purchase_price_inr"])
+        if row["store"]:
+            out["store"] = str(row["store"])
+        if row["purchased_at"]:
+            out["purchased_at"] = str(row["purchased_at"])
+        if row["meta_json"]:
+            try:
+                meta = json.loads(str(row["meta_json"]))
+                if isinstance(meta, dict):
+                    for k, v in meta.items():
+                        if v not in (None, [], ""):
+                            out[k] = v
+            except Exception:
+                pass
+        return out
 
     @staticmethod
     def _row_to_item(row: sqlite3.Row) -> ScrapedItem:

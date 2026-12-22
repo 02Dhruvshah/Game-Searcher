@@ -10,7 +10,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 if __package__ is None or __package__ == "":
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from backend.config import BASE_DIR, DATA_DIR, DB_PATH, MAX_VALID_PRICE_INR, WISHLIST_PATH
+from backend.config import BASE_DIR, DATA_DIR, DB_PATH, MAX_VALID_PRICE_INR, PURCHASED_PATH, WISHLIST_PATH
 from backend.currency import CurrencyConverter
 from backend.db import PriceDatabase, utc_now_iso
 from backend.matcher import strip_accents
@@ -18,7 +18,6 @@ from backend.models import ScrapedItem, WishlistEntry
 from backend.scrapers import build_scrapers
 from backend.scrapers.base import BaseScraper, sort_items_availability_first
 
-PURCHASED_PATH = DATA_DIR / "purchased.json"
 DEFAULT_OUTPUT_PATH = BASE_DIR / "public" / "prices.json"
 
 # Reliable non-browser HTTP/JSON/SSR scrapers suitable for headless CI snapshots
@@ -56,11 +55,33 @@ def load_wishlist(path: Path = WISHLIST_PATH) -> List[WishlistEntry]:
     return [WishlistEntry(**row) for row in raw]
 
 
+def _normalize_purchased_record(row: Dict[str, Any]) -> Dict[str, Any]:
+    pid = str(row.get("id") or row["title"]).strip()
+    out: Dict[str, Any] = {
+        "id": pid,
+        "title": str(row["title"]).strip(),
+        "platform": str(row.get("platform") or "PS4").strip(),
+    }
+    if row.get("purchase_price_inr") is not None:
+        out["purchase_price_inr"] = float(row["purchase_price_inr"])
+    for opt_str in ("store", "purchased_at", "category", "cover_url"):
+        val = row.get(opt_str)
+        if val is not None and str(val).strip():
+            out[opt_str] = str(val).strip()
+    if row.get("year") is not None:
+        out["year"] = int(row["year"])
+    for opt_list in ("tags", "aliases", "exclude_keywords"):
+        val = row.get(opt_list)
+        if isinstance(val, list) and val:
+            out[opt_list] = val
+    return out
+
+
 def load_purchased(
     purchased_path: Path = PURCHASED_PATH,
     db: Optional[PriceDatabase] = None,
 ) -> List[Dict[str, Any]]:
-    """Load owned/purchased game IDs & titles from data/purchased.json and optional DB table."""
+    """Load owned/purchased game IDs & metadata from data/purchased.json and SQLite table."""
     items_by_id: Dict[str, Dict[str, Any]] = {}
     if purchased_path.exists():
         try:
@@ -68,31 +89,19 @@ def load_purchased(
             if isinstance(raw, list):
                 for row in raw:
                     if isinstance(row, dict) and row.get("title"):
-                        pid = str(row.get("id") or row["title"]).strip()
-                        items_by_id[pid] = {
-                            "id": pid,
-                            "title": str(row["title"]).strip(),
-                            "platform": str(row.get("platform") or "PS4").strip(),
-                        }
+                        norm = _normalize_purchased_record(row)
+                        items_by_id[norm["id"]] = norm
                     elif isinstance(row, str) and row.strip():
-                        items_by_id[row.strip()] = {"id": row.strip(), "title": row.strip(), "platform": "PS4"}
+                        s = row.strip()
+                        items_by_id[s] = {"id": s, "title": s, "platform": "PS4"}
         except Exception:
             pass
 
     if db is not None:
         try:
-            with db.connect() as conn:
-                has_tbl = conn.execute(
-                    "SELECT name FROM sqlite_master WHERE type='table' AND name='purchased'"
-                ).fetchone()
-                if has_tbl:
-                    for r in conn.execute("SELECT id, title, platform FROM purchased").fetchall():
-                        pid = str(r["id"] or r["title"]).strip()
-                        items_by_id[pid] = {
-                            "id": pid,
-                            "title": str(r["title"]).strip(),
-                            "platform": str(r["platform"] or "PS4").strip(),
-                        }
+            for row in db.get_purchased():
+                norm = _normalize_purchased_record(row)
+                items_by_id[norm["id"]] = norm
         except Exception:
             pass
 
