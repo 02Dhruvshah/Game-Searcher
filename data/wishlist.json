@@ -1,0 +1,1772 @@
+[
+  {
+    "id": "god-of-war-iii-remastered-ps4",
+    "title": "God of War III Remastered",
+    "year": 2015,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party",
+      "remaster"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "ragnarok",
+      "2018",
+      "ascension"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "knack-ii-ps4",
+    "title": "Knack II",
+    "year": 2017,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [
+      "Knack 2"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "infamous-first-light-ps4",
+    "title": "inFAMOUS First Light",
+    "year": 2014,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party",
+      "rare"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "second son"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "killzone-shadow-fall-ps4",
+    "title": "Killzone Shadow Fall",
+    "year": 2013,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "gravity-rush-remastered-ps4",
+    "title": "Gravity Rush Remastered",
+    "year": 2015,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party",
+      "rare",
+      "remaster"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "gravity rush 2"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "gravity-rush-2-ps4",
+    "title": "Gravity Rush 2",
+    "year": 2017,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party",
+      "rare"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "remastered"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "medievil-ps4",
+    "title": "MediEvil",
+    "year": 2019,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "concrete-genie-ps4",
+    "title": "Concrete Genie",
+    "year": 2019,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "tearaway-unfolded-ps4",
+    "title": "Tearaway Unfolded",
+    "year": 2015,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "dreams-ps4",
+    "title": "Dreams",
+    "year": 2020,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "sleeping dogs",
+      "little nightmares"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "wipeout-omega-collection-ps4",
+    "title": "WipEout Omega Collection",
+    "year": 2017,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party",
+      "collection"
+    ],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "gran-turismo-sport-ps4",
+    "title": "Gran Turismo Sport",
+    "year": 2017,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "gran turismo 7",
+      "gt7"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "gran-turismo-7-ps4",
+    "title": "Gran Turismo 7",
+    "year": 2022,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "sport"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "ghost-of-tsushima-ps4",
+    "title": "Ghost of Tsushima",
+    "year": 2020,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "yotei"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "ghost-of-tsushima-directors-cut-ps4",
+    "title": "Ghost of Tsushima Director's Cut",
+    "year": 2021,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [
+      "Ghost of Tsushima Directors Cut"
+    ],
+    "exclude_keywords": [
+      "yotei"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "horizon-zero-dawn-ps4",
+    "title": "Horizon Zero Dawn",
+    "year": 2017,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "forbidden west",
+      "remastered",
+      "lego"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "horizon-zero-dawn-complete-edition-ps4",
+    "title": "Horizon Zero Dawn: Complete Edition",
+    "year": 2017,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [
+      "Horizon Zero Dawn Complete Edition"
+    ],
+    "exclude_keywords": [
+      "forbidden west",
+      "remastered",
+      "lego"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "horizon-zero-dawn-remastered-ps5",
+    "title": "Horizon Zero Dawn Remastered",
+    "year": 2024,
+    "platform": "PS5",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party",
+      "remaster"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "forbidden west",
+      "lego"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "horizon-forbidden-west-ps4",
+    "title": "Horizon Forbidden West",
+    "year": 2022,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "zero dawn"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "the-last-of-us-remastered-ps4",
+    "title": "The Last of Us Remastered",
+    "year": 2014,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party",
+      "remaster"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "part ii",
+      "part 2",
+      "part i",
+      "part 1"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "the-last-of-us-part-i-ps5",
+    "title": "The Last of Us Part I",
+    "year": 2022,
+    "platform": "PS5",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [
+      "The Last of Us Part 1"
+    ],
+    "exclude_keywords": [
+      "part ii",
+      "part 2",
+      "remastered"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "the-last-of-us-part-ii-ps4",
+    "title": "The Last of Us Part II",
+    "year": 2020,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [
+      "The Last of Us Part 2"
+    ],
+    "exclude_keywords": [
+      "remastered"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "the-last-of-us-part-ii-remastered-ps5",
+    "title": "The Last of Us Part II Remastered",
+    "year": 2024,
+    "platform": "PS5",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party",
+      "remaster"
+    ],
+    "aliases": [
+      "The Last of Us Part 2 Remastered"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "uncharted-4-a-thiefs-end-ps4",
+    "title": "Uncharted 4: A Thief's End",
+    "year": 2016,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [
+      "Uncharted 4 A Thiefs End",
+      "Uncharted 4"
+    ],
+    "exclude_keywords": [
+      "lost legacy",
+      "legacy of thieves",
+      "nathan drake"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "uncharted-the-lost-legacy-ps4",
+    "title": "Uncharted: The Lost Legacy",
+    "year": 2017,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [
+      "Uncharted The Lost Legacy"
+    ],
+    "exclude_keywords": [
+      "legacy of thieves",
+      "nathan drake",
+      "uncharted 4"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "uncharted-legacy-of-thieves-collection-ps5",
+    "title": "Uncharted: Legacy of Thieves Collection",
+    "year": 2022,
+    "platform": "PS5",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party",
+      "collection"
+    ],
+    "aliases": [
+      "Uncharted Legacy of Thieves Collection"
+    ],
+    "exclude_keywords": [
+      "nathan drake"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "god-of-war-2018-ps4",
+    "title": "God of War",
+    "year": 2018,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [
+      "God of War (2018)",
+      "God of War 4"
+    ],
+    "exclude_keywords": [
+      "ragnarok",
+      "iii",
+      "remastered",
+      "ascension"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "god-of-war-ragnarok-ps4",
+    "title": "God of War Ragnarök",
+    "year": 2022,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [
+      "God of War Ragnarok"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "days-gone-ps4",
+    "title": "Days Gone",
+    "year": 2019,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "remastered"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "days-gone-remastered-ps5",
+    "title": "Days Gone Remastered",
+    "year": 2025,
+    "platform": "PS5",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party",
+      "remaster"
+    ],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "death-stranding-ps4",
+    "title": "Death Stranding",
+    "year": 2019,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "director",
+      "on the beach",
+      "death stranding 2"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "death-stranding-directors-cut-ps5",
+    "title": "Death Stranding Director's Cut",
+    "year": 2021,
+    "platform": "PS5",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [
+      "Death Stranding Directors Cut"
+    ],
+    "exclude_keywords": [
+      "on the beach",
+      "death stranding 2"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "marvels-spider-man-miles-morales-ps4",
+    "title": "Marvel's Spider-Man: Miles Morales",
+    "year": 2020,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [
+      "Spider-Man Miles Morales",
+      "Spider Man Miles Morales"
+    ],
+    "exclude_keywords": [
+      "spider-man 2",
+      "spider man 2"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "marvels-spider-man-2-ps5",
+    "title": "Marvel's Spider-Man 2",
+    "year": 2023,
+    "platform": "PS5",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [
+      "Spider-Man 2",
+      "Spider Man 2"
+    ],
+    "exclude_keywords": [
+      "miles morales"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "returnal-ps5",
+    "title": "Returnal",
+    "year": 2021,
+    "platform": "PS5",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "sackboy-a-big-adventure-ps4",
+    "title": "Sackboy: A Big Adventure",
+    "year": 2020,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [
+      "Sackboy A Big Adventure"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "astro-bot-ps5",
+    "title": "Astro Bot",
+    "year": 2024,
+    "platform": "PS5",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "rescue mission"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "demons-souls-ps5",
+    "title": "Demon's Souls",
+    "year": 2020,
+    "platform": "PS5",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [
+      "Demons Souls"
+    ],
+    "exclude_keywords": [
+      "dark souls"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "ratchet-and-clank-rift-apart-ps5",
+    "title": "Ratchet & Clank: Rift Apart",
+    "year": 2021,
+    "platform": "PS5",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [
+      "Ratchet and Clank Rift Apart"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "detroit-become-human-ps4",
+    "title": "Detroit: Become Human",
+    "year": 2018,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [
+      "Detroit Become Human"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "until-dawn-ps4",
+    "title": "Until Dawn",
+    "year": 2015,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "rush of blood"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "heavy-rain-beyond-two-souls-collection-ps4",
+    "title": "Heavy Rain & Beyond: Two Souls Collection",
+    "year": 2016,
+    "platform": "PS4",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party",
+      "collection",
+      "double-pack"
+    ],
+    "aliases": [
+      "Heavy Rain and Beyond Two Souls Collection",
+      "Heavy Rain Beyond Two Souls"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "dishonored-prey-arkane-collection-ps4",
+    "title": "Dishonored & Prey: The Arkane Collection",
+    "year": 2020,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "collection",
+      "double-pack",
+      "arkane"
+    ],
+    "aliases": [
+      "Dishonored and Prey The Arkane Collection",
+      "Arkane Collection"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "dishonored-definitive-edition-ps4",
+    "title": "Dishonored: Definitive Edition",
+    "year": 2015,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "arkane"
+    ],
+    "aliases": [
+      "Dishonored Definitive Edition"
+    ],
+    "exclude_keywords": [
+      "dishonored 2",
+      "outsider",
+      "arkane collection"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "dishonored-2-ps4",
+    "title": "Dishonored 2",
+    "year": 2016,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "arkane"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "definitive",
+      "outsider",
+      "arkane collection"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "dishonored-death-of-the-outsider-ps4",
+    "title": "Dishonored: Death of the Outsider",
+    "year": 2017,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "arkane"
+    ],
+    "aliases": [
+      "Dishonored Death of the Outsider"
+    ],
+    "exclude_keywords": [
+      "arkane collection"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "prey-ps4",
+    "title": "Prey",
+    "year": 2017,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "arkane"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "arkane collection"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "batman-return-to-arkham-ps4",
+    "title": "Batman: Return to Arkham",
+    "year": 2016,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "collection",
+      "double-pack",
+      "batman"
+    ],
+    "aliases": [
+      "Batman Return to Arkham"
+    ],
+    "exclude_keywords": [
+      "arkham knight",
+      "arkham collection"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "batman-arkham-collection-ps4",
+    "title": "Batman: Arkham Collection",
+    "year": 2018,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "collection",
+      "batman"
+    ],
+    "aliases": [
+      "Batman Arkham Collection"
+    ],
+    "exclude_keywords": [
+      "return to arkham"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "assassins-creed-the-rebel-collection-ps4",
+    "title": "Assassin's Creed: The Rebel Collection",
+    "year": 2019,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "collection",
+      "ubisoft",
+      "double-pack"
+    ],
+    "aliases": [
+      "Assassins Creed The Rebel Collection"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "assassins-creed-iii-remastered-ps4",
+    "title": "Assassin's Creed III Remastered",
+    "year": 2019,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "ubisoft",
+      "remaster"
+    ],
+    "aliases": [
+      "Assassins Creed 3 Remastered",
+      "Assassin's Creed 3 Remastered"
+    ],
+    "exclude_keywords": [
+      "odyssey",
+      "ezio"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "assassins-creed-origins-ps4",
+    "title": "Assassin's Creed Origins",
+    "year": 2017,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "ubisoft"
+    ],
+    "aliases": [
+      "Assassins Creed Origins"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "assassins-creed-valhalla-ps4",
+    "title": "Assassin's Creed Valhalla",
+    "year": 2020,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "ubisoft"
+    ],
+    "aliases": [
+      "Assassins Creed Valhalla"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "bioshock-the-collection-ps4",
+    "title": "BioShock: The Collection",
+    "year": 2016,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "collection"
+    ],
+    "aliases": [
+      "BioShock The Collection"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "metro-redux-ps4",
+    "title": "Metro Redux",
+    "year": 2014,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "collection",
+      "double-pack"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "exodus"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "the-yakuza-remastered-collection-ps4",
+    "title": "The Yakuza Remastered Collection",
+    "year": 2020,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "collection",
+      "remaster"
+    ],
+    "aliases": [
+      "Yakuza Remastered Collection"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "tomb-raider-definitive-edition-ps4",
+    "title": "Tomb Raider: Definitive Edition",
+    "year": 2014,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "tomb-raider"
+    ],
+    "aliases": [
+      "Tomb Raider Definitive Edition"
+    ],
+    "exclude_keywords": [
+      "rise",
+      "shadow",
+      "trilogy",
+      "i-iii",
+      "1-3"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "rise-of-the-tomb-raider-20-year-celebration-ps4",
+    "title": "Rise of the Tomb Raider: 20 Year Celebration",
+    "year": 2016,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "tomb-raider"
+    ],
+    "aliases": [
+      "Rise of the Tomb Raider 20 Year Celebration",
+      "Rise of the Tomb Raider"
+    ],
+    "exclude_keywords": [
+      "shadow",
+      "i-iii"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "shadow-of-the-tomb-raider-definitive-edition-ps4",
+    "title": "Shadow of the Tomb Raider: Definitive Edition",
+    "year": 2019,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "tomb-raider"
+    ],
+    "aliases": [
+      "Shadow of the Tomb Raider Definitive Edition",
+      "Shadow of the Tomb Raider"
+    ],
+    "exclude_keywords": [
+      "rise"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "tomb-raider-i-iii-remastered-ps4",
+    "title": "Tomb Raider I-III Remastered",
+    "year": 2024,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "collection",
+      "remaster",
+      "tomb-raider"
+    ],
+    "aliases": [
+      "Tomb Raider I–III Remastered",
+      "Tomb Raider 1-3 Remastered"
+    ],
+    "exclude_keywords": [
+      "iv-vi"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "mass-effect-legendary-edition-ps4",
+    "title": "Mass Effect Legendary Edition",
+    "year": 2021,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "collection"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "andromeda"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "borderlands-the-handsome-collection-ps4",
+    "title": "Borderlands: The Handsome Collection",
+    "year": 2015,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "collection",
+      "double-pack"
+    ],
+    "aliases": [
+      "Borderlands The Handsome Collection"
+    ],
+    "exclude_keywords": [
+      "borderlands 3",
+      "legendary collection"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "kingdom-hearts-the-story-so-far-ps4",
+    "title": "Kingdom Hearts: The Story So Far",
+    "year": 2018,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "collection",
+      "kingdom-hearts"
+    ],
+    "aliases": [
+      "Kingdom Hearts The Story So Far"
+    ],
+    "exclude_keywords": [
+      "all-in-one",
+      "all in one",
+      "kingdom hearts iii",
+      "kingdom hearts 3"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "kingdom-hearts-all-in-one-package-ps4",
+    "title": "Kingdom Hearts All-In-One Package",
+    "year": 2020,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "collection",
+      "kingdom-hearts"
+    ],
+    "aliases": [
+      "Kingdom Hearts All In One"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "mafia-trilogy-ps4",
+    "title": "Mafia: Trilogy",
+    "year": 2020,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "collection"
+    ],
+    "aliases": [
+      "Mafia Trilogy"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "spyro-reignited-trilogy-ps4",
+    "title": "Spyro Reignited Trilogy",
+    "year": 2018,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "collection"
+    ],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "crash-bandicoot-n-sane-trilogy-ps4",
+    "title": "Crash Bandicoot N. Sane Trilogy",
+    "year": 2017,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "collection"
+    ],
+    "aliases": [
+      "Crash Bandicoot N Sane Trilogy"
+    ],
+    "exclude_keywords": [
+      "crash 4",
+      "nitro-fueled"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "sifu-ps4",
+    "title": "Sifu",
+    "year": 2022,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "third-party"
+    ],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "grand-theft-auto-v-ps4",
+    "title": "Grand Theft Auto V",
+    "year": 2014,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "third-party"
+    ],
+    "aliases": [
+      "GTA V",
+      "GTA 5"
+    ],
+    "exclude_keywords": [
+      "trilogy",
+      "shark card"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "resident-evil-origins-collection-ps4",
+    "title": "Resident Evil Origins Collection",
+    "year": 2016,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "collection",
+      "resident-evil",
+      "double-pack"
+    ],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "resident-evil-2-ps4",
+    "title": "Resident Evil 2",
+    "year": 2019,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "resident-evil"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "revelations 2",
+      "racoon",
+      "raccoon city edition"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "resident-evil-3-ps4",
+    "title": "Resident Evil 3",
+    "year": 2020,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "resident-evil"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "raccoon city edition"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "resident-evil-4-ps4",
+    "title": "Resident Evil 4",
+    "year": 2023,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "resident-evil"
+    ],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "resident-evil-5-ps4",
+    "title": "Resident Evil 5",
+    "year": 2016,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "resident-evil"
+    ],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "resident-evil-6-ps4",
+    "title": "Resident Evil 6",
+    "year": 2016,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "resident-evil"
+    ],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "resident-evil-village-ps4",
+    "title": "Resident Evil Village",
+    "year": 2021,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "resident-evil"
+    ],
+    "aliases": [
+      "Resident Evil 8"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "fist-of-the-north-star-lost-paradise-ps4",
+    "title": "Fist of the North Star: Lost Paradise",
+    "year": 2018,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "rare",
+      "third-party"
+    ],
+    "aliases": [
+      "Fist of the North Star Lost Paradise"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "13-sentinels-aegis-rim-ps4",
+    "title": "13 Sentinels: Aegis Rim",
+    "year": 2019,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "rare",
+      "vanillaware"
+    ],
+    "aliases": [
+      "13 Sentinels Aegis Rim"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "odin-sphere-leifthrasir-ps4",
+    "title": "Odin Sphere Leifthrasir",
+    "year": 2016,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "rare",
+      "vanillaware"
+    ],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "dragons-crown-pro-ps4",
+    "title": "Dragon's Crown Pro",
+    "year": 2018,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "rare",
+      "vanillaware"
+    ],
+    "aliases": [
+      "Dragons Crown Pro"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "sakura-wars-ps4",
+    "title": "Sakura Wars",
+    "year": 2019,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "rare",
+      "third-party"
+    ],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "shadow-of-the-beast-ps4",
+    "title": "Shadow of the Beast",
+    "year": 2016,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "rare",
+      "sony-first-party"
+    ],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "alienation-ps4",
+    "title": "Alienation",
+    "year": 2016,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "rare",
+      "sony-first-party"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "colonial"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "matterfall-ps4",
+    "title": "Matterfall",
+    "year": 2017,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "rare",
+      "sony-first-party"
+    ],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "castlevania-requiem-ps4",
+    "title": "Castlevania Requiem: Symphony of the Night & Rondo of Blood",
+    "year": 2018,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "rare",
+      "collection"
+    ],
+    "aliases": [
+      "Castlevania Requiem"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "witch-and-the-hundred-knight-revival-ps4",
+    "title": "The Witch and the Hundred Knight: Revival Edition",
+    "year": 2016,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "rare"
+    ],
+    "aliases": [
+      "Witch and the Hundred Knight Revival Edition"
+    ],
+    "exclude_keywords": [
+      "hundred knight 2"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "nioh-collection-ps5",
+    "title": "The Nioh Collection",
+    "year": 2021,
+    "platform": "PS5",
+    "category": "Collections & Bundles",
+    "tags": [
+      "collection",
+      "sony-first-party",
+      "double-pack"
+    ],
+    "aliases": [
+      "Nioh Collection"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "watch-dogs-ps4",
+    "title": "Watch Dogs",
+    "year": 2014,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "ubisoft",
+      "watch-dogs"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "watch dogs 2",
+      "legion",
+      "complete pack"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "watch-dogs-2-ps4",
+    "title": "Watch Dogs 2",
+    "year": 2016,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "ubisoft",
+      "watch-dogs"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "legion"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "mgs-v-definitive-experience-ps4",
+    "title": "Metal Gear Solid V: The Definitive Experience",
+    "year": 2016,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "collection",
+      "double-pack",
+      "mgs"
+    ],
+    "aliases": [
+      "MGS V Definitive Experience",
+      "Metal Gear Solid V Definitive Experience"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "mgs-v-ground-zeroes-ps4",
+    "title": "Metal Gear Solid V: Ground Zeroes",
+    "year": 2014,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "mgs"
+    ],
+    "aliases": [
+      "MGS V Ground Zeroes",
+      "Metal Gear Solid V Ground Zeroes"
+    ],
+    "exclude_keywords": [
+      "phantom pain",
+      "definitive"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "mgs-v-the-phantom-pain-ps4",
+    "title": "Metal Gear Solid V: The Phantom Pain",
+    "year": 2015,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "mgs"
+    ],
+    "aliases": [
+      "MGS V Phantom Pain",
+      "Metal Gear Solid V The Phantom Pain"
+    ],
+    "exclude_keywords": [
+      "ground zeroes",
+      "definitive"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "kingdom-come-deliverance-ps4",
+    "title": "Kingdom Come: Deliverance",
+    "year": 2018,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "third-party"
+    ],
+    "aliases": [
+      "Kingdom Come Deliverance"
+    ],
+    "exclude_keywords": [
+      "deliverance ii",
+      "deliverance 2"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "outlast-trinity-ps4",
+    "title": "Outlast Trinity",
+    "year": 2017,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "collection"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "trials"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "a-plague-tale-innocence-ps4",
+    "title": "A Plague Tale: Innocence",
+    "year": 2019,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "plague-tale"
+    ],
+    "aliases": [
+      "Plague Tale Innocence",
+      "A Plague Tale Collection"
+    ],
+    "exclude_keywords": [
+      "requiem"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "a-plague-tale-requiem-ps5",
+    "title": "A Plague Tale: Requiem",
+    "year": 2022,
+    "platform": "PS5",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "plague-tale"
+    ],
+    "aliases": [
+      "A Plague Tale Requiem"
+    ],
+    "exclude_keywords": [
+      "innocence"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "final-fantasy-xv-ps4",
+    "title": "Final Fantasy XV",
+    "year": 2016,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "final-fantasy"
+    ],
+    "aliases": [
+      "Final Fantasy 15",
+      "Final Fantasy XV Royal Edition"
+    ],
+    "exclude_keywords": [
+      "xvi",
+      "16"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "final-fantasy-vii-remake-ps4",
+    "title": "Final Fantasy VII Remake",
+    "year": 2020,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "final-fantasy"
+    ],
+    "aliases": [
+      "Final Fantasy 7 Remake"
+    ],
+    "exclude_keywords": [
+      "rebirth",
+      "intergrade"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "final-fantasy-vii-rebirth-ps5",
+    "title": "Final Fantasy VII Rebirth",
+    "year": 2024,
+    "platform": "PS5",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "final-fantasy"
+    ],
+    "aliases": [
+      "Final Fantasy 7 Rebirth"
+    ],
+    "exclude_keywords": [
+      "remake"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "crysis-remastered-trilogy-ps4",
+    "title": "Crysis Remastered Trilogy",
+    "year": 2021,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "collection",
+      "remaster"
+    ],
+    "aliases": [
+      "Crisis Remastered Trilogy"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "dark-souls-trilogy-ps4",
+    "title": "Dark Souls Trilogy",
+    "year": 2018,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "collection",
+      "rare"
+    ],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "lego-marvel-collection-ps4",
+    "title": "LEGO Marvel Collection",
+    "year": 2019,
+    "platform": "PS4",
+    "category": "Ubisoft & LEGO Packs",
+    "tags": [
+      "collection",
+      "lego"
+    ],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "lego-harry-potter-collection-ps4",
+    "title": "LEGO Harry Potter Collection",
+    "year": 2016,
+    "platform": "PS4",
+    "category": "Ubisoft & LEGO Packs",
+    "tags": [
+      "collection",
+      "lego"
+    ],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "journey-collectors-edition-ps4",
+    "title": "Journey Collector's Edition",
+    "year": 2015,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "collection",
+      "rare",
+      "sony-first-party"
+    ],
+    "aliases": [
+      "Journey Collectors Edition"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "nier-automata-ps4",
+    "title": "NieR: Automata",
+    "year": 2017,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "third-party"
+    ],
+    "aliases": [
+      "NieR Automata",
+      "NieR Automata Game of the YoRHa Edition"
+    ],
+    "exclude_keywords": [
+      "replicant"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "persona-5-royal-ps4",
+    "title": "Persona 5 Royal",
+    "year": 2019,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "persona"
+    ],
+    "aliases": [
+      "Persona 5"
+    ],
+    "exclude_keywords": [
+      "strikers",
+      "tactica",
+      "dancing"
+    ],
+    "cover_url": null
+  },
+  {
+    "id": "deathloop-ps5",
+    "title": "Deathloop",
+    "year": 2021,
+    "platform": "PS5",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "arkane"
+    ],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null
+  },
+  {
+    "id": "lost-soul-aside-ps5",
+    "title": "Lost Soul Aside",
+    "year": 2025,
+    "platform": "PS5",
+    "category": "Sony First-Party",
+    "tags": [
+      "sony-first-party",
+      "china-hero-project"
+    ],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null
+  }
+]

@@ -1,0 +1,402 @@
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import sys
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+if __package__ is None or __package__ == "":
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from backend.config import BASE_DIR, DATA_DIR, DB_PATH, MAX_VALID_PRICE_INR, WISHLIST_PATH
+from backend.currency import CurrencyConverter
+from backend.db import PriceDatabase, utc_now_iso
+from backend.matcher import strip_accents
+from backend.models import ScrapedItem, WishlistEntry
+from backend.scrapers import build_scrapers
+from backend.scrapers.base import BaseScraper, sort_items_availability_first
+
+PURCHASED_PATH = DATA_DIR / "purchased.json"
+DEFAULT_OUTPUT_PATH = BASE_DIR / "public" / "prices.json"
+
+# Reliable non-browser HTTP/JSON/SSR scrapers suitable for headless CI snapshots
+RELIABLE_SNAPSHOT_STORES: Tuple[str, ...] = (
+    "cex_in",
+    "cex_uk",
+    "gameloot",
+    "gamenation",
+    "dacby",
+    "hgworld",
+    "tradezone_sg",
+    "consolegarage",
+    "gex",
+)
+
+COVER_PREFERENCE_ORDER: Tuple[str, ...] = (
+    "gamenation",
+    "consolegarage",
+    "gameloot",
+    "dacby",
+    "flipkart",
+    "tradezone_sg",
+    "amazon_in",
+    "cex_uk",
+    "cex_in",
+)
+
+BLOCKED_TRIP_THRESHOLD = 3
+
+
+def load_wishlist(path: Path = WISHLIST_PATH) -> List[WishlistEntry]:
+    if not path.exists():
+        return []
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    return [WishlistEntry(**row) for row in raw]
+
+
+def load_purchased(
+    purchased_path: Path = PURCHASED_PATH,
+    db: Optional[PriceDatabase] = None,
+) -> List[Dict[str, Any]]:
+    """Load owned/purchased game IDs & titles from data/purchased.json and optional DB table."""
+    items_by_id: Dict[str, Dict[str, Any]] = {}
+    if purchased_path.exists():
+        try:
+            raw = json.loads(purchased_path.read_text(encoding="utf-8"))
+            if isinstance(raw, list):
+                for row in raw:
+                    if isinstance(row, dict) and row.get("title"):
+                        pid = str(row.get("id") or row["title"]).strip()
+                        items_by_id[pid] = {
+                            "id": pid,
+                            "title": str(row["title"]).strip(),
+                            "platform": str(row.get("platform") or "PS4").strip(),
+                        }
+                    elif isinstance(row, str) and row.strip():
+                        items_by_id[row.strip()] = {"id": row.strip(), "title": row.strip(), "platform": "PS4"}
+        except Exception:
+            pass
+
+    if db is not None:
+        try:
+            with db.connect() as conn:
+                has_tbl = conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table' AND name='purchased'"
+                ).fetchone()
+                if has_tbl:
+                    for r in conn.execute("SELECT id, title, platform FROM purchased").fetchall():
+                        pid = str(r["id"] or r["title"]).strip()
+                        items_by_id[pid] = {
+                            "id": pid,
+                            "title": str(r["title"]).strip(),
+                            "platform": str(r["platform"] or "PS4").strip(),
+                        }
+        except Exception:
+            pass
+
+    return sorted(items_by_id.values(), key=lambda x: (x["platform"], x["title"].lower()))
+
+
+def load_previous_snapshot_atls(output_path: Path) -> Dict[str, Dict[str, Any]]:
+    """Preserve prior All-Time Lows from an existing public/prices.json across stateless CI runs."""
+    if not output_path.exists():
+        return {}
+    try:
+        data = json.loads(output_path.read_text(encoding="utf-8"))
+        out: Dict[str, Dict[str, Any]] = {}
+        for g in data.get("games") or []:
+            wid = g.get("id")
+            atl = g.get("all_time_low")
+            if wid and isinstance(atl, dict):
+                pinr = float(atl.get("price_inr") or 0)
+                if 0 < pinr <= MAX_VALID_PRICE_INR:
+                    out[str(wid)] = atl
+        return out
+    except Exception:
+        return {}
+
+
+def _compact_offer(item: ScrapedItem) -> Dict[str, Any]:
+    return {
+        "title": item.title,
+        "platform": item.platform,
+        "condition": item.condition,
+        "region": item.region,
+        "store": item.store,
+        "store_id": item.store_id,
+        "price_local": round(float(item.price_local), 2),
+        "currency": item.currency,
+        "price_inr": round(float(item.price_inr), 2),
+        "in_stock": bool(item.in_stock),
+        "stock_detail": item.stock_detail,
+        "url": item.url,
+    }
+
+
+def _pick_best_offer(
+    items: Sequence[ScrapedItem],
+    region: Optional[str] = None,
+    prefer_used: bool = True,
+) -> Optional[ScrapedItem]:
+    in_stock = [it for it in items if it.in_stock and (region is None or it.region == region)]
+    if not in_stock:
+        return None
+    if prefer_used:
+        used = [it for it in in_stock if it.condition == "used"]
+        if used:
+            return sort_items_availability_first(used)[0]
+    return sort_items_availability_first(in_stock)[0]
+
+
+def _pick_public_cover(entry: WishlistEntry, items: Sequence[ScrapedItem]) -> Optional[str]:
+    """Select an absolute https:// cover image URL usable directly by external mobile apps."""
+    if entry.cover_url and entry.cover_url.startswith("https://") and "qisahn-logo" not in entry.cover_url:
+        return entry.cover_url
+    for sid in COVER_PREFERENCE_ORDER:
+        for it in items:
+            if (
+                it.store_id == sid
+                and it.cover_url
+                and it.cover_url.startswith("https://")
+                and "qisahn-logo" not in it.cover_url
+                and "hgworld.in" not in it.cover_url
+            ):
+                return it.cover_url
+    for it in items:
+        if it.cover_url and it.cover_url.startswith("https://") and "qisahn-logo" not in it.cover_url:
+            return it.cover_url
+    return None
+
+
+def _resolve_best_atl(
+    wishlist_id: str,
+    in_stock_items: Sequence[ScrapedItem],
+    db_atl: Optional[Dict[str, Any]],
+    prev_atl: Optional[Dict[str, Any]],
+    now_iso: str,
+) -> Optional[Dict[str, Any]]:
+    candidates: List[Dict[str, Any]] = []
+    for src in (db_atl, prev_atl):
+        if isinstance(src, dict):
+            pinr = float(src.get("price_inr") or 0)
+            if 0 < pinr <= MAX_VALID_PRICE_INR:
+                candidates.append(
+                    {
+                        "price_inr": round(pinr, 2),
+                        "price_local": round(float(src.get("price_local") or pinr), 2),
+                        "currency": str(src.get("currency") or "INR"),
+                        "store": str(src.get("store") or ""),
+                        "region": str(src.get("region") or "IN"),
+                        "condition": str(src.get("condition") or "used"),
+                        "url": str(src.get("url") or ""),
+                        "scraped_at": str(src.get("scraped_at") or now_iso),
+                    }
+                )
+    if in_stock_items:
+        cheapest = sort_items_availability_first(in_stock_items)[0]
+        if 0 < cheapest.price_inr <= MAX_VALID_PRICE_INR:
+            candidates.append(
+                {
+                    "price_inr": round(float(cheapest.price_inr), 2),
+                    "price_local": round(float(cheapest.price_local), 2),
+                    "currency": cheapest.currency,
+                    "store": cheapest.store,
+                    "region": cheapest.region,
+                    "condition": cheapest.condition,
+                    "url": cheapest.url,
+                    "scraped_at": cheapest.scraped_at or now_iso,
+                }
+            )
+    if not candidates:
+        return None
+    # Pick lowest price_inr; on ties prefer newest scraped_at
+    candidates.sort(key=lambda c: (float(c["price_inr"]), c["scraped_at"]))
+    return candidates[0]
+
+
+async def scrape_wishlist_for_snapshot(
+    entries: Sequence[WishlistEntry],
+    db: PriceDatabase,
+    fx_rates: Dict[str, float],
+    store_ids: Sequence[str] = RELIABLE_SNAPSHOT_STORES,
+    concurrency: int = 4,
+    scrapers_override: Optional[List[BaseScraper]] = None,
+) -> Tuple[List[str], Dict[str, int]]:
+    """
+    Scrape wishlist entries across reliable scrapers with automatic circuit-breaking
+    for any store returning repeated Cloudflare/bot blocks.
+    """
+    scrapers = scrapers_override if scrapers_override is not None else build_scrapers(store_ids)
+    blocked_strikes: Dict[str, int] = {sc.store_id: 0 for sc in scrapers}
+    skipped_stores: set[str] = set()
+    strike_lock = asyncio.Lock()
+    sem = asyncio.Semaphore(max(1, concurrency))
+    stats = {"games_scraped": 0, "items_saved": 0, "in_stock_saved": 0}
+
+    async def scrape_one(entry: WishlistEntry) -> None:
+        async with sem:
+            active_scrapers = [sc for sc in scrapers if sc.store_id not in skipped_stores]
+            if not active_scrapers:
+                return
+            clean_q = strip_accents(entry.title).replace("–", "-").replace("—", "-").strip()
+            results = await asyncio.gather(
+                *(
+                    sc.search(
+                        query=clean_q,
+                        platform=entry.platform,
+                        aliases=entry.aliases,
+                        exclude_keywords=entry.exclude_keywords,
+                        fx_rates=fx_rates,
+                    )
+                    for sc in active_scrapers
+                )
+            )
+
+            now = utc_now_iso()
+            all_items: List[ScrapedItem] = []
+            succeeded_ids: List[str] = []
+
+            for items, st in results:
+                db.record_store_health(st.store_id, st.store, st.region, st.status, st.message)
+                async with strike_lock:
+                    if st.status == "blocked":
+                        blocked_strikes[st.store_id] = blocked_strikes.get(st.store_id, 0) + 1
+                        if blocked_strikes[st.store_id] >= BLOCKED_TRIP_THRESHOLD:
+                            skipped_stores.add(st.store_id)
+                    elif st.status in ("ok", "empty"):
+                        blocked_strikes[st.store_id] = 0
+                        succeeded_ids.append(st.store_id)
+
+                for it in items:
+                    it.wishlist_id = entry.id
+                    it.scraped_at = now
+                    all_items.append(it)
+
+            sorted_items = sort_items_availability_first(all_items)
+            db.save_search_results(
+                query_key=f"{entry.platform}:{entry.title.lower().strip()}",
+                items=sorted_items,
+                wishlist_id=entry.id,
+                succeeded_store_ids=succeeded_ids,
+            )
+            stats["games_scraped"] += 1
+            stats["items_saved"] += len(sorted_items)
+            stats["in_stock_saved"] += sum(1 for it in sorted_items if it.in_stock)
+
+    await asyncio.gather(*(scrape_one(e) for e in entries))
+    return sorted(skipped_stores), stats
+
+
+async def build_and_write_snapshot(
+    wishlist_path: Path = WISHLIST_PATH,
+    db_path: Path = DB_PATH,
+    purchased_path: Path = PURCHASED_PATH,
+    output_path: Path = DEFAULT_OUTPUT_PATH,
+    skip_scrape: bool = False,
+    limit: Optional[int] = None,
+    only_ids: Optional[Sequence[str]] = None,
+    store_ids: Sequence[str] = RELIABLE_SNAPSHOT_STORES,
+    scrapers_override: Optional[List[BaseScraper]] = None,
+) -> Dict[str, Any]:
+    db = PriceDatabase(db_path=db_path)
+    entries = load_wishlist(wishlist_path)
+    if only_ids:
+        id_set = set(only_ids)
+        scrape_targets = [e for e in entries if e.id in id_set]
+    elif limit is not None and limit > 0:
+        scrape_targets = entries[:limit]
+    else:
+        scrape_targets = entries
+
+    fx_svc = CurrencyConverter(db)
+    fx_rates = await fx_svc.get_rates()
+    prev_atls = load_previous_snapshot_atls(output_path)
+
+    skipped_stores: List[str] = []
+    if not skip_scrape and scrape_targets:
+        skipped_stores, _stats = await scrape_wishlist_for_snapshot(
+            entries=scrape_targets,
+            db=db,
+            fx_rates=fx_rates,
+            store_ids=store_ids,
+            scrapers_override=scrapers_override,
+        )
+
+    db.purge_invalid_rows(valid_wishlist_ids=[e.id for e in entries])
+    latest_grouped = db.get_all_latest_grouped()
+    db_atls = db.get_all_time_lows()
+    now_iso = utc_now_iso()
+
+    games_payload: List[Dict[str, Any]] = []
+    for entry in entries:
+        all_items = sort_items_availability_first(latest_grouped.get(entry.id, []))
+        in_stock_items = [it for it in all_items if it.in_stock]
+
+        best_india = _pick_best_offer(in_stock_items, region="IN", prefer_used=True)
+        best_uk = _pick_best_offer(in_stock_items, region="UK", prefer_used=True)
+        best_sg = _pick_best_offer(in_stock_items, region="SG", prefer_used=True)
+        cheapest_overall = _pick_best_offer(in_stock_items, region=None, prefer_used=False)
+        atl = _resolve_best_atl(
+            wishlist_id=entry.id,
+            in_stock_items=in_stock_items,
+            db_atl=db_atls.get(entry.id),
+            prev_atl=prev_atls.get(entry.id),
+            now_iso=now_iso,
+        )
+
+        games_payload.append(
+            {
+                "id": entry.id,
+                "title": entry.title,
+                "platform": entry.platform,
+                "category": entry.category,
+                "is_rare": "rare" in (entry.tags or []),
+                "cover_url": _pick_public_cover(entry, all_items),
+                "best_india": _compact_offer(best_india) if best_india else None,
+                "best_uk": _compact_offer(best_uk) if best_uk else None,
+                "best_sg": _compact_offer(best_sg) if best_sg else None,
+                "cheapest_overall": _compact_offer(cheapest_overall) if cheapest_overall else None,
+                "all_time_low": atl,
+                "in_stock_offers": [_compact_offer(it) for it in in_stock_items],
+            }
+        )
+
+    snapshot: Dict[str, Any] = {
+        "updated_at": now_iso,
+        "fx_rates": {k: round(float(v), 4) for k, v in fx_rates.items()},
+        "skipped_blocked_stores": skipped_stores,
+        "games": games_payload,
+        "purchased": load_purchased(purchased_path=purchased_path, db=db),
+    }
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(snapshot, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    return snapshot
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Export DiscVault static price snapshot to public/prices.json")
+    parser.add_argument("--skip-scrape", action="store_true", help="Export from existing SQLite DB without scraping")
+    parser.add_argument("--limit", type=int, default=None, help="Limit number of wishlist games to scrape")
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT_PATH, help="Output JSON file path")
+    args = parser.parse_args()
+
+    snap = asyncio.run(
+        build_and_write_snapshot(
+            output_path=args.output,
+            skip_scrape=args.skip_scrape,
+            limit=args.limit,
+        )
+    )
+    in_stock_games = sum(1 for g in snap["games"] if g["cheapest_overall"] is not None)
+    print(
+        f"Snapshot exported to {args.output}: {len(snap['games'])} games "
+        f"({in_stock_games} with in-stock offers), {len(snap['purchased'])} purchased, "
+        f"skipped_blocked={snap['skipped_blocked_stores']}"
+    )
+
+
+if __name__ == "__main__":
+    main()

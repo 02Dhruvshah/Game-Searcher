@@ -1,0 +1,43 @@
+name: Scrape DiscVault Price Snapshot
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-snapshot:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run snapshot scraper and export public/prices.json
+        run: python backend/export_snapshot.py
+
+      - name: Commit updated public/prices.json if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/prices.json
+          if git diff --cached --quiet; then
+            echo "No changes to public/prices.json"
+          else
+            git commit -m "chore: update price snapshot [skip ci]"
+            git push
+          fi

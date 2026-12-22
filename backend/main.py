@@ -1,0 +1,698 @@
+from __future__ import annotations
+
+import asyncio
+import csv
+import io
+import json
+import os
+import re
+import signal
+import uuid
+from contextlib import asynccontextmanager
+from typing import Any, Dict, List, Optional
+
+import httpx
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, Response
+from fastapi.staticfiles import StaticFiles
+
+from .config import (
+    CEX_ALGOLIA_API_KEY,
+    CEX_ALGOLIA_APP_ID,
+    CEX_ALGOLIA_URL,
+    DEFAULT_HEADERS,
+    FRONTEND_DIR,
+    STORE_METADATA,
+    WISHLIST_PATH,
+)
+from .currency import CurrencyConverter
+from .db import PriceDatabase, utc_now_iso
+from .insights import generate_smart_insights
+from .matcher import strip_accents
+from .models import (
+    Platform,
+    QuickSearchResponse,
+    ScrapedItem,
+    ScrapeProgress,
+    SearchPlatform,
+    StoreResultStatus,
+    WishlistCreateRequest,
+    WishlistEntry,
+)
+from .scrapers import build_scrapers
+from .scrapers.base import PlaywrightPool, sort_items_availability_first
+
+db = PriceDatabase()
+currency_svc = CurrencyConverter(db)
+
+_scrape_progress = ScrapeProgress()
+_scrape_cancel_event = asyncio.Event()
+_scrape_task: Optional[asyncio.Task[None]] = None
+_wishlist_lock = asyncio.Lock()
+
+
+def load_wishlist() -> List[WishlistEntry]:
+    if not WISHLIST_PATH.exists():
+        return []
+    raw = json.loads(WISHLIST_PATH.read_text(encoding="utf-8"))
+    return [WishlistEntry(**row) for row in raw]
+
+
+def save_wishlist(entries: List[WishlistEntry]) -> None:
+    WISHLIST_PATH.parent.mkdir(parents=True, exist_ok=True)
+    WISHLIST_PATH.write_text(
+        json.dumps([e.model_dump() for e in entries], indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+
+def _slugify(title: str, platform: str) -> str:
+    base = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+    return f"{base}-{platform.lower()}"
+
+
+def _pick_best(
+    items: List[ScrapedItem],
+    region: Optional[str] = None,
+    condition: Optional[str] = None,
+    platform: Optional[str] = None,
+) -> Optional[ScrapedItem]:
+    filtered = [
+        it
+        for it in items
+        if it.in_stock
+        and (region is None or it.region == region)
+        and (condition is None or it.condition == condition)
+        and (platform is None or it.platform == platform)
+    ]
+    if not filtered:
+        return None
+    return sort_items_availability_first(filtered)[0]
+
+
+async def run_scrapers_for_query(
+    query: str,
+    platform: SearchPlatform,
+    aliases: List[str] | tuple[str, ...] = (),
+    exclude_keywords: List[str] | tuple[str, ...] = (),
+    wishlist_id: Optional[str] = None,
+    store_ids: Optional[List[str]] = None,
+) -> tuple[List[ScrapedItem], List[StoreResultStatus], Dict[str, float]]:
+    fx_rates = await currency_svc.get_rates()
+    scrapers = build_scrapers(store_ids)
+    clean_query = strip_accents(query).replace("–", "-").replace("—", "-").strip()
+
+    raw_results = await asyncio.gather(
+        *(
+            sc.search(
+                query=clean_query,
+                platform=platform,
+                aliases=aliases,
+                exclude_keywords=exclude_keywords,
+                fx_rates=fx_rates,
+            )
+            for sc in scrapers
+        )
+    )
+
+    all_items: List[ScrapedItem] = []
+    statuses: List[StoreResultStatus] = []
+    succeeded_store_ids: List[str] = []
+    now = utc_now_iso()
+
+    for items, st in raw_results:
+        statuses.append(st)
+        db.record_store_health(st.store_id, st.store, st.region, st.status, st.message)
+        if st.status in ("ok", "empty"):
+            succeeded_store_ids.append(st.store_id)
+        for it in items:
+            it.wishlist_id = wishlist_id
+            it.scraped_at = now
+            all_items.append(it)
+
+    sorted_all = sort_items_availability_first(all_items)
+    query_key = f"{platform}:{query.lower().strip()}"
+    db.save_search_results(
+        query_key=query_key,
+        items=sorted_all,
+        wishlist_id=wishlist_id,
+        succeeded_store_ids=succeeded_store_ids,
+    )
+    return sorted_all, statuses, fx_rates
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    try:
+        await currency_svc.get_rates()
+    except Exception:
+        pass
+    yield
+    if _scrape_task and not _scrape_task.done():
+        _scrape_cancel_event.set()
+        _scrape_task.cancel()
+    await PlaywrightPool.close()
+
+
+app = FastAPI(title="DiscVault — PS4 & PS5 Price & Stock Tracker", version="1.1.0", lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/api/health")
+async def get_health() -> Dict[str, Any]:
+    fx_rates = await currency_svc.get_rates()
+    return {
+        "status": "ok",
+        "fx_rates": fx_rates,
+        "stores": STORE_METADATA,
+        "store_health": db.get_store_health(),
+        "wishlist_count": len(load_wishlist()),
+    }
+
+
+@app.post("/api/fx/refresh")
+async def refresh_fx() -> Dict[str, Any]:
+    fx_rates = await currency_svc.get_rates(force_refresh=True)
+    return {"fx_rates": fx_rates}
+
+
+def _normalize_cover_for_browser(url: Optional[str]) -> Optional[str]:
+    if not url:
+        return None
+    if url.startswith("https://uk.static.webuy.com/") or url.startswith("https://in.static.webuy.com/"):
+        from urllib.parse import quote
+        return f"/api/cover?url={quote(url, safe='')}"
+    if "qisahn-logo" in url or "hgworld.in" in url:
+        return None
+    return url
+
+
+@app.get("/api/cover")
+async def proxy_cex_cover(url: str = Query(...)) -> Response:
+    """Allowlisted cover thumbnail endpoint for static.webuy.com images that block browser hotlinking."""
+    if not (url.startswith("https://uk.static.webuy.com/") or url.startswith("https://in.static.webuy.com/")):
+        raise HTTPException(status_code=400, detail="Unsupported cover host")
+    async with httpx.AsyncClient(headers={"User-Agent": DEFAULT_HEADERS["User-Agent"]}, timeout=8.0, follow_redirects=True) as client:
+        r = await client.get(url)
+        if r.status_code != 200:
+            raise HTTPException(status_code=404, detail="Cover not found")
+        ct = r.headers.get("content-type", "image/jpeg")
+        return Response(content=r.content, media_type=ct, headers={"Cache-Control": "public, max-age=86400"})
+
+
+@app.post("/api/shutdown")
+async def shutdown_app() -> Dict[str, Any]:
+    """Cleanly terminate the FastAPI/uvicorn process after sending response."""
+    if _scrape_task and not _scrape_task.done():
+        _scrape_cancel_event.set()
+        _scrape_task.cancel()
+
+    def _trigger_exit() -> None:
+        try:
+            os.kill(os.getpid(), signal.SIGINT)
+        except Exception:
+            os._exit(0)
+
+    loop = asyncio.get_running_loop()
+    loop.call_later(0.35, _trigger_exit)
+    return {"shutting_down": True, "message": "DiscVault stopped — you can close this tab."}
+
+
+@app.get("/api/search", response_model=QuickSearchResponse)
+async def quick_search(
+    q: str = Query(..., min_length=1, description="Game title to search"),
+    platform: SearchPlatform = Query("ALL"),
+    stores: Optional[str] = Query(None, description="Comma-separated store_ids filter"),
+) -> QuickSearchResponse:
+    store_ids = [s.strip() for s in stores.split(",") if s.strip()] if stores else None
+    sorted_all, statuses, fx_rates = await run_scrapers_for_query(
+        query=q.strip(),
+        platform=platform,
+        store_ids=store_ids,
+    )
+    in_stock_items = [it for it in sorted_all if it.in_stock]
+    out_of_stock_items = [it for it in sorted_all if not it.in_stock]
+
+    return QuickSearchResponse(
+        query=q.strip(),
+        platform=platform,
+        fx_rates=fx_rates,
+        best_in=_pick_best(in_stock_items, region="IN", condition="used") or _pick_best(in_stock_items, region="IN"),
+        best_uk=_pick_best(in_stock_items, region="UK", condition="used") or _pick_best(in_stock_items, region="UK"),
+        best_sg=_pick_best(in_stock_items, region="SG", condition="used") or _pick_best(in_stock_items, region="SG"),
+        best_overall=_pick_best(in_stock_items, condition="used") or _pick_best(in_stock_items),
+        best_ps4=_pick_best(in_stock_items, platform="PS4"),
+        best_ps5=_pick_best(in_stock_items, platform="PS5"),
+        best_new=_pick_best(in_stock_items, condition="new"),
+        in_stock_items=in_stock_items,
+        out_of_stock_items=out_of_stock_items,
+        store_statuses=statuses,
+    )
+
+
+@app.get("/api/wishlist")
+async def get_wishlist_dashboard(platform: Optional[Platform] = Query(None)) -> Dict[str, Any]:
+    entries = load_wishlist()
+    if platform:
+        entries = [e for e in entries if e.platform == platform]
+
+    latest_grouped = db.get_all_latest_grouped()
+    atl_used = db.get_all_time_lows(condition=None)
+    fx_rates = await currency_svc.get_rates()
+
+    rows: List[Dict[str, Any]] = []
+    for w in entries:
+        items = sort_items_availability_first(latest_grouped.get(w.id, []))
+        used_items = [it for it in items if it.condition == "used"]
+        new_items = [it for it in items if it.condition == "new"]
+
+        best_in_used = _pick_best(used_items, region="IN")
+        best_uk_used = _pick_best(used_items, region="UK")
+        best_sg_used = _pick_best(used_items, region="SG")
+        best_overall_used = _pick_best(used_items)
+        best_new = _pick_best(new_items)
+        best_overall_any = _pick_best(items)
+
+        # Pick cleanest cached cover image across scraped listings (prefer direct CDN hosts first)
+        cover_url = _normalize_cover_for_browser(w.cover_url)
+        if not cover_url:
+            for pref_store in ("gamenation", "consolegarage", "gameloot", "dacby", "flipkart", "tradezone_sg", "amazon_in", "cex_uk", "cex_in"):
+                match = next((_normalize_cover_for_browser(it.cover_url) for it in items if it.store_id == pref_store and _normalize_cover_for_browser(it.cover_url)), None)
+                if match:
+                    cover_url = match
+                    break
+            if not cover_url:
+                cover_url = next((_normalize_cover_for_browser(it.cover_url) for it in items if _normalize_cover_for_browser(it.cover_url)), None)
+
+        game_dict = w.model_dump()
+        game_dict["cover_url"] = cover_url
+
+        atl = atl_used.get(w.id)
+        last_scraped = max((it.scraped_at or "" for it in items), default=None)
+
+        rows.append(
+            {
+                "game": game_dict,
+                "best_in_used": best_in_used.model_dump() if best_in_used else None,
+                "best_uk_used": best_uk_used.model_dump() if best_uk_used else None,
+                "best_sg_used": best_sg_used.model_dump() if best_sg_used else None,
+                "best_overall_used": best_overall_used.model_dump() if best_overall_used else None,
+                "best_new": best_new.model_dump() if best_new else None,
+                "best_overall_any": best_overall_any.model_dump() if best_overall_any else None,
+                "all_time_low": atl,
+                "in_stock_count": sum(1 for it in items if it.in_stock),
+                "oos_count": sum(1 for it in items if not it.in_stock),
+                "total_listings": len(items),
+                "last_scraped": last_scraped,
+                "has_new_deal": bool(best_new and (not best_in_used or best_new.price_inr <= best_in_used.price_inr + 100)),
+            }
+        )
+
+    return {
+        "fx_rates": fx_rates,
+        "count": len(rows),
+        "items": rows,
+        "scrape_progress": _scrape_progress.model_dump(),
+    }
+
+
+@app.get("/api/wishlist/autodetect")
+async def autodetect_game_metadata(q: str = Query(..., min_length=2)) -> Dict[str, Any]:
+    """Query CeX Algolia, GameNation, and Wikipedia REST summary to suggest platforms, year, category, and cover."""
+    term = q.strip()
+    suggestions: Dict[str, Dict[str, Any]] = {}
+
+    def _guess_category(title_txt: str, publisher: str = "") -> str:
+        blob = f"{title_txt} {publisher}".lower()
+        if any(k in blob for k in ("collection", "trilogy", "anthology", "pack", "arkane", "handsome")):
+            return "Collections & Bundles"
+        if any(k in blob for k in ("sony", "playstation studios", "naughty dog", "santa monica", "insomniac", "guerrilla", "sucker punch", "polyphony", "housemarque", "japan studio", "team asobi")):
+            return "Sony First-Party"
+        return "Third-Party & Rare"
+
+    async with httpx.AsyncClient(headers=DEFAULT_HEADERS, timeout=8.0, follow_redirects=True) as client:
+        # 1. CeX UK + IN Algolia
+        async def query_cex():
+            try:
+                resp = await client.post(
+                    CEX_ALGOLIA_URL,
+                    params={
+                        "x-algolia-application-id": CEX_ALGOLIA_APP_ID,
+                        "x-algolia-api-key": CEX_ALGOLIA_API_KEY,
+                    },
+                    json={
+                        "requests": [
+                            {"indexName": "prod_cex_uk", "params": f"query={strip_accents(term)}&hitsPerPage=12"},
+                            {"indexName": "prod_cex_in", "params": f"query={strip_accents(term)}&hitsPerPage=8"},
+                        ]
+                    },
+                )
+                if resp.status_code != 200:
+                    return
+                for res in resp.json().get("results") or []:
+                    for h in res.get("hits") or []:
+                        cat = str(h.get("categoryFriendlyName") or "")
+                        if "Playstation4 Games" not in cat and "Playstation5 Games" not in cat:
+                            continue
+                        plat = "PS5" if "Playstation5" in cat else "PS4"
+                        bname = str(h.get("boxName") or "").strip()
+                        if not bname:
+                            continue
+                        clean_name = re.sub(r"\s*\((?:No DLC|2 Disc|PS4|PS5)\)", "", bname, flags=re.I).strip()
+                        key = re.sub(r"[^a-z0-9]+", "", clean_name.lower())
+                        year = None
+                        fsd = str(h.get("firstStockDate") or "")
+                        if len(fsd) >= 4 and fsd[:4].isdigit():
+                            year = int(fsd[:4])
+                        img_obj = h.get("imageUrls") or {}
+                        cover = _normalize_cover_for_browser(img_obj.get("medium") or img_obj.get("small"))
+                        entry = suggestions.setdefault(
+                            key,
+                            {
+                                "title": clean_name,
+                                "platforms": [],
+                                "year": year,
+                                "category": _guess_category(clean_name),
+                                "cover_url": cover,
+                                "source": "CeX",
+                            },
+                        )
+                        if plat not in entry["platforms"]:
+                            entry["platforms"].append(plat)
+                        if year and (not entry["year"] or year < entry["year"]):
+                            entry["year"] = year
+                        if cover and not entry["cover_url"]:
+                            entry["cover_url"] = cover
+            except Exception:
+                pass
+
+        # 2. GameNation Suggestions
+        async def query_gn():
+            try:
+                r = await client.get("https://gamenation.in/Api/Products/Suggestions", params={"term": term})
+                if r.status_code != 200:
+                    return
+                for s in r.json() or []:
+                    pname = str(s.get("ProductName") or "").strip()
+                    if not pname:
+                        continue
+                    plat = "PS5" if "ps5" in pname.lower() else ("PS4" if "ps4" in pname.lower() else None)
+                    if not plat:
+                        continue
+                    clean_name = re.sub(r"\s*-\s*PS[45].*$", "", pname, flags=re.I).strip()
+                    key = re.sub(r"[^a-z0-9]+", "", clean_name.lower())
+                    cover = str(s.get("ListingImage") or "").strip() or None
+                    entry = suggestions.setdefault(
+                        key,
+                        {
+                            "title": clean_name,
+                            "platforms": [],
+                            "year": None,
+                            "category": _guess_category(clean_name),
+                            "cover_url": cover,
+                            "source": "GameNation",
+                        },
+                    )
+                    if plat not in entry["platforms"]:
+                        entry["platforms"].append(plat)
+                    if cover and not entry["cover_url"]:
+                        entry["cover_url"] = cover
+            except Exception:
+                pass
+
+        # 3. Wikipedia REST summary fallback for brand-new/unreleased titles
+        async def query_wiki():
+            try:
+                slug = "_".join(w.capitalize() if w.lower() not in ("of", "the", "and") else w.lower() for w in term.split())
+                r = await client.get(f"https://en.wikipedia.org/api/rest_v1/page/summary/{slug}")
+                if r.status_code != 200:
+                    return
+                d = r.json()
+                extract = str(d.get("extract") or "")
+                low = extract.lower()
+                if "video game" not in low and "role-playing game" not in low and "action" not in low:
+                    return
+                title = str(d.get("title") or term)
+                m_yr = re.search(r"\b(201[3-9]|202[0-9])\b", extract)
+                year = int(m_yr.group(1)) if m_yr else None
+                plats = []
+                if "playstation 4" in low:
+                    plats.append("PS4")
+                if "playstation 5" in low:
+                    plats.append("PS5")
+                if not plats:
+                    plats = ["PS5" if (year and year >= 2023) else "PS4"]
+                key = re.sub(r"[^a-z0-9]+", "", title.lower())
+                thumb = (d.get("thumbnail") or {}).get("source")
+                entry = suggestions.setdefault(
+                    key,
+                    {
+                        "title": title,
+                        "platforms": plats,
+                        "year": year,
+                        "category": _guess_category(title, extract),
+                        "cover_url": thumb,
+                        "source": "Wikipedia",
+                    },
+                )
+                for pl in plats:
+                    if pl not in entry["platforms"]:
+                        entry["platforms"].append(pl)
+                if year and not entry["year"]:
+                    entry["year"] = year
+                if thumb and not entry["cover_url"]:
+                    entry["cover_url"] = thumb
+            except Exception:
+                pass
+
+        await asyncio.gather(query_cex(), query_gn(), query_wiki())
+
+    ordered = sorted(suggestions.values(), key=lambda x: (0 if term.lower() in x["title"].lower() else 1, len(x["title"])))
+    for item in ordered:
+        item["platforms"] = sorted(item["platforms"])
+    return {"query": term, "suggestions": ordered[:8]}
+
+
+@app.get("/api/wishlist/export")
+async def export_wishlist(format: str = Query("json", pattern="^(json|csv)$")) -> Response:
+    entries = load_wishlist()
+    if format == "csv":
+        buf = io.StringIO()
+        writer = csv.writer(buf)
+        writer.writerow(["id", "title", "platform", "year", "category", "tags"])
+        for e in entries:
+            writer.writerow([e.id, e.title, e.platform, e.year or "", e.category, ",".join(e.tags)])
+        return Response(
+            content=buf.getvalue(),
+            media_type="text/csv",
+            headers={"Content-Disposition": 'attachment; filename="discvault-wishlist.csv"'},
+        )
+    payload = json.dumps([e.model_dump() for e in entries], indent=2, ensure_ascii=False)
+    return Response(
+        content=payload,
+        media_type="application/json",
+        headers={"Content-Disposition": 'attachment; filename="discvault-wishlist.json"'},
+    )
+
+
+@app.post("/api/wishlist")
+async def add_wishlist_item(req: WishlistCreateRequest) -> Dict[str, Any]:
+    async with _wishlist_lock:
+        entries = load_wishlist()
+        slug = _slugify(req.title, req.platform)
+        if any(e.id == slug for e in entries):
+            raise HTTPException(status_code=409, detail="Game already in wishlist")
+        new_entry = WishlistEntry(
+            id=slug,
+            title=req.title.strip(),
+            year=req.year,
+            platform=req.platform,
+            category=req.category.strip() or "Custom",
+            tags=req.tags,
+            aliases=req.aliases,
+            exclude_keywords=req.exclude_keywords,
+            cover_url=req.cover_url,
+        )
+        entries.append(new_entry)
+        save_wishlist(entries)
+        return {"entry": new_entry.model_dump()}
+
+
+@app.delete("/api/wishlist/{wishlist_id}")
+async def remove_wishlist_item(wishlist_id: str) -> Dict[str, Any]:
+    async with _wishlist_lock:
+        entries = load_wishlist()
+        filtered = [e for e in entries if e.id != wishlist_id]
+        if len(filtered) == len(entries):
+            raise HTTPException(status_code=404, detail="Wishlist item not found")
+        save_wishlist(filtered)
+        db.delete_wishlist_data(wishlist_id)
+        return {"deleted": wishlist_id}
+
+
+@app.get("/api/wishlist/{wishlist_id}/details")
+async def get_wishlist_item_details(wishlist_id: str) -> Dict[str, Any]:
+    entries = load_wishlist()
+    entry = next((e for e in entries if e.id == wishlist_id), None)
+    if not entry:
+        raise HTTPException(status_code=404, detail="Wishlist item not found")
+    latest = sort_items_availability_first(db.get_latest_for_wishlist(wishlist_id))
+    in_stock = [it.model_dump() for it in latest if it.in_stock]
+    out_of_stock = [it.model_dump() for it in latest if not it.in_stock]
+    history = db.get_price_history(wishlist_id, limit=60)
+    atl = db.get_all_time_lows().get(wishlist_id)
+    return {
+        "game": entry.model_dump(),
+        "in_stock": in_stock,
+        "out_of_stock": out_of_stock,
+        "all_time_low": atl,
+        "history": history,
+    }
+
+
+@app.post("/api/scrape/game/{wishlist_id}")
+async def scrape_single_game(wishlist_id: str) -> Dict[str, Any]:
+    entries = load_wishlist()
+    entry = next((e for e in entries if e.id == wishlist_id), None)
+    if not entry:
+        raise HTTPException(status_code=404, detail="Wishlist item not found")
+
+    items, statuses, fx_rates = await run_scrapers_for_query(
+        query=entry.title,
+        platform=entry.platform,
+        aliases=entry.aliases,
+        exclude_keywords=entry.exclude_keywords,
+        wishlist_id=entry.id,
+    )
+    return {
+        "game": entry.model_dump(),
+        "fx_rates": fx_rates,
+        "in_stock": [it.model_dump() for it in items if it.in_stock],
+        "out_of_stock": [it.model_dump() for it in items if not it.in_stock],
+        "store_statuses": [st.model_dump() for st in statuses],
+    }
+
+
+async def _run_scrape_all_job(
+    entries: List[WishlistEntry],
+    include_slow_stores: bool = True,
+) -> None:
+    global _scrape_progress
+    store_ids = list(STORE_METADATA.keys())
+    if not include_slow_stores:
+        store_ids = [s for s in store_ids if s not in ("carousell_sg", "amazon_in", "qisahn_sg")]
+
+    sem = asyncio.Semaphore(3)
+    blocked_set = set()
+    errors_list: List[str] = []
+
+    async def process_one(entry: WishlistEntry) -> None:
+        if _scrape_cancel_event.is_set():
+            return
+        async with sem:
+            if _scrape_cancel_event.is_set():
+                return
+            _scrape_progress.current_game = entry.title
+            _scrape_progress.current_platform = entry.platform
+            _scrape_progress.status_text = f"Scraping {entry.title} ({entry.platform})..."
+            try:
+                items, statuses, _fx = await run_scrapers_for_query(
+                    query=entry.title,
+                    platform=entry.platform,
+                    aliases=entry.aliases,
+                    exclude_keywords=entry.exclude_keywords,
+                    wishlist_id=entry.id,
+                    store_ids=store_ids,
+                )
+                _scrape_progress.items_saved += len(items)
+                _scrape_progress.in_stock_saved += sum(1 for it in items if it.in_stock)
+                for st in statuses:
+                    if st.status == "blocked":
+                        blocked_set.add(st.store)
+                    elif st.status == "error":
+                        errors_list.append(f"{entry.title} @ {st.store}: {st.message}")
+            except Exception as exc:
+                errors_list.append(f"{entry.title}: {exc}")
+            finally:
+                _scrape_progress.completed_games += 1
+                _scrape_progress.blocked_stores = sorted(blocked_set)
+                _scrape_progress.errors = errors_list[-12:]
+
+    try:
+        await asyncio.gather(*(process_one(e) for e in entries))
+        _scrape_progress.status_text = (
+            "Cancelled" if _scrape_cancel_event.is_set() else f"Completed {len(entries)} games"
+        )
+    finally:
+        _scrape_progress.running = False
+        _scrape_progress.current_game = None
+        _scrape_progress.current_platform = None
+        _scrape_progress.finished_at = utc_now_iso()
+
+
+@app.post("/api/scrape/all")
+async def start_scrape_all(
+    platform: Optional[Platform] = Query(None),
+    include_slow_stores: bool = Query(True),
+) -> Dict[str, Any]:
+    global _scrape_progress, _scrape_task
+    if _scrape_progress.running:
+        return {"started": False, "reason": "Already running", "progress": _scrape_progress.model_dump()}
+
+    entries = load_wishlist()
+    if platform:
+        entries = [e for e in entries if e.platform == platform]
+
+    _scrape_cancel_event.clear()
+    _scrape_progress = ScrapeProgress(
+        running=True,
+        job_id=uuid.uuid4().hex[:10],
+        total_games=len(entries),
+        completed_games=0,
+        started_at=utc_now_iso(),
+        status_text=f"Starting scrape for {len(entries)} games...",
+    )
+    _scrape_task = asyncio.create_task(_run_scrape_all_job(entries, include_slow_stores=include_slow_stores))
+    return {"started": True, "progress": _scrape_progress.model_dump()}
+
+
+@app.post("/api/scrape/stop")
+async def stop_scrape_all() -> Dict[str, Any]:
+    if not _scrape_progress.running:
+        return {"stopped": False, "progress": _scrape_progress.model_dump()}
+    _scrape_cancel_event.set()
+    _scrape_progress.status_text = "Stopping after active requests..."
+    return {"stopped": True, "progress": _scrape_progress.model_dump()}
+
+
+@app.get("/api/scrape/status")
+async def get_scrape_status() -> Dict[str, Any]:
+    return _scrape_progress.model_dump()
+
+
+@app.get("/api/insights")
+async def get_insights() -> Dict[str, Any]:
+    wishlist = load_wishlist()
+    latest_by_id = db.get_all_latest_grouped()
+    atl_by_id = db.get_all_time_lows()
+    cards = generate_smart_insights(wishlist, latest_by_id, atl_by_id)
+    return {"count": len(cards), "cards": cards}
+
+
+if FRONTEND_DIR.exists():
+    app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
+
+
+@app.get("/")
+async def serve_dashboard() -> FileResponse:
+    index_path = FRONTEND_DIR / "index.html"
+    if not index_path.exists():
+        raise HTTPException(status_code=404, detail="Frontend index.html not found")
+    return FileResponse(str(index_path))

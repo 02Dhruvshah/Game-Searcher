@@ -1,0 +1,377 @@
+from __future__ import annotations
+
+import sqlite3
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Dict, Iterator, List, Optional, Sequence, Tuple
+
+from .config import DB_PATH, MAX_VALID_PRICE_INR
+from .models import ScrapedItem
+
+
+def utc_now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+class PriceDatabase:
+    """Thread-safe SQLite store for current listings, historical price snapshots, and FX cache."""
+
+    def __init__(self, db_path: Path = DB_PATH) -> None:
+        self.db_path = Path(db_path)
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._init_schema()
+
+    @contextmanager
+    def connect(self) -> Iterator[sqlite3.Connection]:
+        conn = sqlite3.connect(str(self.db_path), timeout=30.0, check_same_thread=False)
+        conn.row_factory = sqlite3.Row
+        try:
+            conn.execute("PRAGMA journal_mode=WAL;")
+            conn.execute("PRAGMA synchronous=NORMAL;")
+            yield conn
+            conn.commit()
+        finally:
+            conn.close()
+
+    def _init_schema(self) -> None:
+        with self.connect() as conn:
+            conn.executescript(
+                """
+                CREATE TABLE IF NOT EXISTS price_snapshots (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    wishlist_id TEXT,
+                    query_key TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    platform TEXT NOT NULL,
+                    condition TEXT NOT NULL,
+                    region TEXT NOT NULL,
+                    store_id TEXT NOT NULL,
+                    store TEXT NOT NULL,
+                    price_local REAL NOT NULL,
+                    currency TEXT NOT NULL,
+                    price_inr REAL NOT NULL,
+                    in_stock INTEGER NOT NULL,
+                    stock_detail TEXT NOT NULL,
+                    url TEXT NOT NULL,
+                    cover_url TEXT,
+                    scraped_at TEXT NOT NULL
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_snapshots_wishlist
+                    ON price_snapshots(wishlist_id, condition, in_stock, price_inr);
+                CREATE INDEX IF NOT EXISTS idx_snapshots_scraped_at
+                    ON price_snapshots(scraped_at DESC);
+
+                CREATE TABLE IF NOT EXISTS latest_listings (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    wishlist_id TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    platform TEXT NOT NULL,
+                    condition TEXT NOT NULL,
+                    region TEXT NOT NULL,
+                    store_id TEXT NOT NULL,
+                    store TEXT NOT NULL,
+                    price_local REAL NOT NULL,
+                    currency TEXT NOT NULL,
+                    price_inr REAL NOT NULL,
+                    in_stock INTEGER NOT NULL,
+                    stock_detail TEXT NOT NULL,
+                    url TEXT NOT NULL,
+                    cover_url TEXT,
+                    scraped_at TEXT NOT NULL
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_latest_wishlist
+                    ON latest_listings(wishlist_id, condition, in_stock, price_inr);
+
+                CREATE TABLE IF NOT EXISTS fx_rates (
+                    currency TEXT PRIMARY KEY,
+                    rate_to_inr REAL NOT NULL,
+                    source TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS store_health (
+                    store_id TEXT PRIMARY KEY,
+                    store TEXT NOT NULL,
+                    region TEXT NOT NULL,
+                    last_status TEXT NOT NULL,
+                    last_message TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+                """
+            )
+            # Safe schema migration for existing DB files without cover_url
+            for tbl in ("price_snapshots", "latest_listings"):
+                cols = {r["name"] for r in conn.execute(f"PRAGMA table_info({tbl})").fetchall()}
+                if "cover_url" not in cols:
+                    conn.execute(f"ALTER TABLE {tbl} ADD COLUMN cover_url TEXT")
+
+    def save_fx_rate(self, currency: str, rate_to_inr: float, source: str) -> None:
+        now = utc_now_iso()
+        with self.connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO fx_rates (currency, rate_to_inr, source, updated_at)
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT(currency) DO UPDATE SET
+                    rate_to_inr = excluded.rate_to_inr,
+                    source = excluded.source,
+                    updated_at = excluded.updated_at
+                """,
+                (currency.upper(), float(rate_to_inr), source, now),
+            )
+
+    def get_fx_rate(self, currency: str) -> Optional[Tuple[float, str, str]]:
+        with self.connect() as conn:
+            row = conn.execute(
+                "SELECT rate_to_inr, source, updated_at FROM fx_rates WHERE currency = ?",
+                (currency.upper(),),
+            ).fetchone()
+            if not row:
+                return None
+            return float(row["rate_to_inr"]), str(row["source"]), str(row["updated_at"])
+
+    def record_store_health(self, store_id: str, store: str, region: str, status: str, message: str) -> None:
+        with self.connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO store_health (store_id, store, region, last_status, last_message, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT(store_id) DO UPDATE SET
+                    last_status = excluded.last_status,
+                    last_message = excluded.last_message,
+                    updated_at = excluded.updated_at
+                """,
+                (store_id, store, region, status, message, utc_now_iso()),
+            )
+
+    def get_store_health(self) -> List[Dict[str, str]]:
+        with self.connect() as conn:
+            rows = conn.execute(
+                "SELECT store_id, store, region, last_status, last_message, updated_at FROM store_health ORDER BY region, store"
+            ).fetchall()
+            return [dict(r) for r in rows]
+
+    def save_search_results(
+        self,
+        query_key: str,
+        items: List[ScrapedItem],
+        wishlist_id: Optional[str] = None,
+        succeeded_store_ids: Optional[List[str]] = None,
+    ) -> None:
+        now = utc_now_iso()
+        with self.connect() as conn:
+            if wishlist_id and succeeded_store_ids:
+                placeholders = ",".join("?" for _ in succeeded_store_ids)
+                conn.execute(
+                    f"DELETE FROM latest_listings WHERE wishlist_id = ? AND store_id IN ({placeholders})",
+                    [wishlist_id, *succeeded_store_ids],
+                )
+            elif wishlist_id and items:
+                conn.execute("DELETE FROM latest_listings WHERE wishlist_id = ?", (wishlist_id,))
+
+            for item in items:
+                ts = item.scraped_at or now
+                conn.execute(
+                    """
+                    INSERT INTO price_snapshots (
+                        wishlist_id, query_key, title, platform, condition, region,
+                        store_id, store, price_local, currency, price_inr,
+                        in_stock, stock_detail, url, cover_url, scraped_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        wishlist_id,
+                        query_key,
+                        item.title,
+                        item.platform,
+                        item.condition,
+                        item.region,
+                        item.store_id,
+                        item.store,
+                        item.price_local,
+                        item.currency,
+                        item.price_inr,
+                        1 if item.in_stock else 0,
+                        item.stock_detail,
+                        item.url,
+                        item.cover_url,
+                        ts,
+                    ),
+                )
+                if wishlist_id:
+                    conn.execute(
+                        """
+                        INSERT INTO latest_listings (
+                            wishlist_id, title, platform, condition, region,
+                            store_id, store, price_local, currency, price_inr,
+                            in_stock, stock_detail, url, cover_url, scraped_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            wishlist_id,
+                            item.title,
+                            item.platform,
+                            item.condition,
+                            item.region,
+                            item.store_id,
+                            item.store,
+                            item.price_local,
+                            item.currency,
+                            item.price_inr,
+                            1 if item.in_stock else 0,
+                            item.stock_detail,
+                            item.url,
+                            item.cover_url,
+                            ts,
+                        ),
+                    )
+
+    def get_latest_for_wishlist(self, wishlist_id: str) -> List[ScrapedItem]:
+        with self.connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT * FROM latest_listings
+                WHERE wishlist_id = ?
+                ORDER BY in_stock DESC, price_inr ASC
+                """,
+                (wishlist_id,),
+            ).fetchall()
+            return [self._row_to_item(r) for r in rows]
+
+    def get_all_latest_grouped(self) -> Dict[str, List[ScrapedItem]]:
+        with self.connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT * FROM latest_listings
+                ORDER BY wishlist_id ASC, in_stock DESC, price_inr ASC
+                """
+            ).fetchall()
+            grouped: Dict[str, List[ScrapedItem]] = {}
+            for r in rows:
+                item = self._row_to_item(r)
+                grouped.setdefault(str(r["wishlist_id"]), []).append(item)
+            return grouped
+
+    def get_all_time_lows(self, condition: Optional[str] = None) -> Dict[str, Dict[str, object]]:
+        """Return lowest historical IN-STOCK price_inr per wishlist_id."""
+        with self.connect() as conn:
+            where = f"WHERE wishlist_id IS NOT NULL AND in_stock = 1 AND price_inr > 0 AND price_inr <= {MAX_VALID_PRICE_INR}"
+            params: List[object] = []
+            if condition:
+                where += " AND condition = ?"
+                params.append(condition)
+            rows = conn.execute(
+                f"""
+                SELECT s.wishlist_id, s.price_inr, s.price_local, s.currency, s.store, s.region, s.url, s.scraped_at, s.condition
+                FROM price_snapshots s
+                INNER JOIN (
+                    SELECT wishlist_id, MIN(price_inr) AS min_inr
+                    FROM price_snapshots
+                    {where}
+                    GROUP BY wishlist_id
+                ) m ON s.wishlist_id = m.wishlist_id AND s.price_inr = m.min_inr
+                WHERE s.in_stock = 1 AND s.price_inr <= {MAX_VALID_PRICE_INR}
+                ORDER BY s.scraped_at DESC
+                """,
+                params,
+            ).fetchall()
+            out: Dict[str, Dict[str, object]] = {}
+            for r in rows:
+                wid = str(r["wishlist_id"])
+                if wid not in out:
+                    out[wid] = {
+                        "price_inr": float(r["price_inr"]),
+                        "price_local": float(r["price_local"]),
+                        "currency": str(r["currency"]),
+                        "store": str(r["store"]),
+                        "region": str(r["region"]),
+                        "url": str(r["url"]),
+                        "condition": str(r["condition"]),
+                        "scraped_at": str(r["scraped_at"]),
+                    }
+            return out
+
+    def get_price_history(self, wishlist_id: str, limit: int = 80) -> List[Dict[str, object]]:
+        with self.connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT title, platform, condition, region, store, price_local, currency, price_inr,
+                       in_stock, stock_detail, url, scraped_at
+                FROM price_snapshots
+                WHERE wishlist_id = ?
+                ORDER BY scraped_at DESC
+                LIMIT ?
+                """,
+                (wishlist_id, limit),
+            ).fetchall()
+            return [dict(r) for r in rows]
+
+    def purge_invalid_rows(self, valid_wishlist_ids: Optional[Sequence[str]] = None) -> int:
+        """Delete bogus book/console/outlier/orphaned records from snapshots & latest_listings."""
+        deleted = 0
+        with self.connect() as conn:
+            for tbl in ("price_snapshots", "latest_listings"):
+                cur = conn.execute(
+                    f"""
+                    DELETE FROM {tbl}
+                    WHERE price_inr <= 0
+                       OR price_inr > ?
+                       OR url LIKE '%gaming-desktop-pc%'
+                       OR url LIKE '%desktop-pc%'
+                       OR url LIKE '%limited-edition-ps4%'
+                       OR (store_id IN ('amazon_in', 'flipkart') AND (
+                              price_inr < 250
+                           OR lower(title) LIKE '%book%'
+                           OR lower(title) LIKE '%kindle%'
+                           OR lower(title) LIKE '%guide%'
+                           OR lower(title) LIKE '%paperback%'
+                           OR lower(title) LIKE '%hardcover%'
+                           OR lower(title) LIKE '%comic%'
+                           OR lower(title) LIKE '%#1 (%'
+                           OR lower(title) LIKE '%#6 (%'
+                           OR url LIKE '%/dp/0%'
+                           OR url LIKE '%/dp/1%'
+                       ))
+                    """,
+                    (MAX_VALID_PRICE_INR,),
+                )
+                deleted += cur.rowcount
+
+                if valid_wishlist_ids is not None:
+                    id_set = list(valid_wishlist_ids)
+                    if id_set:
+                        placeholders = ",".join("?" for _ in id_set)
+                        cur2 = conn.execute(
+                            f"DELETE FROM {tbl} WHERE wishlist_id IS NOT NULL AND wishlist_id NOT IN ({placeholders})",
+                            id_set,
+                        )
+                        deleted += cur2.rowcount
+        return deleted
+
+    def delete_wishlist_data(self, wishlist_id: str) -> None:
+        with self.connect() as conn:
+            conn.execute("DELETE FROM latest_listings WHERE wishlist_id = ?", (wishlist_id,))
+
+    @staticmethod
+    def _row_to_item(row: sqlite3.Row) -> ScrapedItem:
+        cover = row["cover_url"] if "cover_url" in row.keys() else None
+        return ScrapedItem(
+            title=str(row["title"]),
+            platform=str(row["platform"]),  # type: ignore[arg-type]
+            condition=str(row["condition"]),  # type: ignore[arg-type]
+            region=str(row["region"]),  # type: ignore[arg-type]
+            store=str(row["store"]),
+            store_id=str(row["store_id"]),
+            price_local=float(row["price_local"]),
+            currency=str(row["currency"]),  # type: ignore[arg-type]
+            price_inr=float(row["price_inr"]),
+            in_stock=bool(row["in_stock"]),
+            stock_detail=str(row["stock_detail"]),
+            url=str(row["url"]),
+            cover_url=str(cover) if cover else None,
+            wishlist_id=str(row["wishlist_id"]) if row["wishlist_id"] else None,
+            scraped_at=str(row["scraped_at"]),
+        )

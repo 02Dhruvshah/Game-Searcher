@@ -1,0 +1,160 @@
+import asyncio
+import json
+from pathlib import Path
+
+from backend.export_snapshot import BLOCKED_TRIP_THRESHOLD, build_and_write_snapshot
+from backend.models import ScrapedItem
+from backend.scrapers.base import BaseScraper, BotBlockedError
+
+
+class _DummyGoodScraper(BaseScraper):
+    store_id = "gamenation"
+    store_name = "GameNation"
+    region = "IN"
+    currency = "INR"
+
+    async def _scrape(self, query, platform, aliases=(), exclude_keywords=(), fx_rates=None):
+        return [
+            ScrapedItem(
+                title=f"{query} ({platform}) OOS",
+                platform=platform if platform != "ALL" else "PS4",
+                condition="used",
+                region="IN",
+                store=self.store_name,
+                store_id=self.store_id,
+                price_local=499.0,
+                currency="INR",
+                price_inr=499.0,
+                in_stock=False,
+                stock_detail="Out of Stock",
+                url="https://gamenation.in/oos",
+            ),
+            ScrapedItem(
+                title=f"{query} ({platform}) Used",
+                platform=platform if platform != "ALL" else "PS4",
+                condition="used",
+                region="IN",
+                store=self.store_name,
+                store_id=self.store_id,
+                price_local=799.0,
+                currency="INR",
+                price_inr=799.0,
+                in_stock=True,
+                stock_detail="In Stock (2 qty)",
+                url="https://gamenation.in/in",
+                cover_url="https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_77",
+            ),
+        ], "ok"
+
+
+class _DummyBlockedScraper(BaseScraper):
+    store_id = "blocked_store"
+    store_name = "Blocked Store"
+    region = "SG"
+    currency = "SGD"
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.calls = 0
+
+    async def _scrape(self, query, platform, aliases=(), exclude_keywords=(), fx_rates=None):
+        self.calls += 1
+        raise BotBlockedError("Cloudflare gate")
+
+
+def test_export_snapshot_schema_circuit_breaker_and_atl_preservation(tmp_path: Path):
+    wl_path = tmp_path / "wishlist.json"
+    wl_path.write_text(
+        json.dumps(
+            [
+                {
+                    "id": f"game-{i}-ps4",
+                    "title": f"Game {i}",
+                    "platform": "PS4",
+                    "category": "Third-Party & Rare",
+                    "tags": ["rare"] if i == 0 else [],
+                }
+                for i in range(6)
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    purchased_path = tmp_path / "purchased.json"
+    purchased_path.write_text(
+        json.dumps([{"id": "bloodborne-ps4", "title": "Bloodborne", "platform": "PS4"}]),
+        encoding="utf-8",
+    )
+
+    out_path = tmp_path / "public" / "prices.json"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    # Seed a lower historical ATL from a previous CI run to ensure preservation
+    out_path.write_text(
+        json.dumps(
+            {
+                "games": [
+                    {
+                        "id": "game-0-ps4",
+                        "all_time_low": {
+                            "price_inr": 599.0,
+                            "price_local": 599.0,
+                            "currency": "INR",
+                            "store": "CeX India",
+                            "region": "IN",
+                            "condition": "used",
+                            "url": "https://in.webuy.com/old",
+                            "scraped_at": "2026-12-01T00:00:00+00:00",
+                        },
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    good = _DummyGoodScraper()
+    blocked = _DummyBlockedScraper()
+
+    snap = asyncio.run(
+        build_and_write_snapshot(
+            wishlist_path=wl_path,
+            db_path=tmp_path / "prices.db",
+            purchased_path=purchased_path,
+            output_path=out_path,
+            scrapers_override=[good, blocked],
+        )
+    )
+
+    assert out_path.exists()
+    written = json.loads(out_path.read_text(encoding="utf-8"))
+    assert "updated_at" in written
+    assert "GBP" in written["fx_rates"] and "SGD" in written["fx_rates"]
+    assert len(written["games"]) == 6
+    assert written["purchased"] == [{"id": "bloodborne-ps4", "title": "Bloodborne", "platform": "PS4"}]
+
+    g0 = written["games"][0]
+    assert g0["is_rare"] is True
+    assert g0["cover_url"].startswith("https://")
+    assert g0["best_india"]["price_inr"] == 799.0
+    assert g0["cheapest_overall"]["price_inr"] == 799.0
+    assert g0["all_time_low"]["price_inr"] == 599.0
+    assert len(g0["in_stock_offers"]) == 1
+    assert all(o["in_stock"] is True for o in g0["in_stock_offers"])
+
+    # Circuit breaker must trip after BLOCKED_TRIP_THRESHOLD strikes instead of calling all 6 games
+    assert "blocked_store" in snap["skipped_blocked_stores"]
+    assert BLOCKED_TRIP_THRESHOLD <= blocked.calls < 6
+
+
+def test_export_snapshot_skip_scrape_against_real_wishlist(tmp_path: Path):
+    out_path = tmp_path / "prices.json"
+    snap = asyncio.run(
+        build_and_write_snapshot(
+            db_path=tmp_path / "prices.db",
+            output_path=out_path,
+            skip_scrape=True,
+        )
+    )
+    assert out_path.exists()
+    assert len(snap["games"]) >= 100
+    assert len(snap["purchased"]) >= 25

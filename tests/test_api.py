@@ -1,0 +1,120 @@
+import asyncio
+from fastapi.testclient import TestClient
+
+from backend.main import app, load_wishlist
+from backend.models import ScrapedItem
+from backend.scrapers.base import BaseScraper, BotBlockedError
+
+
+class _BlockedDummyScraper(BaseScraper):
+    store_id = "dummy_blocked"
+    store_name = "Dummy Blocked"
+    region = "IN"
+    currency = "INR"
+
+    async def _scrape(self, query, platform, aliases=(), exclude_keywords=(), fx_rates=None):
+        raise BotBlockedError("Simulated Cloudflare gate")
+
+
+class _UnorderedDummyScraper(BaseScraper):
+    store_id = "dummy_unordered"
+    store_name = "Dummy Unordered"
+    region = "UK"
+    currency = "GBP"
+
+    async def _scrape(self, query, platform, aliases=(), exclude_keywords=(), fx_rates=None):
+        items = [
+            ScrapedItem(
+                title=f"{query} OOS", platform="PS4", condition="used", region="UK",
+                store=self.store_name, store_id=self.store_id, price_local=1.0, currency="GBP",
+                price_inr=110.0, in_stock=False, stock_detail="Out of Stock", url="https://example.com/oos",
+            ),
+            ScrapedItem(
+                title=f"{query} Outlier", platform="PS4", condition="used", region="UK",
+                store=self.store_name, store_id=self.store_id, price_local=900.0, currency="GBP",
+                price_inr=99000.0, in_stock=True, stock_detail="In Stock Online", url="https://example.com/outlier",
+            ),
+            ScrapedItem(
+                title=f"{query} In Stock", platform="PS4", condition="used", region="UK",
+                store=self.store_name, store_id=self.store_id, price_local=5.0, currency="GBP",
+                price_inr=550.0, in_stock=True, stock_detail="In Stock Online", url="https://example.com/in",
+            ),
+        ]
+        return items, "ok"
+
+
+def test_wishlist_cleanup_lost_soul_aside_and_api_routes():
+    entries = load_wishlist()
+    ids = {e.id for e in entries}
+    titles_low = {e.title.lower() for e in entries}
+
+    assert "lost-soul-aside-ps5" in ids
+    assert "assassins-creed-ezio-collection-ps4" not in ids
+    assert "lost-judgment-ps4" not in ids
+    assert "metal-gear-solid-master-collection-vol-1-ps5" not in ids
+    assert "bloodborne" not in titles_low
+    assert "mgs-v-definitive-experience-ps4" in ids
+
+    client = TestClient(app)
+    r_home = client.get("/")
+    assert r_home.status_code == 200
+    assert "DiscVault" in r_home.text
+    assert "View / Edit List" in r_home.text
+    assert "Quit App" in r_home.text
+
+    r_wish = client.get("/api/wishlist")
+    assert r_wish.status_code == 200
+    data = r_wish.json()
+    assert data["count"] == len(entries)
+
+    r_ps5 = client.get("/api/wishlist?platform=PS5")
+    assert r_ps5.status_code == 200
+    assert all(row["game"]["platform"] == "PS5" for row in r_ps5.json()["items"])
+
+    r_exp_json = client.get("/api/wishlist/export?format=json")
+    assert r_exp_json.status_code == 200
+    assert "Lost Soul Aside" in r_exp_json.text
+
+    r_exp_csv = client.get("/api/wishlist/export?format=csv")
+    assert r_exp_csv.status_code == 200
+    assert "lost-soul-aside-ps5" in r_exp_csv.text
+
+    r_insights = client.get("/api/insights")
+    assert r_insights.status_code == 200
+    assert "cards" in r_insights.json()
+
+
+def test_base_scraper_handles_bot_blocks_outliers_and_availability_first():
+    async def run():
+        blocked_items, blocked_status = await _BlockedDummyScraper().search("Watch Dogs", "PS4")
+        assert blocked_items == []
+        assert blocked_status.status == "blocked"
+        assert "Cloudflare" in blocked_status.message
+
+        sorted_items, ok_status = await _UnorderedDummyScraper().search("Watch Dogs", "ALL")
+        assert ok_status.status == "ok"
+        assert ok_status.in_stock_count == 1
+        # 99000 outlier must be dropped globally
+        assert len(sorted_items) == 2
+        assert sorted_items[0].in_stock is True
+        assert sorted_items[1].in_stock is False
+
+    asyncio.run(run())
+
+
+def test_add_and_delete_wishlist_roundtrip():
+    client = TestClient(app)
+    r_add = client.post(
+        "/api/wishlist",
+        json={"title": "__Temp Test Disc__", "platform": "PS5", "year": 2024, "category": "Custom"},
+    )
+    assert r_add.status_code == 200
+    wid = r_add.json()["entry"]["id"]
+
+    try:
+        r_det = client.get(f"/api/wishlist/{wid}/details")
+        assert r_det.status_code == 200
+        assert r_det.json()["game"]["title"] == "__Temp Test Disc__"
+    finally:
+        r_del = client.delete(f"/api/wishlist/{wid}")
+        assert r_del.status_code == 200

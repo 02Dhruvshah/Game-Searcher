@@ -1,0 +1,94 @@
+from __future__ import annotations
+
+from typing import List, Literal, Optional
+from pydantic import BaseModel, Field
+
+Platform = Literal["PS4", "PS5"]
+SearchPlatform = Literal["PS4", "PS5", "ALL"]
+Condition = Literal["used", "new"]
+Region = Literal["IN", "UK", "SG"]
+Currency = Literal["INR", "GBP", "SGD"]
+
+
+class ScrapedItem(BaseModel):
+    title: str
+    platform: Platform
+    condition: Condition
+    region: Region
+    store: str
+    store_id: str = ""
+    price_local: float
+    currency: Currency
+    price_inr: float
+    in_stock: bool
+    stock_detail: str
+    url: str
+    cover_url: Optional[str] = None
+    wishlist_id: Optional[str] = None
+    scraped_at: Optional[str] = None
+
+
+class StoreResultStatus(BaseModel):
+    store_id: str
+    store: str
+    region: Region
+    status: Literal["ok", "empty", "blocked", "error"]
+    count: int = 0
+    in_stock_count: int = 0
+    message: str = ""
+    duration_ms: int = 0
+
+
+class WishlistEntry(BaseModel):
+    id: str
+    title: str
+    year: Optional[int] = None
+    platform: Platform
+    category: str = "General"
+    tags: List[str] = Field(default_factory=list)
+    aliases: List[str] = Field(default_factory=list)
+    exclude_keywords: List[str] = Field(default_factory=list)
+    cover_url: Optional[str] = None
+
+
+class WishlistCreateRequest(BaseModel):
+    title: str
+    year: Optional[int] = None
+    platform: Platform = "PS4"
+    category: str = "Custom"
+    tags: List[str] = Field(default_factory=list)
+    aliases: List[str] = Field(default_factory=list)
+    exclude_keywords: List[str] = Field(default_factory=list)
+    cover_url: Optional[str] = None
+
+
+class QuickSearchResponse(BaseModel):
+    query: str
+    platform: SearchPlatform
+    fx_rates: dict[str, float]
+    best_in: Optional[ScrapedItem] = None
+    best_uk: Optional[ScrapedItem] = None
+    best_sg: Optional[ScrapedItem] = None
+    best_overall: Optional[ScrapedItem] = None
+    best_ps4: Optional[ScrapedItem] = None
+    best_ps5: Optional[ScrapedItem] = None
+    best_new: Optional[ScrapedItem] = None
+    in_stock_items: List[ScrapedItem]
+    out_of_stock_items: List[ScrapedItem]
+    store_statuses: List[StoreResultStatus]
+
+
+class ScrapeProgress(BaseModel):
+    running: bool = False
+    job_id: Optional[str] = None
+    total_games: int = 0
+    completed_games: int = 0
+    current_game: Optional[str] = None
+    current_platform: Optional[str] = None
+    items_saved: int = 0
+    in_stock_saved: int = 0
+    blocked_stores: List[str] = Field(default_factory=list)
+    errors: List[str] = Field(default_factory=list)
+    started_at: Optional[str] = None
+    finished_at: Optional[str] = None
+    status_text: str = "Idle"

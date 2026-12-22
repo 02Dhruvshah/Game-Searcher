@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>DiscVault — PS4 &amp; PS5 Game Price &amp; Stock Tracker</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">DV</div>
+        <div>
+          <h1 class="brand-title">DiscVault</h1>
+          <p class="brand-sub">IN · UK · SG Physical PS4 &amp; PS5 Tracker</p>
+        </div>
+      </div>
+
+      <form id="quick-search-form" class="quick-search" role="search" aria-label="Quick live game search">
+        <label for="quick-search-input" class="visually-hidden">Game title</label>
+        <input
+          id="quick-search-input"
+          type="search"
+          placeholder="Live search any PS4/PS5 game (e.g. Gravity Rush 2, Lost Soul Aside)…"
+          autocomplete="off"
+          required
+        >
+        <button type="submit" id="quick-search-btn" class="btn btn-primary">
+          <span aria-hidden="true">⚡</span> Live Search
+        </button>
+      </form>
+
+      <div class="topbar-actions">
+        <button type="button" id="manage-list-btn" class="btn btn-secondary">
+          <span aria-hidden="true">📋</span> View / Edit List
+        </button>
+
+        <button type="button" id="scrape-all-btn" class="btn btn-accent">
+          <span aria-hidden="true">↻</span> Scrape All
+        </button>
+        <button type="button" id="stop-scrape-btn" class="btn btn-danger" hidden>
+          Stop Scrape
+        </button>
+
+        <button type="button" id="quit-app-btn" class="btn btn-quit" title="Shut down DiscVault server">
+          <span aria-hidden="true">⏻</span> Quit App
+        </button>
+      </div>
+    </div>
+
+    <div class="status-strip">
+      <div class="status-strip-inner">
+        <div id="fx-badge" class="meta-chip">FX: Loading rates…</div>
+        <div id="store-health-strip" class="store-health-strip" aria-label="Store scraper status"></div>
+      </div>
+      <div id="scrape-progress-panel" class="scrape-progress" hidden>
+        <div class="scrape-progress-row">
+          <span id="scrape-progress-text">Scraping…</span>
+          <span id="scrape-progress-counts" class="mono">0 / 0</span>
+        </div>
+        <progress id="scrape-progress-bar" max="100" value="0"></progress>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1" class="container">
+    <!-- Quick Search Live Results Section -->
+    <section id="quick-search-section" class="quick-results-card" aria-labelledby="quick-results-heading" hidden>
+      <div class="section-header">
+        <div>
+          <h2 id="quick-results-heading">Live Search Results (PS4 &amp; PS5)</h2>
+          <p id="quick-results-meta" class="muted"></p>
+        </div>
+        <button type="button" id="close-quick-search" class="btn btn-ghost">Dismiss ✕</button>
+      </div>
+
+      <div id="quick-best-grid" class="best-grid"></div>
+      <div id="quick-store-badges" class="store-badges-row"></div>
+
+      <div id="quick-instock-wrap" class="quick-table-block">
+        <h3>In-Stock Listings (Sorted Cheapest First)</h3>
+        <div tabindex="0" role="region" aria-label="Quick search in-stock listings" class="table-wrapper">
+          <table class="data-table">
+            <caption class="visually-hidden">In-stock listings sorted cheapest first</caption>
+            <thead>
+              <tr>
+                <th scope="col">Store &amp; Region</th>
+                <th scope="col">Platform</th>
+                <th scope="col">Listing Title</th>
+                <th scope="col">Condition</th>
+                <th scope="col">Stock Verified</th>
+                <th scope="col">Price</th>
+              </tr>
+            </thead>
+            <tbody id="quick-instock-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <details id="quick-oos-details" class="oos-collapse">
+        <summary>Out-of-Stock / Store-Only Listings (<span id="quick-oos-count">0</span>)</summary>
+        <div tabindex="0" role="region" aria-label="Out-of-stock listings" class="table-wrapper">
+          <table class="data-table data-table-muted">
+            <caption class="visually-hidden">Out of stock listings</caption>
+            <thead>
+              <tr>
+                <th scope="col">Store &amp; Region</th>
+                <th scope="col">Platform</th>
+                <th scope="col">Listing Title</th>
+                <th scope="col">Condition</th>
+                <th scope="col">Stock Detail</th>
+                <th scope="col">Listed Price</th>
+              </tr>
+            </thead>
+            <tbody id="quick-oos-body"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <!-- Primary Dashboard Tabs -->
+    <div class="tabs-shell">
+      <div class="tabs-header">
+        <div class="tablist" role="tablist" aria-label="Game Tracker Views">
+          <button type="button" role="tab" id="tab-ps4" aria-selected="true" tabindex="0">
+            PS4 Pre-Owned <span id="badge-ps4" class="tab-count">0</span>
+          </button>
+          <button type="button" role="tab" id="tab-ps5" aria-selected="false" tabindex="-1">
+            PS5 Pre-Owned <span id="badge-ps5" class="tab-count">0</span>
+          </button>
+          <button type="button" role="tab" id="tab-new" aria-selected="false" tabindex="-1">
+            New (Sealed) <span id="badge-new" class="tab-count">0</span>
+          </button>
+          <button type="button" role="tab" id="tab-insights" aria-selected="false" tabindex="-1">
+            Smart Insights <span id="badge-insights" class="tab-count">0</span>
+          </button>
+        </div>
+
+        <div class="table-filters">
+          <label for="wishlist-filter-input" class="visually-hidden">Filter wishlist table</label>
+          <input id="wishlist-filter-input" type="search" placeholder="Filter wishlist games or tags…" autocomplete="off">
+        </div>
+      </div>
+
+      <!-- Tab 1: PS4 Pre-Owned -->
+      <div id="panel-ps4" role="tabpanel" aria-labelledby="tab-ps4" class="tabpanel">
+        <div class="panel-card">
+          <div tabindex="0" role="region" aria-labelledby="ps4-caption" class="table-wrapper">
+            <table id="table-ps4" class="data-table">
+              <caption id="ps4-caption" class="visually-hidden">PS4 Pre-Owned Wishlist Prices</caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-type="text"><button type="button" class="sort-btn" data-table="ps4" aria-description="Sortable">Game</button></th>
+                  <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="ps4" aria-description="Sortable">Best India (In Stock)</button></th>
+                  <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="ps4" aria-description="Sortable">Best UK (In Stock)</button></th>
+                  <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="ps4" aria-description="Sortable">Best SG (In Stock)</button></th>
+                  <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="ps4" aria-description="Sortable">Cheapest Overall</button></th>
+                  <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="ps4" aria-description="Sortable">All-Time Low</button></th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-ps4"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: PS5 Pre-Owned -->
+      <div id="panel-ps5" role="tabpanel" aria-labelledby="tab-ps5" class="tabpanel" hidden="until-found">
+        <div class="panel-card">
+          <div tabindex="0" role="region" aria-labelledby="ps5-caption" class="table-wrapper">
+            <table id="table-ps5" class="data-table">
+              <caption id="ps5-caption" class="visually-hidden">PS5 Pre-Owned Wishlist Prices</caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-type="text"><button type="button" class="sort-btn" data-table="ps5" aria-description="Sortable">Game</button></th>
+                  <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="ps5" aria-description="Sortable">Best India (In Stock)</button></th>
+                  <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="ps5" aria-description="Sortable">Best UK (In Stock)</button></th>
+                  <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="ps5" aria-description="Sortable">Best SG (In Stock)</button></th>
+                  <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="ps5" aria-description="Sortable">Cheapest Overall</button></th>
+                  <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="ps5" aria-description="Sortable">All-Time Low</button></th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-ps5"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: New (Sealed) vs Pre-Owned -->
+      <div id="panel-new" role="tabpanel" aria-labelledby="tab-new" class="tabpanel" hidden="until-found">
+        <div class="panel-card">
+          <div tabindex="0" role="region" aria-labelledby="new-caption" class="table-wrapper">
+            <table id="table-new" class="data-table">
+              <caption id="new-caption" class="visually-hidden">New Sealed vs Cheapest Used In-Stock Prices</caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-type="text"><button type="button" class="sort-btn" data-table="new" aria-description="Sortable">Game</button></th>
+                  <th scope="col" data-type="text"><button type="button" class="sort-btn" data-table="new" aria-description="Sortable">Platform</button></th>
+                  <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="new" aria-description="Sortable">Best New (Sealed)</button></th>
+                  <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="new" aria-description="Sortable">Cheapest Used (In Stock)</button></th>
+                  <th scope="col" data-type="text"><button type="button" class="sort-btn" data-table="new" aria-description="Sortable">Smart Verdict</button></th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-new"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Smart Insights -->
+      <div id="panel-insights" role="tabpanel" aria-labelledby="tab-insights" class="tabpanel" hidden="until-found">
+        <div class="insights-toolbar">
+          <p class="muted">Automated bundle savings across UK/SG vs India, historical all-time lows, rare disc alerts, and New-vs-Used steals.</p>
+          <button type="button" id="refresh-insights-btn" class="btn btn-secondary">Refresh Insights</button>
+        </div>
+        <div id="insights-grid" class="insights-grid"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Game Details Modal -->
+  <dialog id="game-detail-dialog" class="modal" aria-labelledby="detail-modal-title">
+    <div class="modal-header">
+      <div>
+        <h2 id="detail-modal-title">Game Details</h2>
+        <p id="detail-modal-subtitle" class="muted"></p>
+      </div>
+      <div class="modal-header-actions">
+        <button type="button" id="detail-rescrape-btn" class="btn btn-accent">↻ Re-Scrape Game</button>
+        <button type="button" id="detail-close-btn" class="btn btn-ghost" aria-label="Close details dialog">✕</button>
+      </div>
+    </div>
+    <div id="detail-modal-body" class="modal-body"></div>
+  </dialog>
+
+  <!-- View / Edit Wishlist Modal (with Auto-Detect + Export + Delete) -->
+  <dialog id="wishlist-manager-dialog" class="modal" aria-labelledby="wl-manager-title">
+    <div class="modal-header">
+      <div>
+        <h2 id="wl-manager-title">View / Edit Wishlist (<span id="wl-manager-count">0</span>)</h2>
+        <p class="muted">Add games with Auto-Detect, remove owned discs, or export your list.</p>
+      </div>
+      <div class="modal-header-actions">
+        <a href="/api/wishlist/export?format=json" class="btn btn-secondary btn-xs" download="discvault-wishlist.json">⬇ Export JSON</a>
+        <a href="/api/wishlist/export?format=csv" class="btn btn-secondary btn-xs" download="discvault-wishlist.csv">⬇ Export CSV</a>
+        <button type="button" id="wl-close-btn" class="btn btn-ghost" aria-label="Close wishlist manager">✕</button>
+      </div>
+    </div>
+
+    <div class="modal-body">
+      <!-- Add Game + Auto-Detect -->
+      <section class="wl-add-box" aria-labelledby="wl-add-heading">
+        <h3 id="wl-add-heading" class="wl-section-title">+ Add Game with Auto-Detect</h3>
+        <form id="add-game-form" class="wl-add-form">
+          <div class="wl-add-top-row">
+            <div class="field" style="flex: 1">
+              <label for="add-title">Game Title</label>
+              <input id="add-title" type="text" required placeholder="Type a game name (e.g. Lost Soul Aside, Stellar Blade)…" autocomplete="off">
+            </div>
+            <button type="button" id="autodetect-btn" class="btn btn-accent" style="align-self: flex-end">
+              <span aria-hidden="true">✨</span> Auto-Detect
+            </button>
+          </div>
+
+          <div id="autodetect-results" class="autodetect-results" hidden></div>
+
+          <div class="wl-add-meta-row">
+            <div class="field">
+              <label for="add-platform">Platform</label>
+              <select id="add-platform">
+                <option value="PS4">PS4</option>
+                <option value="PS5">PS5</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="add-year">Year</label>
+              <input id="add-year" type="number" min="2013" max="2030" placeholder="2025">
+            </div>
+            <div class="field">
+              <label for="add-category">Category</label>
+              <select id="add-category">
+                <option value="Sony First-Party">Sony First-Party</option>
+                <option value="Collections & Bundles">Collections &amp; Bundles</option>
+                <option value="Third-Party & Rare">Third-Party &amp; Rare</option>
+                <option value="Ubisoft & LEGO Packs">Ubisoft &amp; LEGO Packs</option>
+                <option value="Custom">Custom</option>
+              </select>
+            </div>
+            <input type="hidden" id="add-cover-url">
+            <button type="submit" class="btn btn-primary" style="align-self: flex-end">Add to List</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Existing List Filter + Rows -->
+      <section class="wl-list-box" aria-labelledby="wl-existing-heading">
+        <div class="wl-list-header">
+          <h3 id="wl-existing-heading" class="wl-section-title">Tracked Discs</h3>
+          <input id="wl-modal-filter" type="search" placeholder="Search inside your wishlist…" autocomplete="off">
+        </div>
+        <div id="wl-modal-items" class="wl-modal-items"></div>
+      </section>
+    </div>
+  </dialog>
+
+  <!-- Shutdown Overlay -->
+  <div id="shutdown-banner" class="shutdown-overlay" hidden>
+    <div class="shutdown-card">
+      <h2>DiscVault Stopped</h2>
+      <p class="muted">The local FastAPI server has shut down cleanly. You can close this browser tab.</p>
+    </div>
+  </div>
+
+  <div id="live-announcer" role="status" aria-live="polite" class="visually-hidden"></div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
