@@ -221,8 +221,11 @@ def _resolve_best_atl(
     if not candidates:
         return None
     # Pick lowest price_inr; on ties prefer newest scraped_at
-    candidates.sort(key=lambda c: (float(c["price_inr"]), c["scraped_at"]))
-    return candidates[0]
+    candidates.sort(key=lambda c: float(c["price_inr"]))
+    min_price = float(candidates[0]["price_inr"])
+    tied = [c for c in candidates if float(c["price_inr"]) <= min_price + 1e-6]
+    tied.sort(key=lambda c: c["scraped_at"], reverse=True)
+    return tied[0]
 
 
 async def scrape_wishlist_for_snapshot(

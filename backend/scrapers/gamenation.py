@@ -107,14 +107,20 @@ class GameNationScraper(BaseScraper):
                     item_plat = det  # type: ignore[assignment]
 
                 price_val = d.get("Price")
-                if price_val is None or float(price_val) <= 0:
+                try:
+                    price_local = float(price_val) if price_val is not None else 0.0
+                except (TypeError, ValueError):
+                    price_local = 0.0
+                if price_local <= 0:
                     return None
-                price_local = float(price_val)
                 price_inr = self.convert_to_inr(price_local, self.currency, fx_rates)
                 if not is_price_valid(price_inr, self.store_id):
                     return None
 
-                qty = int(d.get("AvailableQty") or 0)
+                try:
+                    qty = int(d.get("AvailableQty") or 0)
+                except (TypeError, ValueError):
+                    qty = 0
                 cond_raw = str(d.get("ProductCondition") or "").lower()
                 condition = "new" if cond_raw == "new" or "(new)" in pname.lower() else "used"
                 in_stock = qty > 0

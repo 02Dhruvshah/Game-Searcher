@@ -315,7 +315,7 @@ def is_non_game_product(title: str, url: str = "", category: str = "", check_dvd
             return True
     if check_dvd and re.search(r"\bdvd\b", low):
         return True
-    if "(no game)" in low or "no game" in low:
+    if "(no game)" in low or re.search(r"(?:^|\W)no\s+game(?:\W|$)", low):
         return True
     # Comic / serialized book issues like "Resident Evil #1 (of 6)"
     if re.search(r"#\d+\s*\(of\s*\d+\)", low):

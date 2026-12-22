@@ -9,8 +9,9 @@ import re
 import signal
 import uuid
 from contextlib import asynccontextmanager
-from datetime import date
+from datetime import date, datetime
 from typing import Any, Dict, List, Optional
+from urllib.parse import quote, urlencode
 
 import httpx
 from fastapi import FastAPI, HTTPException, Query
@@ -201,9 +202,20 @@ async def add_purchased_item(req: PurchaseCreateRequest) -> Dict[str, Any]:
     """Mark a disc as purchased/collected: save to data/purchased.json & SQLite and move out of active wishlist."""
     from .export_snapshot import _normalize_purchased_record, load_purchased
 
+    clean_id = req.id.strip()
+    if not clean_id:
+        raise HTTPException(status_code=422, detail="Game id is required")
+    if req.purchase_price_inr is not None and req.purchase_price_inr < 0:
+        raise HTTPException(status_code=422, detail="purchase_price_inr cannot be negative")
+    if req.purchased_at and req.purchased_at.strip():
+        try:
+            date.fromisoformat(req.purchased_at.strip())
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail="purchased_at must be YYYY-MM-DD") from exc
+
     async with _wishlist_lock:
         entries = load_wishlist()
-        wish_match = next((e for e in entries if e.id == req.id), None)
+        wish_match = next((e for e in entries if e.id == clean_id), None)
 
         title = (req.title or (wish_match.title if wish_match else "")).strip()
         if not title:
@@ -211,7 +223,7 @@ async def add_purchased_item(req: PurchaseCreateRequest) -> Dict[str, Any]:
         platform = req.platform or (wish_match.platform if wish_match else "PS4")
 
         raw_record: Dict[str, Any] = {
-            "id": req.id,
+            "id": clean_id,
             "title": title,
             "platform": platform,
             "purchase_price_inr": req.purchase_price_inr,
@@ -227,7 +239,7 @@ async def add_purchased_item(req: PurchaseCreateRequest) -> Dict[str, Any]:
         record = _normalize_purchased_record(raw_record)
 
         if wish_match:
-            filtered = [e for e in entries if e.id != req.id]
+            filtered = [e for e in entries if e.id != clean_id]
             save_wishlist(filtered)
 
         existing = load_purchased(db=db)
@@ -314,14 +326,26 @@ def _normalize_cover_for_browser(url: Optional[str]) -> Optional[str]:
 @app.get("/api/cover")
 async def proxy_cex_cover(url: str = Query(...)) -> Response:
     """Allowlisted cover thumbnail endpoint for external hosts that block browser hotlinking or cross-origin CORP."""
-    if not url.startswith(_PROXY_COVER_HOSTS):
+    if not url.startswith(_PROXY_COVER_HOSTS) or ".." in url:
         raise HTTPException(status_code=400, detail="Unsupported cover host")
-    async with httpx.AsyncClient(headers={"User-Agent": DEFAULT_HEADERS["User-Agent"]}, timeout=8.0, follow_redirects=True) as client:
-        r = await client.get(url)
-        if r.status_code != 200:
-            raise HTTPException(status_code=404, detail="Cover not found")
-        ct = r.headers.get("content-type", "image/jpeg")
-        return Response(content=r.content, media_type=ct, headers={"Cache-Control": "public, max-age=86400"})
+    try:
+        async with httpx.AsyncClient(headers={"User-Agent": DEFAULT_HEADERS["User-Agent"]}, timeout=8.0, follow_redirects=True) as client:
+            r = await client.get(url)
+    except httpx.HTTPError as exc:
+        raise HTTPException(status_code=502, detail=f"Cover upstream unreachable: {type(exc).__name__}") from exc
+    if r.status_code != 200:
+        raise HTTPException(status_code=404, detail="Cover not found")
+    ct = r.headers.get("content-type", "image/jpeg")
+    if not ct.startswith("image/"):
+        raise HTTPException(status_code=502, detail="Upstream did not return an image")
+    return Response(content=r.content, media_type=ct, headers={"Cache-Control": "public, max-age=86400"})
+
+
+def _trigger_shutdown_exit() -> None:
+    try:
+        os.kill(os.getpid(), signal.SIGINT)
+    except Exception:
+        os._exit(0)
 
 
 @app.post("/api/shutdown")
@@ -331,14 +355,8 @@ async def shutdown_app() -> Dict[str, Any]:
         _scrape_cancel_event.set()
         _scrape_task.cancel()
 
-    def _trigger_exit() -> None:
-        try:
-            os.kill(os.getpid(), signal.SIGINT)
-        except Exception:
-            os._exit(0)
-
     loop = asyncio.get_running_loop()
-    loop.call_later(0.35, _trigger_exit)
+    loop.call_later(0.35, _trigger_shutdown_exit)
     return {"shutting_down": True, "message": "DiscVault stopped — you can close this tab."}
 
 
@@ -444,6 +462,8 @@ async def get_wishlist_dashboard(platform: Optional[Platform] = Query(None)) -> 
 async def autodetect_game_metadata(q: str = Query(..., min_length=2)) -> Dict[str, Any]:
     """Query CeX Algolia, GameNation, and Wikipedia REST summary to suggest platforms, year, category, and cover."""
     term = q.strip()
+    if len(term) < 2:
+        raise HTTPException(status_code=422, detail="Query must contain at least 2 characters")
     suggestions: Dict[str, Dict[str, Any]] = {}
 
     def _guess_category(title_txt: str, publisher: str = "") -> str:
@@ -466,8 +486,8 @@ async def autodetect_game_metadata(q: str = Query(..., min_length=2)) -> Dict[st
                     },
                     json={
                         "requests": [
-                            {"indexName": "prod_cex_uk", "params": f"query={strip_accents(term)}&hitsPerPage=12"},
-                            {"indexName": "prod_cex_in", "params": f"query={strip_accents(term)}&hitsPerPage=8"},
+                            {"indexName": "prod_cex_uk", "params": urlencode({"query": strip_accents(term), "hitsPerPage": 12})},
+                            {"indexName": "prod_cex_in", "params": urlencode({"query": strip_accents(term), "hitsPerPage": 8})},
                         ]
                     },
                 )
@@ -548,7 +568,7 @@ async def autodetect_game_metadata(q: str = Query(..., min_length=2)) -> Dict[st
         async def query_wiki():
             try:
                 slug = "_".join(w.capitalize() if w.lower() not in ("of", "the", "and") else w.lower() for w in term.split())
-                r = await client.get(f"https://en.wikipedia.org/api/rest_v1/page/summary/{slug}")
+                r = await client.get(f"https://en.wikipedia.org/api/rest_v1/page/summary/{quote(slug)}")
                 if r.status_code != 200:
                     return
                 d = r.json()
@@ -621,14 +641,17 @@ async def export_wishlist(format: str = Query("json", pattern="^(json|csv)$")) -
 
 @app.post("/api/wishlist")
 async def add_wishlist_item(req: WishlistCreateRequest) -> Dict[str, Any]:
+    clean_title = req.title.strip()
+    if not clean_title:
+        raise HTTPException(status_code=422, detail="Game title is required")
     async with _wishlist_lock:
         entries = load_wishlist()
-        slug = _slugify(req.title, req.platform)
+        slug = _slugify(clean_title, req.platform)
         if any(e.id == slug for e in entries):
             raise HTTPException(status_code=409, detail="Game already in wishlist")
         new_entry = WishlistEntry(
             id=slug,
-            title=req.title.strip(),
+            title=clean_title,
             year=req.year,
             platform=req.platform,
             category=req.category.strip() or "Custom",

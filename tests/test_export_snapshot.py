@@ -158,3 +158,43 @@ def test_export_snapshot_skip_scrape_against_real_wishlist(tmp_path: Path):
     assert out_path.exists()
     assert len(snap["games"]) >= 100
     assert len(snap["purchased"]) >= 25
+
+
+def test_export_snapshot_handles_corrupt_prev_json_and_atl_tiebreak(tmp_path: Path):
+    from backend.export_snapshot import _resolve_best_atl, load_previous_snapshot_atls
+
+    corrupt = tmp_path / "bad.json"
+    corrupt.write_text("{not valid json", encoding="utf-8")
+    assert load_previous_snapshot_atls(corrupt) == {}
+    empty = tmp_path / "empty.json"
+    empty.write_text("", encoding="utf-8")
+    assert load_previous_snapshot_atls(empty) == {}
+
+    chosen = _resolve_best_atl(
+        wishlist_id="g-ps4",
+        in_stock_items=[],
+        db_atl={
+            "price_inr": 599.0,
+            "price_local": 599.0,
+            "currency": "INR",
+            "store": "GameLoot",
+            "region": "IN",
+            "condition": "used",
+            "url": "https://gameloot.in/old",
+            "scraped_at": "2026-11-01T00:00:00+00:00",
+        },
+        prev_atl={
+            "price_inr": 599.0,
+            "price_local": 599.0,
+            "currency": "INR",
+            "store": "GameNation",
+            "region": "IN",
+            "condition": "used",
+            "url": "https://gamenation.in/new",
+            "scraped_at": "2026-12-20T00:00:00+00:00",
+        },
+        now_iso="2026-12-22T00:00:00+00:00",
+    )
+    assert chosen is not None
+    assert chosen["scraped_at"] == "2026-12-20T00:00:00+00:00"
+    assert chosen["store"] == "GameNation"

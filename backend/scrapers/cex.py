@@ -98,9 +98,12 @@ class BaseCeXScraper(BaseScraper):
 
                     seen_box_ids.add(box_id)
                     price_val = h.get("sellPrice")
-                    if price_val is None or float(price_val) <= 0:
+                    try:
+                        price_local = float(price_val) if price_val is not None else 0.0
+                    except (TypeError, ValueError):
+                        price_local = 0.0
+                    if price_local <= 0:
                         continue
-                    price_local = float(price_val)
                     price_inr = self.convert_to_inr(price_local, self.currency, fx_rates)
                     if not is_price_valid(price_inr, self.store_id):
                         continue
@@ -108,14 +111,18 @@ class BaseCeXScraper(BaseScraper):
                     img_obj = h.get("imageUrls") or {}
                     cover_url = img_obj.get("medium") or img_obj.get("small") or img_obj.get("large")
 
-                    online_flag = int(h.get("inStockOnline") or 0) == 1 or int(h.get("ecomQuantity") or 0) > 0
-                    store_flag = int(h.get("inStockStore") or 0) == 1
+                    try:
+                        ecom_qty = int(h.get("ecomQuantity") or 0)
+                    except (TypeError, ValueError):
+                        ecom_qty = 0
+                    online_flag = str(h.get("inStockOnline") or "0") == "1" or ecom_qty > 0
+                    store_flag = str(h.get("inStockStore") or "0") == "1"
                     stores_list = h.get("stores") or []
                     store_count = len(stores_list)
 
                     if online_flag:
                         in_stock = True
-                        qty = int(h.get("ecomQuantity") or 0)
+                        qty = ecom_qty
                         stock_detail = f"In Stock Online ({qty}+ ecom, {store_count} stores)" if qty else "In Stock Online"
                     elif not self.require_online_stock and store_flag and store_count > 0:
                         in_stock = True

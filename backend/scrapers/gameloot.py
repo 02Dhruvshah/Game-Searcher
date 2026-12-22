@@ -63,7 +63,11 @@ class GameLootScraper(BaseScraper):
             if not cards and query != search_term:
                 await self.throttle()
                 resp = await client.get(f"https://gameloot.in/?s={quote_plus(query)}&post_type=product")
-                soup = BeautifulSoup(resp.text, "lxml")
+                blocked_fb = detect_bot_block(resp.status_code, resp.text)
+                if blocked_fb:
+                    raise BotBlockedError(blocked_fb)
+                if resp.status_code == 200:
+                    soup = BeautifulSoup(resp.text, "lxml")
                 if "/shop/" in str(resp.url) or soup.select_one("h1.product_title"):
                     item = self._parse_single_product_page(
                         psoup=soup,

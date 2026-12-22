@@ -72,7 +72,10 @@ class PlaywrightPool:
                 from playwright.async_api import async_playwright
 
                 cls._pw = await async_playwright().start()
-                cls._browser = await cls._pw.chromium.launch(headless=True)
+                cls._browser = await cls._pw.chromium.launch(
+                    headless=True,
+                    args=["--disable-dev-shm-usage"],
+                )
             return await cls._browser.new_context(
                 user_agent=DEFAULT_HEADERS["User-Agent"],
                 locale="en-IN",

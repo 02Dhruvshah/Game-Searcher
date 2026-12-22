@@ -122,10 +122,10 @@ class DacbyScraper(BaseScraper):
                         offers = var.get("offers") or {}
                         if isinstance(offers, list):
                             offers = offers[0] if offers else {}
-                        price_val = offers.get("price")
-                        if price_val is None or float(price_val) <= 0:
+                        price_raw = offers.get("price")
+                        price_local = parse_price_number(str(price_raw)) if price_raw is not None else None
+                        if not price_local:
                             continue
-                        price_local = float(price_val)
                         price_inr = self.convert_to_inr(price_local, self.currency, fx_rates)
                         if not is_price_valid(price_inr, self.store_id):
                             continue

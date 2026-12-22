@@ -190,7 +190,13 @@ class AmazonInScraper(BaseScraper):
                     )
                 )
         finally:
-            await page.close()
-            await ctx.close()
+            try:
+                await page.close()
+            except Exception:
+                pass
+            try:
+                await ctx.close()
+            except Exception:
+                pass
 
         return items, f"Checked {len(items)} Amazon.in Video Games listing(s)"

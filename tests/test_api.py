@@ -164,3 +164,23 @@ def test_add_and_delete_wishlist_roundtrip():
         client.delete(f"/api/purchased/{wid}")
         r_del = client.delete(f"/api/wishlist/{wid}")
         assert r_del.status_code == 200
+
+
+def test_api_input_validation_and_error_codes(monkeypatch):
+    client = TestClient(app)
+
+    assert client.post("/api/wishlist", json={"title": "   ", "platform": "PS4"}).status_code == 422
+    assert client.post("/api/purchased", json={"id": "   "}).status_code == 422
+    assert client.post("/api/purchased", json={"id": "x", "title": "X", "purchase_price_inr": -10}).status_code == 422
+    assert client.post("/api/purchased", json={"id": "x", "title": "X", "purchased_at": "bad-date"}).status_code == 422
+    assert client.delete("/api/purchased/__nonexistent_disc__").status_code == 404
+    assert client.get("/api/wishlist/autodetect?q=a").status_code == 422
+    assert client.get("/api/wishlist/autodetect?q=%20%20").status_code == 422
+    assert client.get("/api/wishlist/export?format=xml").status_code == 422
+    assert client.get("/api/cover?url=https://evil.example.com/img.jpg").status_code == 400
+
+    called = []
+    monkeypatch.setattr("backend.main._trigger_shutdown_exit", lambda: called.append(True))
+    r_shut = client.post("/api/shutdown")
+    assert r_shut.status_code == 200
+    assert r_shut.json()["shutting_down"] is True

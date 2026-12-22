@@ -18,6 +18,13 @@ const SEARCH_BTN_HTML = `
   <span>Search</span>
 `;
 
+const AUTODETECT_BTN_HTML = `
+  <svg class="btn-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"></path>
+  </svg>
+  <span>Auto-Detect</span>
+`;
+
 const BUNDLE_GROUPS = [
   { id: "watch-dogs-duo", title: "Watch Dogs 1 + Watch Dogs 2 Regional Bundle", members: ["watch-dogs-ps4", "watch-dogs-2-ps4"] },
   { id: "mgs-v-duo", title: "Metal Gear Solid V: Ground Zeroes + Phantom Pain", members: ["mgs-v-ground-zeroes-ps4", "mgs-v-the-phantom-pain-ps4"], alt: "mgs-v-definitive-experience-ps4" },
@@ -1065,7 +1072,7 @@ async function handleQuickSearch(event) {
     matchedOffers.sort((a, b) => a.price_inr - b.price_inr);
     const ownedMatches = state.purchased.filter((p) => p.title.toLowerCase().includes(qLow));
     const ownedNote = ownedMatches.length
-      ? ` · ⚠️ Already owned: ${ownedMatches.map((p) => `${p.title} (${p.platform})`).join(", ")}`
+      ? ` · Already owned: ${ownedMatches.map((p) => `${p.title} (${p.platform})`).join(", ")}`
       : "";
 
     section.hidden = false;
@@ -1083,7 +1090,7 @@ async function handleQuickSearch(event) {
       out_of_stock_items: [],
       store_statuses: [],
     });
-    announce(`Found ${matchedOffers.length} snapshot offers for ${q}`);
+    announce(`Found ${matchedOffers.length} matching offers for ${q}`);
     return;
   }
 
@@ -1752,7 +1759,7 @@ function renderWishlistManagerRows() {
             <span class="tag-chip ${g.platform === "PS5" ? "plat-ps5" : "plat-ps4"}">${escapeHtml(g.platform)}</span>
             <span class="tag-chip ${catCls}">${escapeHtml(g.category)}</span>
           </div>
-          <button type="button" class="btn btn-xs btn-danger" data-delete-wl-id="${escapeHtml(g.id)}" title="Remove from wishlist">🗑️ Delete</button>
+          <button type="button" class="btn btn-xs btn-danger" data-delete-wl-id="${escapeHtml(g.id)}" title="Remove from wishlist">Delete</button>
         </div>
       `;
     })
@@ -1821,7 +1828,7 @@ async function runAutoDetect() {
     box.innerHTML = `<span class="muted" style="font-size:0.8rem">Auto-detect error: ${escapeHtml(err.message)}</span>`;
   } finally {
     btn.disabled = false;
-    btn.innerHTML = `<span aria-hidden="true">✨</span> Auto-Detect`;
+    btn.innerHTML = AUTODETECT_BTN_HTML;
   }
 }
 
@@ -1993,6 +2000,9 @@ function wireEvents() {
     }
   });
 
+  document.getElementById("game-detail-dialog").addEventListener("close", () => {
+    state.activeDetailId = null;
+  });
   document.getElementById("detail-close-btn").addEventListener("click", () => {
     document.getElementById("game-detail-dialog").close();
     state.activeDetailId = null;

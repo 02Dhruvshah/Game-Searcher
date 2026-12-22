@@ -158,7 +158,13 @@ class QisahnSGScraper(BaseScraper):
                 except Exception:
                     continue
         finally:
-            await page.close()
-            await ctx.close()
+            try:
+                await page.close()
+            except Exception:
+                pass
+            try:
+                await ctx.close()
+            except Exception:
+                pass
 
         return items, f"Checked {len(items)} Qisahn SG listing(s)"

@@ -40,7 +40,7 @@ class Mx2GamesScraper(BaseScraper):
             await self.throttle()
             try:
                 resp = await client.get(url)
-            except httpx.ConnectError as exc:
+            except (httpx.ConnectError, httpx.TimeoutException, httpx.TransportError) as exc:
                 raise BotBlockedError(f"Mx2Games unreachable ({exc}); skipped gracefully")
 
             soup = BeautifulSoup(resp.text, "lxml")

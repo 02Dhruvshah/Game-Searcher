@@ -45,15 +45,23 @@ class ConsoleGarageScraper(BaseScraper):
             if resp.status_code != 200:
                 raise RuntimeError(f"Console Garage HTTP {resp.status_code}")
 
-            products = (resp.json().get("resources") or {}).get("results", {}).get("products") or []
+            try:
+                products = (resp.json().get("resources") or {}).get("results", {}).get("products") or []
+            except Exception:
+                products = []
             if not products and q_term != query:
                 await self.throttle()
                 resp = await client.get(
                     "https://consolegarage.com/search/suggest.json",
                     params={"q": query, "resources[type]": "product"},
                 )
+                if detect_bot_block(resp.status_code, resp.text):
+                    raise BotBlockedError(detect_bot_block(resp.status_code, resp.text) or "Blocked")
                 if resp.status_code == 200:
-                    products = (resp.json().get("resources") or {}).get("results", {}).get("products") or []
+                    try:
+                        products = (resp.json().get("resources") or {}).get("results", {}).get("products") or []
+                    except Exception:
+                        products = []
 
             matched_handles = []
             seen_handles = set()
@@ -118,9 +126,13 @@ class ConsoleGarageScraper(BaseScraper):
                         continue
 
                     price_paise = var.get("price")
-                    if not price_paise or float(price_paise) <= 0:
+                    try:
+                        paise_val = float(price_paise) if price_paise is not None else 0.0
+                    except (TypeError, ValueError):
+                        paise_val = 0.0
+                    if paise_val <= 0:
                         continue
-                    price_local = round(float(price_paise) / 100.0, 2)
+                    price_local = round(paise_val / 100.0, 2)
                     price_inr = self.convert_to_inr(price_local, self.currency, fx_rates)
                     if not is_price_valid(price_inr, self.store_id):
                         continue

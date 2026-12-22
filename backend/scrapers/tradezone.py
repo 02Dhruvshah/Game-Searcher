@@ -126,9 +126,9 @@ class TradezoneSGScraper(BaseScraper):
                         var_plat: Platform = "PS5" if "ps5" in attr_blob else ("PS4" if "ps4" in attr_blob else base_plat)
 
                         price_val = var.get("display_price")
-                        if not price_val or float(price_val) <= 0:
+                        price_local = parse_price_number(str(price_val)) if price_val is not None else None
+                        if not price_local:
                             continue
-                        price_local = float(price_val)
                         price_inr = self.convert_to_inr(price_local, self.currency, fx_rates)
                         if not is_price_valid(price_inr, self.store_id):
                             continue

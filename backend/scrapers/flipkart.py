@@ -148,8 +148,9 @@ class FlipkartScraper(BaseScraper):
                                 offers = obj.get("offers")
                                 if isinstance(offers, dict):
                                     pv = offers.get("price")
-                                    if pv and float(pv) > 0:
-                                        verified_price = float(pv)
+                                    parsed_pv = parse_price_number(str(pv)) if pv is not None else None
+                                    if parsed_pv:
+                                        verified_price = parsed_pv
                                     avail = str(offers.get("availability") or "").lower()
                                     if "instock" in avail:
                                         in_stock = True
