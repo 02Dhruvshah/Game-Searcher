@@ -61,6 +61,16 @@ def test_wishlist_cleanup_lost_soul_aside_and_api_routes():
     assert "DiscVault" in r_home.text
     assert "View / Edit List" in r_home.text
     assert "Quit App" in r_home.text
+    assert "Collection / Purchased" in r_home.text
+
+    assert client.get("/styles.css").status_code == 200
+    r_js = client.get("/app.js")
+    assert r_js.status_code == 200
+    assert "https://raw.githubusercontent.com/02Dhruvshah/Game-Searcher/main/public/prices.json" in r_js.text
+
+    r_pur = client.get("/api/purchased")
+    assert r_pur.status_code == 200
+    assert r_pur.json()["count"] >= 25
 
     r_wish = client.get("/api/wishlist")
     assert r_wish.status_code == 200

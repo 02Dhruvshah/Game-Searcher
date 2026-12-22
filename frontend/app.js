@@ -1,8 +1,31 @@
 "use strict";
 
+const GITHUB_SNAPSHOT_URL =
+  "https://raw.githubusercontent.com/02Dhruvshah/Game-Searcher/main/public/prices.json";
+
+const BUNDLE_GROUPS = [
+  { id: "watch-dogs-duo", title: "Watch Dogs 1 + Watch Dogs 2 Regional Bundle", members: ["watch-dogs-ps4", "watch-dogs-2-ps4"] },
+  { id: "mgs-v-duo", title: "Metal Gear Solid V: Ground Zeroes + Phantom Pain", members: ["mgs-v-ground-zeroes-ps4", "mgs-v-the-phantom-pain-ps4"], alt: "mgs-v-definitive-experience-ps4" },
+  { id: "dishonored-arkane", title: "Arkane Dishonored + Prey Bundle", members: ["dishonored-definitive-edition-ps4", "dishonored-2-ps4", "dishonored-death-of-the-outsider-ps4", "prey-ps4"], alt: "dishonored-prey-arkane-collection-ps4" },
+  { id: "tomb-raider-trilogy", title: "Tomb Raider Survivor Trilogy (3 Discs)", members: ["tomb-raider-definitive-edition-ps4", "rise-of-the-tomb-raider-20-year-celebration-ps4", "shadow-of-the-tomb-raider-definitive-edition-ps4"] },
+  { id: "gravity-rush-duo", title: "Gravity Rush Remastered + Gravity Rush 2", members: ["gravity-rush-remastered-ps4", "gravity-rush-2-ps4"] },
+  { id: "tlou-duo", title: "The Last of Us Remastered + Part II", members: ["the-last-of-us-remastered-ps4", "the-last-of-us-part-ii-ps4"] },
+  { id: "uncharted-ps4-duo", title: "Uncharted 4 + Lost Legacy vs Legacy of Thieves", members: ["uncharted-4-a-thiefs-end-ps4", "uncharted-the-lost-legacy-ps4"], alt: "uncharted-legacy-of-thieves-collection-ps5" },
+  { id: "re-remake-trilogy", title: "Resident Evil 2 + 3 + 4 Bundle", members: ["resident-evil-2-ps4", "resident-evil-3-ps4", "resident-evil-4-ps4"] },
+  { id: "re-5-6-duo", title: "Resident Evil 5 + Resident Evil 6", members: ["resident-evil-5-ps4", "resident-evil-6-ps4"] },
+  { id: "plague-tale-duo", title: "A Plague Tale: Innocence + Requiem", members: ["a-plague-tale-innocence-ps4", "a-plague-tale-requiem-ps5"] },
+  { id: "ff7-duo", title: "Final Fantasy VII Remake + Rebirth", members: ["final-fantasy-vii-remake-ps4", "final-fantasy-vii-rebirth-ps5"] },
+  { id: "batman-arkham", title: "Batman: Return to Arkham vs Arkham Collection", members: ["batman-return-to-arkham-ps4"], alt: "batman-arkham-collection-ps4" },
+  { id: "kingdom-hearts-bundle", title: "Kingdom Hearts: Story So Far vs All-In-One", members: ["kingdom-hearts-the-story-so-far-ps4"], alt: "kingdom-hearts-all-in-one-package-ps4" },
+];
+
 const state = {
+  staticMode: false,
+  snapshotUpdatedAt: null,
   fxRates: { INR: 1, GBP: 108.5, SGD: 63.5 },
   wishlistRows: [],
+  staticOffersById: {},
+  purchased: [],
   insights: [],
   lastQuickSearch: null,
   filterText: "",
@@ -37,11 +60,6 @@ function formatLocal(amount, currency) {
   return `${sym}${s}`;
 }
 
-/**
- * Always render combined format:
- *   INR items -> ₹1,600
- *   Foreign items -> ₹1,771 (£15) or ₹1,413 (S$19.9)
- */
 function formatCombinedPrice(item) {
   if (!item) return "";
   const inr = formatInr(item.price_inr);
@@ -100,6 +118,284 @@ async function apiJson(url, options = {}) {
   return resp.json();
 }
 
+function isLocalEnvironment() {
+  if (window.location.search.includes("mode=static")) return false;
+  if (window.location.protocol === "file:") return false;
+  return window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
+}
+
+function applyStaticModeUI(updatedAt) {
+  state.staticMode = true;
+  state.snapshotUpdatedAt = updatedAt;
+
+  // Hide local-only server actions cleanly
+  document.getElementById("scrape-all-btn").hidden = true;
+  document.getElementById("stop-scrape-btn").hidden = true;
+  document.getElementById("quit-app-btn").hidden = true;
+  document.getElementById("manage-list-btn").hidden = true;
+  document.getElementById("detail-rescrape-btn").hidden = true;
+  document.getElementById("refresh-insights-btn").hidden = true;
+  document.getElementById("store-health-strip").hidden = true;
+
+  const qInput = document.getElementById("quick-search-input");
+  const qBtn = document.getElementById("quick-search-btn");
+  qInput.placeholder = "Search snapshot PS4/PS5 games & owned collection…";
+  qBtn.innerHTML = `<span aria-hidden="true">🔍</span> Search Snapshot`;
+
+  const pill = document.getElementById("snapshot-pill");
+  if (pill) {
+    let formatted = updatedAt || "Unknown";
+    try {
+      const dt = new Date(updatedAt);
+      if (!Number.isNaN(dt.getTime())) {
+        formatted = dt.toLocaleString("en-IN", {
+          dateStyle: "medium",
+          timeStyle: "short",
+        });
+      }
+    } catch {
+      // keep raw string
+    }
+    pill.hidden = false;
+    pill.textContent = `Snapshot: ${formatted}`;
+    pill.title = `Static snapshot synced from GitHub Actions (${updatedAt || ""})`;
+  }
+}
+
+function pickBestOffer(offers, region = null, condition = null, platform = null) {
+  const filtered = (offers || []).filter(
+    (it) =>
+      it.in_stock &&
+      (region === null || it.region === region) &&
+      (condition === null || it.condition === condition) &&
+      (platform === null || it.platform === platform)
+  );
+  if (!filtered.length) return null;
+  filtered.sort((a, b) => a.price_inr - b.price_inr);
+  return filtered[0];
+}
+
+function computeStaticInsights(games, rows) {
+  const byId = Object.fromEntries(rows.map((r) => [r.game.id, r]));
+  const rawById = Object.fromEntries(games.map((g) => [g.id, g]));
+  const cards = [];
+
+  for (const grp of BUNDLE_GROUPS) {
+    const memberIds = grp.members.filter((id) => Boolean(byId[id]));
+    if (!memberIds.length) continue;
+
+    const inAny = Object.fromEntries(memberIds.map((id) => [id, byId[id].best_in_used || pickBestOffer(rawById[id]?.in_stock_offers, "IN")]));
+    for (const [extRegion, curSym] of [["UK", "£"], ["SG", "S$"]]) {
+      const extKey = extRegion === "UK" ? "best_uk_used" : "best_sg_used";
+      const extItems = Object.fromEntries(memberIds.map((id) => [id, byId[id][extKey]]));
+      if (memberIds.length >= 2 && memberIds.every((id) => Boolean(extItems[id]))) {
+        const extLocalSum = memberIds.reduce((s, id) => s + Number(extItems[id].price_local), 0);
+        const extInrSum = memberIds.reduce((s, id) => s + Number(extItems[id].price_inr), 0);
+        const inComplete = memberIds.every((id) => Boolean(inAny[id]));
+        const inInrSum = inComplete ? memberIds.reduce((s, id) => s + Number(inAny[id].price_inr), 0) : null;
+        const partsStr = memberIds.map((id) => `${byId[id].game.title} (${formatLocal(extItems[id].price_local, extItems[id].currency)})`).join(" + ");
+        const localDisp = `${curSym}${extLocalSum.toFixed(2).replace(/\.00$/, "")}`;
+        const extStore = extItems[memberIds[0]].store;
+
+        if (inInrSum !== null && inInrSum - extInrSum >= 250) {
+          const savings = Math.round(inInrSum - extInrSum);
+          cards.push({
+            id: `bundle-${grp.id}-${extRegion.toLowerCase()}`,
+            type: "regional_bundle",
+            badge: `${extRegion} Bundle Savings`,
+            priority: 100 + Math.min(Math.floor(savings / 100), 50),
+            title: `${grp.title} — Save ₹${savings.toLocaleString("en-IN")} in ${extRegion}`,
+            summary: `${partsStr} = ${localDisp} (≈₹${Math.round(extInrSum).toLocaleString("en-IN")}) at ${extStore} vs ₹${Math.round(inInrSum).toLocaleString("en-IN")} in India.`,
+            links: memberIds.map((id) => ({
+              label: `${byId[id].game.title} (${formatLocal(extItems[id].price_local, extItems[id].currency)})`,
+              url: extItems[id].url,
+              store: extItems[id].store,
+            })),
+          });
+        } else if (!inComplete) {
+          const missing = memberIds.filter((id) => !inAny[id]).map((id) => byId[id].game.title);
+          cards.push({
+            id: `bundle-avail-${grp.id}-${extRegion.toLowerCase()}`,
+            type: "regional_bundle",
+            badge: `In Stock in ${extRegion}`,
+            priority: 85,
+            title: `${grp.title} — Full Set Available in ${extRegion}`,
+            summary: `${partsStr} = ${localDisp} (≈₹${Math.round(extInrSum).toLocaleString("en-IN")}) in ${extRegion}. In India, ${missing.join(", ")} currently out of stock.`,
+            links: memberIds.map((id) => ({
+              label: `${byId[id].game.title} (${formatLocal(extItems[id].price_local, extItems[id].currency)})`,
+              url: extItems[id].url,
+              store: extItems[id].store,
+            })),
+          });
+        }
+      }
+    }
+
+    if (grp.alt && byId[grp.alt] && memberIds.length >= 2) {
+      const altBest = byId[grp.alt].best_overall_any;
+      const indivBest = memberIds.map((id) => byId[id].best_overall_any);
+      if (altBest && indivBest.every(Boolean)) {
+        const indivSum = indivBest.reduce((s, it) => s + Number(it.price_inr), 0);
+        if (altBest.price_inr + 150 < indivSum) {
+          const diff = Math.round(indivSum - altBest.price_inr);
+          cards.push({
+            id: `collection-deal-${grp.alt}`,
+            type: "collection_deal",
+            badge: "Bundle Pack Smarter",
+            priority: 90,
+            title: `Buy ${byId[grp.alt].game.title} Instead of Separate Discs`,
+            summary: `${byId[grp.alt].game.title} is ${formatCombinedPrice(altBest)} at ${altBest.store}, saving ₹${diff.toLocaleString("en-IN")} vs ₹${Math.round(indivSum).toLocaleString("en-IN")} for the separate discs.`,
+            links: [{ label: `${byId[grp.alt].game.title} (${formatInr(altBest.price_inr)})`, url: altBest.url, store: altBest.store }],
+          });
+        }
+      }
+    }
+  }
+
+  for (const row of rows) {
+    const g = row.game;
+    if (!row.best_overall_used && row.best_new) {
+      cards.push({
+        id: `used-oos-new-${g.id}`,
+        type: "used_oos_new_only",
+        badge: "Used OOS — New Only",
+        priority: 82,
+        title: `${g.title} (${g.platform}) — Pre-Owned Sold Out Everywhere`,
+        summary: `All tracked pre-owned stores are out of stock, but New (Sealed) is in stock at ${row.best_new.store} for ${formatCombinedPrice(row.best_new)}.`,
+        links: [{ label: `Buy New (${formatInr(row.best_new.price_inr)})`, url: row.best_new.url, store: row.best_new.store }],
+      });
+    } else if (row.best_used_in && row.best_new && row.best_new.price_inr <= row.best_used_in.price_inr + 100) {
+      const diff = Math.round(row.best_used_in.price_inr - row.best_new.price_inr);
+      const tail = diff > 0 ? `₹${diff.toLocaleString("en-IN")} cheaper than used!` : "almost the exact same price as used!";
+      cards.push({
+        id: `new-beats-used-${g.id}`,
+        type: "new_beats_used",
+        badge: "Buy New Smarter",
+        priority: 88,
+        title: `${g.title} (${g.platform}) — Sealed Beats Pre-Owned`,
+        summary: `New (Sealed) at ${row.best_new.store} is ${formatInr(row.best_new.price_inr)} vs cheapest IN used ${formatInr(row.best_used_in.price_inr)} (${row.best_used_in.store}) — ${tail}`,
+        links: [
+          { label: `New: ${row.best_new.store} (${formatInr(row.best_new.price_inr)})`, url: row.best_new.url, store: row.best_new.store },
+          { label: `Used: ${row.best_used_in.store} (${formatInr(row.best_used_in.price_inr)})`, url: row.best_used_in.url, store: row.best_used_in.store },
+        ],
+      });
+    }
+
+    if (row.best_overall_any && row.all_time_low && row.best_overall_any.price_inr <= Number(row.all_time_low.price_inr) + 1) {
+      cards.push({
+        id: `atl-${g.id}`,
+        type: "all_time_low",
+        badge: "All-Time Low",
+        priority: 75 + ((g.tags || []).includes("rare") ? 10 : 0),
+        title: `${g.title} (${g.platform}) at All-Time Low — ${formatInr(row.best_overall_any.price_inr)}`,
+        summary: `Currently matching its lowest tracked in-stock price (${formatCombinedPrice(row.best_overall_any)} at ${row.best_overall_any.store} [${row.best_overall_any.region}]).`,
+        links: [{ label: `${row.best_overall_any.store} (${formatInr(row.best_overall_any.price_inr)})`, url: row.best_overall_any.url, store: row.best_overall_any.store }],
+      });
+    }
+
+    if ((g.tags || []).includes("rare") && row.best_overall_any) {
+      cards.push({
+        id: `rare-${g.id}`,
+        type: "rare_in_stock",
+        badge: "Rare Disc In Stock",
+        priority: 84,
+        title: `${g.title} (${g.platform}) Available — ${formatCombinedPrice(row.best_overall_any)}`,
+        summary: `Hard-to-find disc is in stock at ${row.best_overall_any.store} (${row.best_overall_any.region}) — ${row.best_overall_any.stock_detail}.`,
+        links: [{ label: `Grab at ${row.best_overall_any.store}`, url: row.best_overall_any.url, store: row.best_overall_any.store }],
+      });
+    }
+  }
+
+  cards.sort((a, b) => b.priority - a.priority || a.title.localeCompare(b.title));
+  return cards.slice(0, 40);
+}
+
+async function fetchStaticSnapshot() {
+  const cacheBust = `?t=${Date.now()}`;
+  const urls = [`${GITHUB_SNAPSHOT_URL}${cacheBust}`, `./prices.json${cacheBust}`, `../public/prices.json${cacheBust}`];
+  let snapshot = null;
+  let lastErr = null;
+  for (const u of urls) {
+    try {
+      const resp = await fetch(u, { cache: "no-store" });
+      if (resp.ok) {
+        snapshot = await resp.json();
+        break;
+      }
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  if (!snapshot) {
+    throw lastErr || new Error("Could not load public/prices.json snapshot");
+  }
+
+  applyStaticModeUI(snapshot.updated_at);
+  if (snapshot.fx_rates) {
+    state.fxRates = snapshot.fx_rates;
+    renderFxBadge();
+  }
+
+  const offersMap = {};
+  const rows = (snapshot.games || []).map((g) => {
+    const offers = g.in_stock_offers || [];
+    offersMap[g.id] = offers;
+
+    const bestInUsed = pickBestOffer(offers, "IN", "used") || (g.best_india && g.best_india.condition === "used" ? g.best_india : null);
+    const bestUkUsed = pickBestOffer(offers, "UK", "used") || (g.best_uk && g.best_uk.condition === "used" ? g.best_uk : null);
+    const bestSgUsed = pickBestOffer(offers, "SG", "used") || (g.best_sg && g.best_sg.condition === "used" ? g.best_sg : null);
+    const bestOverallUsed = pickBestOffer(offers, null, "used");
+    const bestNew = pickBestOffer(offers, null, "new");
+    const bestOverallAny = g.cheapest_overall || pickBestOffer(offers);
+
+    const sanitizeStaticCover = (url) => {
+      if (!url) return null;
+      if (
+        url.startsWith("https://dacby-database.web.app/") ||
+        url.startsWith("https://uk.static.webuy.com/") ||
+        url.startsWith("https://in.static.webuy.com/")
+      ) {
+        return null;
+      }
+      return url;
+    };
+
+    return {
+      game: {
+        id: g.id,
+        title: g.title,
+        platform: g.platform,
+        category: g.category,
+        tags: g.is_rare ? ["rare"] : [],
+        cover_url: sanitizeStaticCover(g.cover_url),
+        year: null,
+      },
+      best_in_used: bestInUsed,
+      best_used_in: bestInUsed,
+      best_uk_used: bestUkUsed,
+      best_sg_used: bestSgUsed,
+      best_overall_used: bestOverallUsed,
+      best_new: bestNew,
+      best_overall_any: bestOverallAny,
+      all_time_low: g.all_time_low,
+      in_stock_count: offers.length,
+      oos_count: 0,
+      total_listings: offers.length,
+      last_scraped: snapshot.updated_at,
+      has_new_deal: Boolean(bestNew && (!bestInUsed || bestNew.price_inr <= bestInUsed.price_inr + 100)),
+    };
+  });
+
+  state.staticOffersById = offersMap;
+  state.wishlistRows = rows;
+  state.purchased = snapshot.purchased || [];
+  state.insights = computeStaticInsights(snapshot.games || [], rows);
+
+  renderAllTables();
+  renderInsights();
+  renderPurchasedTable();
+}
+
 async function loadHealth() {
   try {
     const data = await apiJson("/api/health");
@@ -108,8 +404,10 @@ async function loadHealth() {
       renderFxBadge();
     }
     renderStoreHealth(data.store_health || [], data.stores || {});
+    return true;
   } catch (err) {
-    console.error("Health check failed:", err);
+    console.warn("Local API unavailable, switching to static snapshot mode:", err);
+    return false;
   }
 }
 
@@ -139,9 +437,14 @@ function renderStoreHealth(healthRows, storeMeta) {
 }
 
 async function loadWishlistAndInsights() {
-  const [wishData, insightData] = await Promise.all([
+  if (state.staticMode) {
+    await fetchStaticSnapshot();
+    return;
+  }
+  const [wishData, insightData, purchasedData] = await Promise.all([
     apiJson("/api/wishlist"),
     apiJson("/api/insights"),
+    apiJson("/api/purchased").catch(() => ({ items: [] })),
   ]);
   if (wishData.fx_rates) {
     state.fxRates = wishData.fx_rates;
@@ -149,9 +452,11 @@ async function loadWishlistAndInsights() {
   }
   state.wishlistRows = wishData.items || [];
   state.insights = insightData.cards || [];
+  state.purchased = purchasedData.items || [];
   updateProgressUI(wishData.scrape_progress);
   renderAllTables();
   renderInsights();
+  renderPurchasedTable();
   if (document.getElementById("wishlist-manager-dialog").open) {
     renderWishlistManagerRows();
   }
@@ -203,6 +508,7 @@ function buildGameCellHtml(row) {
   const rareTag = (g.tags || []).includes("rare") ? `<span class="tag-chip rare">★ Rare</span>` : "";
   const catCls = categoryClass(g.category);
   const yearStr = g.year ? `(${g.year})` : "";
+  const countTxt = state.staticMode ? `${row.in_stock_count} in stock` : `${row.in_stock_count} in stock · ${row.oos_count} OOS`;
   return `
     <div class="game-row-wrap">
       ${buildThumbHtml(g)}
@@ -213,9 +519,21 @@ function buildGameCellHtml(row) {
         <div class="game-meta">
           <span class="tag-chip ${catCls}">${escapeHtml(g.category)}</span>
           ${rareTag}
-          <span>${row.in_stock_count} in stock · ${row.oos_count} OOS</span>
+          <span>${countTxt}</span>
         </div>
       </div>
+    </div>
+  `;
+}
+
+function buildActionsCell(gameId) {
+  const scrapeBtn = state.staticMode
+    ? ""
+    : `<button type="button" class="btn btn-xs btn-accent" data-scrape-id="${escapeHtml(gameId)}" title="Scrape now">↻</button>`;
+  return `
+    <div class="row-actions">
+      ${scrapeBtn}
+      <button type="button" class="btn btn-xs btn-ghost" data-detail-id="${escapeHtml(gameId)}" title="All offers & history">Details</button>
     </div>
   `;
 }
@@ -243,12 +561,7 @@ function buildPreOwnedTableRows(tbody, rows) {
           <td data-value="${sgVal}">${renderPricePill(row.best_sg_used)}</td>
           <td data-value="${ovVal}">${renderPricePill(row.best_overall_used, "best-overall")}</td>
           <td data-value="${atlVal}">${renderAtlCell(row.all_time_low)}</td>
-          <td>
-            <div class="row-actions">
-              <button type="button" class="btn btn-xs btn-accent" data-scrape-id="${escapeHtml(g.id)}" title="Scrape now">↻</button>
-              <button type="button" class="btn btn-xs btn-ghost" data-detail-id="${escapeHtml(g.id)}" title="All offers & history">Details</button>
-            </div>
-          </td>
+          <td>${buildActionsCell(g.id)}</td>
         </tr>
       `;
     })
@@ -307,12 +620,38 @@ function buildNewVsUsedRows(tbody, rows) {
           <td data-value="${newVal}">${renderPricePill(row.best_new, row.has_new_deal ? "new-deal" : "")}</td>
           <td data-value="${usedVal}">${renderPricePill(row.best_overall_used)}</td>
           <td data-value="${verdictSort}">${verdictHtml}</td>
-          <td>
-            <div class="row-actions">
-              <button type="button" class="btn btn-xs btn-accent" data-scrape-id="${escapeHtml(g.id)}" title="Scrape now">↻</button>
-              <button type="button" class="btn btn-xs btn-ghost" data-detail-id="${escapeHtml(g.id)}">Details</button>
-            </div>
-          </td>
+          <td>${buildActionsCell(g.id)}</td>
+        </tr>
+      `;
+    })
+    .join("");
+}
+
+function renderPurchasedTable() {
+  const tbody = document.getElementById("tbody-purchased");
+  const badge = document.getElementById("badge-purchased");
+  if (!tbody || !badge) return;
+
+  badge.textContent = String(state.purchased.length);
+  const q = state.filterText.trim().toLowerCase();
+  const filtered = state.purchased.filter((p) => {
+    if (!q) return true;
+    return `${p.title} ${p.platform} ${p.id}`.toLowerCase().includes(q);
+  });
+
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="3" class="muted">No matching owned games in collection.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered
+    .map((p) => {
+      const platCls = p.platform === "PS5" ? "plat-ps5" : "plat-ps4";
+      return `
+        <tr>
+          <td data-value="${escapeHtml(p.title)}"><strong>${escapeHtml(p.title)}</strong></td>
+          <td data-value="${escapeHtml(p.platform)}"><span class="tag-chip ${platCls}">${escapeHtml(p.platform)}</span></td>
+          <td><span class="tag-chip owned-badge">✓ Owned / Purchased</span></td>
         </tr>
       `;
     })
@@ -330,6 +669,7 @@ function renderAllTables() {
   buildPreOwnedTableRows(document.getElementById("tbody-ps4"), ps4Rows);
   buildPreOwnedTableRows(document.getElementById("tbody-ps5"), ps5Rows);
   buildNewVsUsedRows(document.getElementById("tbody-new"), state.wishlistRows);
+  renderPurchasedTable();
 }
 
 function renderInsights() {
@@ -373,7 +713,7 @@ function renderInsights() {
     .join("");
 }
 
-/* Quick Live Search across PS4 & PS5 */
+/* Quick Live Search (Local API or Static Snapshot) */
 async function handleQuickSearch(event) {
   event.preventDefault();
   const input = document.getElementById("quick-search-input");
@@ -383,6 +723,43 @@ async function handleQuickSearch(event) {
   const btn = document.getElementById("quick-search-btn");
   const section = document.getElementById("quick-search-section");
   const meta = document.getElementById("quick-results-meta");
+
+  if (state.staticMode) {
+    const qLow = q.toLowerCase();
+    const matchedOffers = [];
+    for (const row of state.wishlistRows) {
+      const g = row.game;
+      const gameMatches = g.title.toLowerCase().includes(qLow);
+      for (const off of state.staticOffersById[g.id] || []) {
+        if (gameMatches || off.title.toLowerCase().includes(qLow)) {
+          matchedOffers.push(off);
+        }
+      }
+    }
+    matchedOffers.sort((a, b) => a.price_inr - b.price_inr);
+    const ownedMatches = state.purchased.filter((p) => p.title.toLowerCase().includes(qLow));
+    const ownedNote = ownedMatches.length
+      ? ` · ⚠️ Already owned: ${ownedMatches.map((p) => `${p.title} (${p.platform})`).join(", ")}`
+      : "";
+
+    section.hidden = false;
+    renderQuickSearchResults({
+      query: `${q}${ownedNote}`,
+      fx_rates: state.fxRates,
+      best_overall: pickBestOffer(matchedOffers),
+      best_ps4: pickBestOffer(matchedOffers, null, null, "PS4"),
+      best_ps5: pickBestOffer(matchedOffers, null, null, "PS5"),
+      best_in: pickBestOffer(matchedOffers, "IN", "used") || pickBestOffer(matchedOffers, "IN"),
+      best_uk: pickBestOffer(matchedOffers, "UK", "used") || pickBestOffer(matchedOffers, "UK"),
+      best_sg: pickBestOffer(matchedOffers, "SG", "used") || pickBestOffer(matchedOffers, "SG"),
+      best_new: pickBestOffer(matchedOffers, null, "new"),
+      in_stock_items: matchedOffers,
+      out_of_stock_items: [],
+      store_statuses: [],
+    });
+    announce(`Found ${matchedOffers.length} snapshot offers for ${q}`);
+    return;
+  }
 
   btn.disabled = true;
   btn.textContent = "Scraping…";
@@ -476,6 +853,12 @@ function renderQuickSearchResults(res) {
   }
 
   document.getElementById("quick-oos-count").textContent = String(res.out_of_stock_items.length);
+  const oosDetails = document.getElementById("quick-oos-details");
+  if (state.staticMode && !res.out_of_stock_items.length) {
+    oosDetails.hidden = true;
+  } else {
+    oosDetails.hidden = false;
+  }
   const oosBody = document.getElementById("quick-oos-body");
   oosBody.innerHTML = res.out_of_stock_items
     .map(
@@ -495,7 +878,7 @@ function renderQuickSearchResults(res) {
 
 /* Scrape All Progress & Polling */
 function updateProgressUI(prog) {
-  if (!prog) return;
+  if (!prog || state.staticMode) return;
   const panel = document.getElementById("scrape-progress-panel");
   const startBtn = document.getElementById("scrape-all-btn");
   const stopBtn = document.getElementById("stop-scrape-btn");
@@ -555,17 +938,20 @@ function stopPollingScrape() {
 }
 
 async function startScrapeAll() {
+  if (state.staticMode) return;
   const res = await apiJson("/api/scrape/all", { method: "POST" });
   updateProgressUI(res.progress);
   announce("Started scraping all wishlist games");
 }
 
 async function stopScrapeAll() {
+  if (state.staticMode) return;
   const res = await apiJson("/api/scrape/stop", { method: "POST" });
   updateProgressUI(res.progress);
 }
 
 async function quitApp() {
+  if (state.staticMode) return;
   if (!confirm("Shut down the local DiscVault backend server?")) return;
   try {
     await apiJson("/api/shutdown", { method: "POST" });
@@ -578,6 +964,7 @@ async function quitApp() {
 
 /* Single Game Scrape & Details Modal */
 async function scrapeSingleGame(wishlistId) {
+  if (state.staticMode) return;
   announce("Scraping game...");
   const btn = document.querySelector(`button[data-scrape-id="${CSS.escape(wishlistId)}"]`);
   if (btn) {
@@ -609,10 +996,24 @@ async function openGameDetail(wishlistId) {
 
   titleEl.textContent = "Loading…";
   subEl.textContent = "";
-  bodyEl.innerHTML = `<p class="muted">Loading latest prices and snapshot history…</p>`;
+  bodyEl.innerHTML = `<p class="muted">Loading latest prices…</p>`;
   if (!dlg.open) dlg.showModal();
 
-  const data = await apiJson(`/api/wishlist/${encodeURIComponent(wishlistId)}/details`);
+  let data;
+  if (state.staticMode) {
+    const row = state.wishlistRows.find((r) => r.game.id === wishlistId);
+    if (!row) return;
+    data = {
+      game: row.game,
+      in_stock: state.staticOffersById[wishlistId] || [],
+      out_of_stock: [],
+      all_time_low: row.all_time_low,
+      history: [],
+    };
+  } else {
+    data = await apiJson(`/api/wishlist/${encodeURIComponent(wishlistId)}/details`);
+  }
+
   const g = data.game;
   titleEl.textContent = `${g.title} (${g.platform})`;
   subEl.textContent = `${g.category}${g.year ? ` · ${g.year}` : ""}`;
@@ -635,7 +1036,7 @@ async function openGameDetail(wishlistId) {
         `
         )
         .join("")
-    : `<tr><td colspan="5" class="muted">No in-stock listings stored yet. Click Re-Scrape Game above!</td></tr>`;
+    : `<tr><td colspan="5" class="muted">No in-stock listings found in this snapshot.</td></tr>`;
 
   const oosRows = data.out_of_stock
     .map(
@@ -666,6 +1067,29 @@ async function openGameDetail(wishlistId) {
     )
     .join("");
 
+  const extraSections = state.staticMode
+    ? ""
+    : `
+      <details class="oos-collapse">
+        <summary>Out-of-Stock Offers (${data.out_of_stock.length})</summary>
+        <div tabindex="0" role="region" aria-label="Out-of-stock offers" class="table-wrapper">
+          <table class="data-table data-table-muted">
+            <thead><tr><th>Store</th><th>Title</th><th>Cond</th><th>Stock</th><th>Price</th></tr></thead>
+            <tbody>${oosRows || '<tr><td colspan="5" class="muted">None</td></tr>'}</tbody>
+          </table>
+        </div>
+      </details>
+      <details class="oos-collapse">
+        <summary>Price Snapshot History (${(data.history || []).length})</summary>
+        <div tabindex="0" role="region" aria-label="Historical price snapshots" class="table-wrapper">
+          <table class="data-table">
+            <thead><tr><th>Timestamp (UTC)</th><th>Store</th><th>Cond</th><th>Stock</th><th>Price</th></tr></thead>
+            <tbody>${histRows || '<tr><td colspan="5" class="muted">No snapshots yet</td></tr>'}</tbody>
+          </table>
+        </div>
+      </details>
+    `;
+
   bodyEl.innerHTML = `
     <div class="meta-chip" style="align-self:flex-start">All-Time Low (In Stock): ${escapeHtml(atlStr)}</div>
     <h3 style="margin:0">In-Stock Offers (${data.in_stock.length})</h3>
@@ -675,28 +1099,11 @@ async function openGameDetail(wishlistId) {
         <tbody>${inStockRows}</tbody>
       </table>
     </div>
-    <details class="oos-collapse">
-      <summary>Out-of-Stock Offers (${data.out_of_stock.length})</summary>
-      <div tabindex="0" role="region" aria-label="Out-of-stock offers" class="table-wrapper">
-        <table class="data-table data-table-muted">
-          <thead><tr><th>Store</th><th>Title</th><th>Cond</th><th>Stock</th><th>Price</th></tr></thead>
-          <tbody>${oosRows || '<tr><td colspan="5" class="muted">None</td></tr>'}</tbody>
-        </table>
-      </div>
-    </details>
-    <details class="oos-collapse">
-      <summary>Price Snapshot History (${(data.history || []).length})</summary>
-      <div tabindex="0" role="region" aria-label="Historical price snapshots" class="table-wrapper">
-        <table class="data-table">
-          <thead><tr><th>Timestamp (UTC)</th><th>Store</th><th>Cond</th><th>Stock</th><th>Price</th></tr></thead>
-          <tbody>${histRows || '<tr><td colspan="5" class="muted">No snapshots yet</td></tr>'}</tbody>
-        </table>
-      </div>
-    </details>
+    ${extraSections}
   `;
 }
 
-/* View / Edit Wishlist Modal + Auto-Detect */
+/* View / Edit Wishlist Modal + Auto-Detect (Local Mode) */
 function renderWishlistManagerRows() {
   const container = document.getElementById("wl-modal-items");
   const countEl = document.getElementById("wl-manager-count");
@@ -736,6 +1143,7 @@ function renderWishlistManagerRows() {
 }
 
 async function runAutoDetect() {
+  if (state.staticMode) return;
   const titleInput = document.getElementById("add-title");
   const box = document.getElementById("autodetect-results");
   const q = titleInput.value.trim();
@@ -903,7 +1311,6 @@ function wireEvents() {
     renderAllTables();
   });
 
-  // Delegated actions
   document.addEventListener("click", async (e) => {
     const detailBtn = e.target.closest("[data-detail-id]");
     if (detailBtn) {
@@ -916,7 +1323,7 @@ function wireEvents() {
       return;
     }
     const delBtn = e.target.closest("[data-delete-wl-id]");
-    if (delBtn) {
+    if (delBtn && !state.staticMode) {
       const wid = delBtn.dataset.deleteWlId;
       delBtn.disabled = true;
       try {
@@ -939,16 +1346,14 @@ function wireEvents() {
     }
   });
 
-  // Detail modal
   document.getElementById("detail-close-btn").addEventListener("click", () => {
     document.getElementById("game-detail-dialog").close();
     state.activeDetailId = null;
   });
   document.getElementById("detail-rescrape-btn").addEventListener("click", () => {
-    if (state.activeDetailId) scrapeSingleGame(state.activeDetailId);
+    if (state.activeDetailId && !state.staticMode) scrapeSingleGame(state.activeDetailId);
   });
 
-  // View / Edit List Modal
   const wlDlg = document.getElementById("wishlist-manager-dialog");
   document.getElementById("manage-list-btn").addEventListener("click", () => {
     renderWishlistManagerRows();
@@ -971,6 +1376,7 @@ function wireEvents() {
   });
 
   document.getElementById("add-game-form").addEventListener("submit", async (e) => {
+    if (state.staticMode) return;
     e.preventDefault();
     const title = document.getElementById("add-title").value.trim();
     const platform = document.getElementById("add-platform").value;
@@ -1002,5 +1408,22 @@ document.addEventListener("DOMContentLoaded", async () => {
   setupTabs();
   setupSortableTables();
   wireEvents();
-  await Promise.all([loadHealth(), loadWishlistAndInsights()]);
+
+  if (isLocalEnvironment()) {
+    const apiOk = await loadHealth();
+    if (apiOk) {
+      await loadWishlistAndInsights();
+      return;
+    }
+  }
+
+  // Static / GitHub Pages mode
+  try {
+    await fetchStaticSnapshot();
+  } catch (err) {
+    console.error("Static snapshot load failed:", err);
+    applyStaticModeUI("Failed to load");
+    const pill = document.getElementById("snapshot-pill");
+    if (pill) pill.textContent = `Snapshot load failed: ${err.message}`;
+  }
 });

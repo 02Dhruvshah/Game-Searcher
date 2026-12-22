@@ -282,6 +282,19 @@ body {
   justify-content: space-between;
 }
 
+.status-left {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.snapshot-pill {
+  border-color: rgba(56, 189, 248, 0.48);
+  color: #bae6fd;
+  background: rgba(0, 112, 209, 0.16);
+}
+
 .meta-chip {
   font-size: 0.76rem;
   font-family: var(--font-mono);
@@ -715,6 +728,12 @@ progress#scrape-progress-bar {
   background: rgba(226, 232, 240, 0.14);
   border-color: rgba(226, 232, 240, 0.48);
   color: #f8fafc;
+}
+
+.tag-chip.owned-badge {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.5);
+  color: #6ee7b7;
 }
 
 /* Clickable Price Pill Buttons */

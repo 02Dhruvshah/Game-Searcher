@@ -177,16 +177,31 @@ async def get_health() -> Dict[str, Any]:
     }
 
 
+@app.get("/api/purchased")
+async def get_purchased() -> Dict[str, Any]:
+    from .export_snapshot import load_purchased
+
+    items = load_purchased(db=db)
+    return {"count": len(items), "items": items}
+
+
 @app.post("/api/fx/refresh")
 async def refresh_fx() -> Dict[str, Any]:
     fx_rates = await currency_svc.get_rates(force_refresh=True)
     return {"fx_rates": fx_rates}
 
 
+_PROXY_COVER_HOSTS = (
+    "https://uk.static.webuy.com/",
+    "https://in.static.webuy.com/",
+    "https://dacby-database.web.app/",
+)
+
+
 def _normalize_cover_for_browser(url: Optional[str]) -> Optional[str]:
     if not url:
         return None
-    if url.startswith("https://uk.static.webuy.com/") or url.startswith("https://in.static.webuy.com/"):
+    if url.startswith(_PROXY_COVER_HOSTS):
         from urllib.parse import quote
         return f"/api/cover?url={quote(url, safe='')}"
     if "qisahn-logo" in url or "hgworld.in" in url:
@@ -196,8 +211,8 @@ def _normalize_cover_for_browser(url: Optional[str]) -> Optional[str]:
 
 @app.get("/api/cover")
 async def proxy_cex_cover(url: str = Query(...)) -> Response:
-    """Allowlisted cover thumbnail endpoint for static.webuy.com images that block browser hotlinking."""
-    if not (url.startswith("https://uk.static.webuy.com/") or url.startswith("https://in.static.webuy.com/")):
+    """Allowlisted cover thumbnail endpoint for external hosts that block browser hotlinking or cross-origin CORP."""
+    if not url.startswith(_PROXY_COVER_HOSTS):
         raise HTTPException(status_code=400, detail="Unsupported cover host")
     async with httpx.AsyncClient(headers={"User-Agent": DEFAULT_HEADERS["User-Agent"]}, timeout=8.0, follow_redirects=True) as client:
         r = await client.get(url)
@@ -688,6 +703,16 @@ async def get_insights() -> Dict[str, Any]:
 
 if FRONTEND_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
+
+
+@app.get("/styles.css")
+async def serve_styles() -> FileResponse:
+    return FileResponse(str(FRONTEND_DIR / "styles.css"), media_type="text/css")
+
+
+@app.get("/app.js")
+async def serve_app_js() -> FileResponse:
+    return FileResponse(str(FRONTEND_DIR / "app.js"), media_type="application/javascript")
 
 
 @app.get("/")

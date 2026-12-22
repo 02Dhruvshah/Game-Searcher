@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
   <title>DiscVault — PS4 &amp; PS5 Game Price &amp; Stock Tracker</title>
-  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
@@ -54,7 +54,10 @@
 
     <div class="status-strip">
       <div class="status-strip-inner">
-        <div id="fx-badge" class="meta-chip">FX: Loading rates…</div>
+        <div class="status-left">
+          <div id="fx-badge" class="meta-chip">FX: Loading rates…</div>
+          <div id="snapshot-pill" class="meta-chip snapshot-pill" hidden>Snapshot: Loading…</div>
+        </div>
         <div id="store-health-strip" class="store-health-strip" aria-label="Store scraper status"></div>
       </div>
       <div id="scrape-progress-panel" class="scrape-progress" hidden>
@@ -137,6 +140,9 @@
           </button>
           <button type="button" role="tab" id="tab-insights" aria-selected="false" tabindex="-1">
             Smart Insights <span id="badge-insights" class="tab-count">0</span>
+          </button>
+          <button type="button" role="tab" id="tab-purchased" aria-selected="false" tabindex="-1">
+            Collection / Purchased <span id="badge-purchased" class="tab-count">0</span>
           </button>
         </div>
 
@@ -221,6 +227,25 @@
           <button type="button" id="refresh-insights-btn" class="btn btn-secondary">Refresh Insights</button>
         </div>
         <div id="insights-grid" class="insights-grid"></div>
+      </div>
+
+      <!-- Tab 5: Collection / Purchased -->
+      <div id="panel-purchased" role="tabpanel" aria-labelledby="tab-purchased" class="tabpanel" hidden="until-found">
+        <div class="panel-card">
+          <div tabindex="0" role="region" aria-labelledby="purchased-caption" class="table-wrapper">
+            <table id="table-purchased" class="data-table">
+              <caption id="purchased-caption" class="visually-hidden">Owned and Purchased Games Collection</caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-type="text"><button type="button" class="sort-btn" data-table="purchased" aria-description="Sortable">Owned Game Title</button></th>
+                  <th scope="col" data-type="text"><button type="button" class="sort-btn" data-table="purchased" aria-description="Sortable">Platform</button></th>
+                  <th scope="col">Collection Status</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-purchased"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
   </main>
@@ -319,6 +344,6 @@
   </div>
 
   <div id="live-announcer" role="status" aria-live="polite" class="visually-hidden"></div>
-  <script src="/static/app.js" defer></script>
+  <script src="app.js" defer></script>
 </body>
 </html>
