@@ -2923,5 +2923,21 @@
       "Sony First-Party"
     ],
     "relevance_tier": 3
+  },
+  {
+    "id": "lost-judgment-ps4",
+    "title": "Lost Judgment",
+    "year": null,
+    "platform": "PS4",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 10
   }
 ]
