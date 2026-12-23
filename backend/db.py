@@ -369,7 +369,17 @@ class PriceDatabase:
 
     def upsert_purchased(self, entry: Dict[str, object]) -> None:
         """Persist an owned/purchased game entry and optional restoration metadata in SQLite."""
-        meta_keys = ("year", "category", "tags", "aliases", "exclude_keywords", "cover_url")
+        meta_keys = (
+            "year",
+            "category",
+            "tags",
+            "aliases",
+            "exclude_keywords",
+            "cover_url",
+            "in_personal_wishlist",
+            "presets",
+            "relevance_tier",
+        )
         meta = {k: entry[k] for k in meta_keys if entry.get(k) not in (None, [], "")}
         now = utc_now_iso()
         with self.connect() as conn:

@@ -134,12 +134,20 @@ def test_export_snapshot_schema_circuit_breaker_and_atl_preservation(tmp_path: P
 
     g0 = written["games"][0]
     assert g0["is_rare"] is True
+    assert g0["in_personal_wishlist"] is True
+    assert g0["presets"] == ["Third-Party & Rare", "Rare Only"]
+    assert g0["relevance_tier"] == 10
     assert g0["cover_url"].startswith("https://")
     assert g0["best_india"]["price_inr"] == 799.0
     assert g0["cheapest_overall"]["price_inr"] == 799.0
     assert g0["all_time_low"]["price_inr"] == 599.0
     assert len(g0["in_stock_offers"]) == 1
     assert all(o["in_stock"] is True for o in g0["in_stock_offers"])
+    assert len(g0["out_of_stock_offers"]) == 1
+    assert all(o["in_stock"] is False for o in g0["out_of_stock_offers"])
+    assert len(g0["offers"]) == 2
+    assert g0["offers"][0]["in_stock"] is True
+    assert g0["offers"][1]["in_stock"] is False
 
     # Circuit breaker must trip after BLOCKED_TRIP_THRESHOLD strikes instead of calling all 6 games
     assert "blocked_store" in snap["skipped_blocked_stores"]

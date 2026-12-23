@@ -70,7 +70,11 @@ def _normalize_purchased_record(row: Dict[str, Any]) -> Dict[str, Any]:
             out[opt_str] = str(val).strip()
     if row.get("year") is not None:
         out["year"] = int(row["year"])
-    for opt_list in ("tags", "aliases", "exclude_keywords"):
+    if row.get("relevance_tier") is not None:
+        out["relevance_tier"] = int(row["relevance_tier"])
+    if row.get("in_personal_wishlist") is not None:
+        out["in_personal_wishlist"] = bool(row["in_personal_wishlist"])
+    for opt_list in ("tags", "aliases", "exclude_keywords", "presets"):
         val = row.get(opt_list)
         if isinstance(val, list) and val:
             out[opt_list] = val
@@ -345,6 +349,11 @@ async def build_and_write_snapshot(
     for entry in entries:
         all_items = sort_items_availability_first(latest_grouped.get(entry.id, []))
         in_stock_items = [it for it in all_items if it.in_stock]
+        out_of_stock_items = [it for it in all_items if not it.in_stock]
+        is_rare = "rare" in (entry.tags or [])
+        presets = list(dict.fromkeys(entry.presets or [entry.category]))
+        if is_rare and "Rare Only" not in presets:
+            presets.append("Rare Only")
 
         best_india = _pick_best_offer(in_stock_items, region="IN", prefer_used=True)
         best_uk = _pick_best_offer(in_stock_items, region="UK", prefer_used=True)
@@ -362,9 +371,13 @@ async def build_and_write_snapshot(
             {
                 "id": entry.id,
                 "title": entry.title,
+                "year": entry.year,
                 "platform": entry.platform,
                 "category": entry.category,
-                "is_rare": "rare" in (entry.tags or []),
+                "presets": presets,
+                "in_personal_wishlist": bool(entry.in_personal_wishlist),
+                "relevance_tier": int(entry.relevance_tier),
+                "is_rare": is_rare,
                 "cover_url": _pick_public_cover(entry, all_items),
                 "best_india": _compact_offer(best_india) if best_india else None,
                 "best_uk": _compact_offer(best_uk) if best_uk else None,
@@ -372,6 +385,8 @@ async def build_and_write_snapshot(
                 "cheapest_overall": _compact_offer(cheapest_overall) if cheapest_overall else None,
                 "all_time_low": atl,
                 "in_stock_offers": [_compact_offer(it) for it in in_stock_items],
+                "out_of_stock_offers": [_compact_offer(it) for it in out_of_stock_items],
+                "offers": [_compact_offer(it) for it in all_items],
             }
         )
 

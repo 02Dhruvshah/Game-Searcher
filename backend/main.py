@@ -43,6 +43,7 @@ from .models import (
     StoreResultStatus,
     WishlistCreateRequest,
     WishlistEntry,
+    WishlistPersonalToggleRequest,
 )
 from .scrapers import build_scrapers
 from .scrapers.base import PlaywrightPool, sort_items_availability_first
@@ -235,6 +236,9 @@ async def add_purchased_item(req: PurchaseCreateRequest) -> Dict[str, Any]:
             "aliases": req.aliases or (wish_match.aliases if wish_match else []),
             "exclude_keywords": req.exclude_keywords or (wish_match.exclude_keywords if wish_match else []),
             "cover_url": req.cover_url or (wish_match.cover_url if wish_match else None),
+            "in_personal_wishlist": wish_match.in_personal_wishlist if wish_match else True,
+            "presets": wish_match.presets if wish_match else [],
+            "relevance_tier": wish_match.relevance_tier if wish_match else 10,
         }
         record = _normalize_purchased_record(raw_record)
 
@@ -287,6 +291,9 @@ async def remove_purchased_item(purchased_id: str) -> Dict[str, Any]:
                 aliases=list(target.get("aliases") or []),
                 exclude_keywords=list(target.get("exclude_keywords") or []),
                 cover_url=target.get("cover_url"),
+                in_personal_wishlist=bool(target.get("in_personal_wishlist", True)),
+                presets=list(target.get("presets") or []),
+                relevance_tier=int(target.get("relevance_tier") or 10),
             )
             entries.append(restored)
             save_wishlist(entries)
@@ -659,10 +666,30 @@ async def add_wishlist_item(req: WishlistCreateRequest) -> Dict[str, Any]:
             aliases=req.aliases,
             exclude_keywords=req.exclude_keywords,
             cover_url=req.cover_url,
+            in_personal_wishlist=req.in_personal_wishlist,
+            presets=req.presets or ([req.category.strip()] if req.category.strip() else ["Custom"]),
+            relevance_tier=req.relevance_tier,
         )
         entries.append(new_entry)
         save_wishlist(entries)
         return {"entry": new_entry.model_dump()}
+
+
+@app.patch("/api/wishlist/{wishlist_id}/personal")
+async def toggle_personal_wishlist(wishlist_id: str, req: WishlistPersonalToggleRequest) -> Dict[str, Any]:
+    """Toggle whether a tracked catalog item is in Dhruv's My Wishlist."""
+    async with _wishlist_lock:
+        entries = load_wishlist()
+        updated_entry: Optional[WishlistEntry] = None
+        for i, e in enumerate(entries):
+            if e.id == wishlist_id:
+                updated_entry = e.model_copy(update={"in_personal_wishlist": bool(req.in_personal_wishlist)})
+                entries[i] = updated_entry
+                break
+        if not updated_entry:
+            raise HTTPException(status_code=404, detail="Wishlist item not found")
+        save_wishlist(entries)
+        return {"entry": updated_entry.model_dump()}
 
 
 @app.delete("/api/wishlist/{wishlist_id}")

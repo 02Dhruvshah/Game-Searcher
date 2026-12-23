@@ -130,6 +130,15 @@ def test_add_and_delete_wishlist_roundtrip():
         assert r_det.status_code == 200
         assert r_det.json()["game"]["title"] == "__Temp Test Disc__"
 
+        # Toggle personal wishlist membership
+        r_personal_off = client.patch(f"/api/wishlist/{wid}/personal", json={"in_personal_wishlist": False})
+        assert r_personal_off.status_code == 200
+        assert r_personal_off.json()["entry"]["in_personal_wishlist"] is False
+
+        r_personal_on = client.patch(f"/api/wishlist/{wid}/personal", json={"in_personal_wishlist": True})
+        assert r_personal_on.status_code == 200
+        assert r_personal_on.json()["entry"]["in_personal_wishlist"] is True
+
         # Purchase persistence roundtrip: move wishlist -> purchased (JSON + SQLite) -> restore -> delete
         r_buy = client.post(
             "/api/purchased",
@@ -166,10 +175,42 @@ def test_add_and_delete_wishlist_roundtrip():
         assert r_del.status_code == 200
 
 
+def test_catalog_expansion_and_preset_separation():
+    entries = load_wishlist()
+    by_id = {e.id: e for e in entries}
+
+    for required_id in (
+        "batman-arkham-knight-ps4",
+        "batman-return-to-arkham-ps4",
+        "batman-arkham-collection-ps4",
+        "assassins-creed-iv-black-flag-ps4",
+        "assassins-creed-black-flag-resynced-ps5",
+        "assassins-creed-shadows-ps5",
+        "ghostwire-tokyo-ps5",
+        "grand-theft-auto-v-ps5",
+        "lords-of-the-fallen-ps5",
+        "hitman-3-ps4",
+        "hitman-3-ps5",
+        "hitman-world-of-assassination-ps5",
+        "lego-star-wars-the-skywalker-saga-ps5",
+        "lego-horizon-adventures-ps5",
+    ):
+        assert required_id in by_id
+
+    # WipEout stays in Collections & Bundles preset without crowding My Wishlist
+    assert by_id["wipeout-omega-collection-ps4"].in_personal_wishlist is False
+    assert "Collections & Bundles" in by_id["wipeout-omega-collection-ps4"].presets
+    # Niche titles carry higher relevance_tier numbers so AAA titles sort first
+    assert by_id["gravity-rush-remastered-ps4"].relevance_tier > by_id["grand-theft-auto-v-ps4"].relevance_tier
+    # Marvel's Spider-Man PS4 stays in purchased without overlapping wishlist
+    assert "marvels-spider-man-ps4" not in by_id
+
+
 def test_api_input_validation_and_error_codes(monkeypatch):
     client = TestClient(app)
 
     assert client.post("/api/wishlist", json={"title": "   ", "platform": "PS4"}).status_code == 422
+    assert client.patch("/api/wishlist/__nonexistent_disc__/personal", json={"in_personal_wishlist": False}).status_code == 404
     assert client.post("/api/purchased", json={"id": "   "}).status_code == 422
     assert client.post("/api/purchased", json={"id": "x", "title": "X", "purchase_price_inr": -10}).status_code == 422
     assert client.post("/api/purchased", json={"id": "x", "title": "X", "purchased_at": "bad-date"}).status_code == 422

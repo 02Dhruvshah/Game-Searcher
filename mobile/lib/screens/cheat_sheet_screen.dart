@@ -4,23 +4,29 @@ import '../models/snapshot_models.dart';
 import '../theme/discvault_theme.dart';
 import '../widgets/game_match_card.dart';
 
-class CheatSheetScreen extends StatelessWidget {
-  const CheatSheetScreen({
+class CheatSheetSection extends StatelessWidget {
+  const CheatSheetSection({
     super.key,
     required this.matches,
     required this.rawLines,
     required this.usedVisionAi,
-    required this.onGoToScan,
+    required this.wishlistOverrides,
     required this.onRematchLines,
     required this.onSearchBrowse,
+    required this.onOpenGameDetails,
+    required this.onToggleWishlist,
+    this.onClearScan,
   });
 
   final List<ScanMatch> matches;
   final List<String> rawLines;
   final bool usedVisionAi;
-  final VoidCallback onGoToScan;
+  final Map<String, bool> wishlistOverrides;
   final ValueChanged<List<String>> onRematchLines;
   final ValueChanged<String> onSearchBrowse;
+  final ValueChanged<SnapshotGame> onOpenGameDetails;
+  final Future<bool> Function(SnapshotGame game) onToggleWishlist;
+  final VoidCallback? onClearScan;
 
   @override
   Widget build(BuildContext context) {
@@ -34,44 +40,25 @@ class CheatSheetScreen extends StatelessWidget {
         .where((m) => m.kind == ScanMatchKind.alreadyOwned)
         .toList();
 
-    if (matches.isEmpty && rawLines.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.receipt_long_outlined,
-                size: 56,
-                color: DiscVaultColors.textMuted,
-              ),
-              const SizedBox(height: 14),
-              const Text(
-                'No Scan Results Yet',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Scan a shelf stack or seller photo to build an instant Negotiation Cheat Sheet with target offer prices and duplicate warnings.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: DiscVaultColors.textMuted),
-              ),
-              const SizedBox(height: 18),
-              FilledButton.icon(
-                onPressed: onGoToScan,
-                icon: const Icon(Icons.photo_camera_rounded),
-                label: const Text('Go to Scanner'),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return ListView(
-      padding: const EdgeInsets.all(16),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Text(
+              'Negotiation Cheat Sheet',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            ),
+            if (onClearScan != null)
+              TextButton.icon(
+                onPressed: onClearScan,
+                icon: const Icon(Icons.clear_all_rounded, size: 18),
+                label: const Text('Clear'),
+              ),
+          ],
+        ),
+        const SizedBox(height: 6),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -107,31 +94,23 @@ class CheatSheetScreen extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           for (final m in rareMatches) ...[
-            GameMatchCard(
-              wishlistGame: m.wishlistGame,
-              confidence: m.confidence,
-              sourceLine: m.sourceLine,
-            ),
+            _buildWishlistMatchCard(m),
             const SizedBox(height: 10),
           ],
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
         ],
         if (neededMatches.isNotEmpty) ...[
           _SectionHeading(
-            title: 'Wishlist Matches (${neededMatches.length})',
+            title: 'Wishlist & Catalog Matches (${neededMatches.length})',
             icon: Icons.shopping_bag_outlined,
             color: DiscVaultColors.good,
           ),
           const SizedBox(height: 8),
           for (final m in neededMatches) ...[
-            GameMatchCard(
-              wishlistGame: m.wishlistGame,
-              confidence: m.confidence,
-              sourceLine: m.sourceLine,
-            ),
+            _buildWishlistMatchCard(m),
             const SizedBox(height: 10),
           ],
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
         ],
         if (ownedMatches.isNotEmpty) ...[
           _SectionHeading(
@@ -148,7 +127,7 @@ class CheatSheetScreen extends StatelessWidget {
             ),
             const SizedBox(height: 10),
           ],
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
         ],
         if (matches.isEmpty && rawLines.isNotEmpty) ...[
           const Card(
@@ -160,7 +139,7 @@ class CheatSheetScreen extends StatelessWidget {
                   SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'No fuzzy matches above threshold. Expand Raw OCR Text below to edit or search manually.',
+                      'No fuzzy matches above threshold. Expand Raw OCR Text below to edit or search in Browse.',
                       style: TextStyle(fontSize: 13),
                     ),
                   ),
@@ -176,6 +155,18 @@ class CheatSheetScreen extends StatelessWidget {
           onSearchBrowse: onSearchBrowse,
         ),
       ],
+    );
+  }
+
+  Widget _buildWishlistMatchCard(ScanMatch m) {
+    final g = m.wishlistGame!;
+    return GameMatchCard(
+      wishlistGame: g,
+      confidence: m.confidence,
+      sourceLine: m.sourceLine,
+      inPersonalWishlist: g.isInWishlistWithOverrides(wishlistOverrides),
+      onTap: () => onOpenGameDetails(g),
+      onToggleWishlist: () => onToggleWishlist(g),
     );
   }
 
@@ -301,7 +292,7 @@ class _RawOcrExpander extends StatelessWidget {
           style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
         ),
         subtitle: const Text(
-          'Tap to inspect, fix misreads, or search manually',
+          'Tap to inspect, fix misreads, or search in Browse',
           style: TextStyle(fontSize: 12, color: DiscVaultColors.textMuted),
         ),
         childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/snapshot_models.dart';
 import '../theme/discvault_theme.dart';
+import 'cheat_sheet_screen.dart';
 
 enum ScanMode { offlineMlKit, geminiVision }
 
@@ -16,11 +17,20 @@ class ScanScreen extends StatelessWidget {
     required this.scanMode,
     required this.hasGeminiKey,
     required this.selectedImagePaths,
+    required this.matches,
+    required this.rawLines,
+    required this.usedVisionAi,
+    required this.wishlistOverrides,
     required this.onScanModeChanged,
     required this.onScanCamera,
     required this.onPickGallery,
     required this.onSyncNow,
     required this.onOpenSettings,
+    required this.onRematchLines,
+    required this.onSearchBrowse,
+    required this.onOpenGameDetails,
+    required this.onToggleWishlist,
+    required this.onClearScan,
   });
 
   final PriceSnapshot? snapshot;
@@ -29,15 +39,25 @@ class ScanScreen extends StatelessWidget {
   final ScanMode scanMode;
   final bool hasGeminiKey;
   final List<String> selectedImagePaths;
+  final List<ScanMatch> matches;
+  final List<String> rawLines;
+  final bool usedVisionAi;
+  final Map<String, bool> wishlistOverrides;
   final ValueChanged<ScanMode> onScanModeChanged;
   final VoidCallback onScanCamera;
   final VoidCallback onPickGallery;
   final VoidCallback onSyncNow;
   final VoidCallback onOpenSettings;
+  final ValueChanged<List<String>> onRematchLines;
+  final ValueChanged<String> onSearchBrowse;
+  final ValueChanged<SnapshotGame> onOpenGameDetails;
+  final Future<bool> Function(SnapshotGame game) onToggleWishlist;
+  final VoidCallback onClearScan;
 
   @override
   Widget build(BuildContext context) {
     final hasSnapshot = snapshot != null;
+    final hasResults = matches.isNotEmpty || rawLines.isNotEmpty;
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -47,10 +67,10 @@ class ScanScreen extends StatelessWidget {
           isSyncing: isSyncing,
           onSyncNow: onSyncNow,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -84,7 +104,7 @@ class ScanScreen extends StatelessWidget {
                         : (selection) => onScanModeChanged(selection.first),
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 Text(
                   scanMode == ScanMode.offlineMlKit
                       ? 'Instant on-device text recognition — works 100% offline inside shops (Rs 0 cost).'
@@ -121,7 +141,7 @@ class ScanScreen extends StatelessWidget {
                         ),
                         TextButton(
                           onPressed: onOpenSettings,
-                          child: const Text('Open Settings'),
+                          child: const Text('Settings'),
                         ),
                       ],
                     ),
@@ -131,7 +151,7 @@ class ScanScreen extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         Row(
           children: [
             Expanded(
@@ -140,7 +160,7 @@ class ScanScreen extends StatelessWidget {
                 style: FilledButton.styleFrom(
                   backgroundColor: DiscVaultColors.psBlue,
                   foregroundColor: Colors.white,
-                  minimumSize: const Size(0, 56),
+                  minimumSize: const Size(0, 54),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -157,7 +177,7 @@ class ScanScreen extends StatelessWidget {
               child: FilledButton.tonalIcon(
                 onPressed: (isScanning || !hasSnapshot) ? null : onPickGallery,
                 style: FilledButton.styleFrom(
-                  minimumSize: const Size(0, 56),
+                  minimumSize: const Size(0, 54),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -174,12 +194,12 @@ class ScanScreen extends StatelessWidget {
         if (!hasSnapshot) ...[
           const SizedBox(height: 12),
           const Text(
-            'Tap Sync Now above once to download prices.json so offline matching works inside shops.',
+            'Tap Sync above once to download prices.json so offline matching works inside shops.',
             style: TextStyle(fontSize: 12.5, color: DiscVaultColors.warn),
           ),
         ],
         if (isScanning) ...[
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -205,9 +225,9 @@ class ScanScreen extends StatelessWidget {
           ),
         ],
         if (selectedImagePaths.isNotEmpty) ...[
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
           Text(
-            'Last Captured Photos (${selectedImagePaths.length})',
+            'Captured Photos (${selectedImagePaths.length})',
             style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
@@ -216,7 +236,7 @@ class ScanScreen extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           SizedBox(
-            height: 108,
+            height: 92,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: selectedImagePaths.length,
@@ -225,7 +245,7 @@ class ScanScreen extends StatelessWidget {
                 return ClipRRect(
                   borderRadius: BorderRadius.circular(10),
                   child: Container(
-                    width: 84,
+                    width: 74,
                     color: DiscVaultColors.surfaceElevated,
                     child: Image.file(
                       File(selectedImagePaths[idx]),
@@ -237,42 +257,57 @@ class ScanScreen extends StatelessWidget {
             ),
           ),
         ],
-        const SizedBox(height: 20),
-        const Card(
-          child: Padding(
-            padding: EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.tips_and_updates_outlined,
-                      size: 18,
-                      color: DiscVaultColors.accent,
-                    ),
-                    SizedBox(width: 8),
-                    Text(
-                      'Shop Scanning Tips',
-                      style: TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 8),
-                Text(
-                  '• Frame 5–8 PS4/PS5 disc spines horizontally or vertically in bright light.\n'
-                  '• You can pick multiple screenshots of a seller list from Gallery at once.\n'
-                  '• Rare titles highlight in purple; already owned discs fade so you skip duplicates.',
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: DiscVaultColors.textMuted,
-                    height: 1.45,
+        if (hasResults) ...[
+          const SizedBox(height: 20),
+          CheatSheetSection(
+            matches: matches,
+            rawLines: rawLines,
+            usedVisionAi: usedVisionAi,
+            wishlistOverrides: wishlistOverrides,
+            onRematchLines: onRematchLines,
+            onSearchBrowse: onSearchBrowse,
+            onOpenGameDetails: onOpenGameDetails,
+            onToggleWishlist: onToggleWishlist,
+            onClearScan: onClearScan,
+          ),
+        ] else ...[
+          const SizedBox(height: 18),
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.tips_and_updates_outlined,
+                        size: 18,
+                        color: DiscVaultColors.accent,
+                      ),
+                      SizedBox(width: 8),
+                      Text(
+                        'Shop Scanning Tips',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ],
                   ),
-                ),
-              ],
+                  SizedBox(height: 8),
+                  Text(
+                    '• Frame 5–8 PS4/PS5 disc spines horizontally or vertically in bright light.\n'
+                    '• Pick multiple screenshots of a seller list from Gallery at once.\n'
+                    '• Tap any matched disc card below after scanning to inspect all India, UK & SG store offers.',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: DiscVaultColors.textMuted,
+                      height: 1.45,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
+        ],
       ],
     );
   }

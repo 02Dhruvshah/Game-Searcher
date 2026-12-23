@@ -2,13 +2,18 @@
 
 const GITHUB_SNAPSHOT_URL =
   "https://raw.githubusercontent.com/02Dhruvshah/Game-Searcher/main/public/prices.json";
-const PROFILES_STORAGE_KEY = "discvault_profiles_v1";
-const PRESET_CATEGORIES = [
+const STATE_STORAGE_KEY = "discvault_state_v2";
+const LEGACY_PROFILE_KEY = "discvault_profiles_v1";
+const PRESET_FILTERS = [
+  "all",
+  "My Wishlist",
   "Sony First-Party",
+  "Popular Third-Party (AAA)",
   "Collections & Bundles",
   "Third-Party & Rare",
+  "Rare Only",
 ];
-const PROFILE_COLORS = ["#0070d1", "#7c3aed", "#059669", "#d97706", "#db2777", "#0891b2"];
+const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
 const SEARCH_BTN_HTML = `
   <svg class="btn-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -54,10 +59,12 @@ const state = {
   staticOffersById: {},
   purchased: [],
   insights: [],
-  profileStore: null,
+  userConfig: null,
   lastQuickSearch: null,
   filterText: "",
   wlModalFilter: "",
+  pwSearchText: "",
+  pwShowCatalog: false,
   activeTab: "ps4",
   pollTimer: null,
   activeDetailId: null,
@@ -72,155 +79,148 @@ function todayIsoDate() {
   return `${y}-${m}-${day}`;
 }
 
-function defaultProfileObject(id = "dhruv", name = "Dhruv", seeded = true) {
+function defaultUserConfig() {
   return {
-    id,
-    name,
-    seeded: Boolean(seeded),
-    selectAll: true,
-    categories: [...PRESET_CATEGORIES],
-    rareOnly: false,
-    purchased: [],
+    activePreset: "all",
+    sortBy: "relevance",
+    lastSnapshotUpdatedAt: null,
+    purchasedOverrides: [],
     unpurchasedSeedIds: [],
+    personalWishlistOverrides: {},
   };
 }
 
-function sanitizeProfileObject(raw) {
-  const name = String(raw?.name || "Profile").trim() || "Profile";
-  const slug =
-    String(raw?.id || "")
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9-_]+/g, "-")
-      .replace(/^-+|-+$/g, "") ||
-    `profile-${Math.random().toString(36).slice(2, 8)}`;
-  const cats = Array.isArray(raw?.categories)
-    ? raw.categories.filter((c) => PRESET_CATEGORIES.includes(c))
-    : [...PRESET_CATEGORIES];
-  const rareOnly = Boolean(raw?.rareOnly);
-  const selectAll =
-    typeof raw?.selectAll === "boolean"
-      ? raw.selectAll
-      : cats.length === PRESET_CATEGORIES.length && !rareOnly;
-  const purchased = Array.isArray(raw?.purchased)
-    ? raw.purchased
-        .filter((p) => p && (p.id || p.title))
-        .map((p) => ({
-          id: String(p.id || p.title),
-          title: String(p.title || p.id),
-          platform: p.platform === "PS5" ? "PS5" : "PS4",
-          ...(p.purchase_price_inr != null ? { purchase_price_inr: Number(p.purchase_price_inr) } : {}),
-          ...(p.store ? { store: String(p.store) } : {}),
-          ...(p.purchased_at ? { purchased_at: String(p.purchased_at) } : {}),
-          ...(p.year != null ? { year: Number(p.year) } : {}),
-          ...(p.category ? { category: String(p.category) } : {}),
-          ...(Array.isArray(p.tags) && p.tags.length ? { tags: p.tags } : {}),
-          ...(p.cover_url ? { cover_url: String(p.cover_url) } : {}),
-        }))
-    : [];
-  const unpurchasedSeedIds = Array.isArray(raw?.unpurchasedSeedIds)
-    ? raw.unpurchasedSeedIds.map((x) => String(x))
-    : [];
+function sanitizePurchasedList(items) {
+  if (!Array.isArray(items)) return [];
+  return items
+    .filter((p) => p && (p.id || p.title))
+    .map((p) => ({
+      id: String(p.id || p.title),
+      title: String(p.title || p.id),
+      platform: p.platform === "PS5" ? "PS5" : "PS4",
+      ...(p.purchase_price_inr != null ? { purchase_price_inr: Number(p.purchase_price_inr) } : {}),
+      ...(p.store ? { store: String(p.store) } : {}),
+      ...(p.purchased_at ? { purchased_at: String(p.purchased_at) } : {}),
+      ...(p.year != null ? { year: Number(p.year) } : {}),
+      ...(p.category ? { category: String(p.category) } : {}),
+      ...(Array.isArray(p.tags) && p.tags.length ? { tags: p.tags } : {}),
+      ...(p.cover_url ? { cover_url: String(p.cover_url) } : {}),
+    }));
+}
+
+function sanitizeUserConfig(raw) {
+  const base = defaultUserConfig();
+  if (!raw || typeof raw !== "object") return base;
+  const activePreset = PRESET_FILTERS.includes(raw.activePreset) ? raw.activePreset : "all";
+  const sortBy = ["relevance", "price_asc", "price_desc", "alpha"].includes(raw.sortBy)
+    ? raw.sortBy
+    : "relevance";
+  const pwOverrides = {};
+  if (raw.personalWishlistOverrides && typeof raw.personalWishlistOverrides === "object") {
+    for (const [k, v] of Object.entries(raw.personalWishlistOverrides)) {
+      if (typeof v === "boolean") pwOverrides[String(k)] = v;
+    }
+  }
   return {
-    id: slug,
-    name,
-    seeded: raw?.seeded !== undefined ? Boolean(raw.seeded) : slug === "dhruv",
-    selectAll,
-    categories: selectAll ? [...PRESET_CATEGORIES] : cats,
-    rareOnly,
-    purchased,
-    unpurchasedSeedIds,
+    activePreset,
+    sortBy,
+    lastSnapshotUpdatedAt: raw.lastSnapshotUpdatedAt ? String(raw.lastSnapshotUpdatedAt) : null,
+    purchasedOverrides: sanitizePurchasedList(raw.purchasedOverrides),
+    unpurchasedSeedIds: Array.isArray(raw.unpurchasedSeedIds)
+      ? raw.unpurchasedSeedIds.map((x) => String(x))
+      : [],
+    personalWishlistOverrides: pwOverrides,
   };
 }
 
-function loadProfileStore() {
-  let store = null;
+function loadUserConfig() {
+  let cfg = null;
   try {
-    const raw = localStorage.getItem(PROFILES_STORAGE_KEY);
+    const raw = localStorage.getItem(STATE_STORAGE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === "object" && parsed.profiles && typeof parsed.profiles === "object") {
-        const cleaned = {};
-        for (const [k, v] of Object.entries(parsed.profiles)) {
-          const p = sanitizeProfileObject({ ...v, id: k });
-          cleaned[p.id] = p;
-        }
-        if (!cleaned.dhruv) {
-          cleaned.dhruv = defaultProfileObject("dhruv", "Dhruv", true);
-        }
-        const activeId = cleaned[parsed.activeProfileId] ? parsed.activeProfileId : "dhruv";
-        store = { activeProfileId: activeId, profiles: cleaned };
-      }
+      cfg = sanitizeUserConfig(JSON.parse(raw));
+    } else {
+      // Remove legacy multi-profile localStorage clutter automatically
+      localStorage.removeItem(LEGACY_PROFILE_KEY);
     }
   } catch {
-    // ignore corrupted localStorage and re-seed cleanly
+    // ignore corrupted localStorage
   }
-  if (!store) {
-    store = {
-      activeProfileId: "dhruv",
-      profiles: {
-        dhruv: defaultProfileObject("dhruv", "Dhruv", true),
-      },
-    };
-  }
-  state.profileStore = store;
-  saveProfileStore();
-  return store;
+  state.userConfig = cfg || defaultUserConfig();
+  saveUserConfig();
+  return state.userConfig;
 }
 
-function saveProfileStore() {
-  if (!state.profileStore) return;
+function saveUserConfig() {
+  if (!state.userConfig) return;
   try {
-    localStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(state.profileStore));
+    localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(state.userConfig));
   } catch {
-    // ignore quota errors in private browsing
+    // ignore storage errors
   }
 }
 
-function getActiveProfile() {
-  if (!state.profileStore) loadProfileStore();
-  const store = state.profileStore;
-  return store.profiles[store.activeProfileId] || store.profiles.dhruv;
-}
-
-function profileColor(name) {
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
-  return PROFILE_COLORS[hash % PROFILE_COLORS.length];
-}
-
-function normalizeCategoryForPreset(category) {
-  const c = (category || "").toLowerCase();
-  if (c.includes("sony")) return "Sony First-Party";
-  if (c.includes("collection") || c.includes("bundle") || c.includes("ubisoft") || c.includes("lego")) {
-    return "Collections & Bundles";
+function syncSnapshotTimestamp(updatedAt) {
+  const cfg = state.userConfig || loadUserConfig();
+  if (!updatedAt) return;
+  if (cfg.lastSnapshotUpdatedAt && cfg.lastSnapshotUpdatedAt !== updatedAt) {
+    // Repo snapshot updated -> never let stale browser overrides overwrite prices.json
+    cfg.purchasedOverrides = [];
+    cfg.unpurchasedSeedIds = [];
+    cfg.personalWishlistOverrides = {};
   }
-  return "Third-Party & Rare";
+  cfg.lastSnapshotUpdatedAt = updatedAt;
+  saveUserConfig();
 }
 
-function matchesProfilePresets(game, profile) {
-  if (!profile) return true;
-  if (profile.rareOnly && !(game.tags || []).includes("rare")) {
-    return false;
-  }
-  if (profile.selectAll) return true;
-  const allowed = new Set(profile.categories || []);
-  if (allowed.size === 0) return false;
-  return allowed.has(normalizeCategoryForPreset(game.category));
+function resetOverridesToRepoSnapshot() {
+  const cfg = state.userConfig || loadUserConfig();
+  cfg.purchasedOverrides = [];
+  cfg.unpurchasedSeedIds = [];
+  cfg.personalWishlistOverrides = {};
+  cfg.activePreset = "all";
+  saveUserConfig();
+  recomputeAndRenderViews();
+  announce("Reset browser overrides back to repo snapshot");
 }
 
-function getProfilePurchasedList(profile) {
-  if (!state.staticMode && profile.id === "dhruv") {
-    return state.serverPurchased;
+function isGameInPersonalWishlist(game) {
+  if (!game) return false;
+  const cfg = state.userConfig || loadUserConfig();
+  if (state.staticMode && Object.hasOwn(cfg.personalWishlistOverrides || {}, game.id)) {
+    return Boolean(cfg.personalWishlistOverrides[game.id]);
   }
-  const unpurchasedSet = new Set(profile.unpurchasedSeedIds || []);
+  return game.in_personal_wishlist !== false;
+}
+
+function getGamePresets(game) {
+  const out = new Set();
+  for (const p of game.presets || []) {
+    if (p) out.add(p);
+  }
+  if (game.category) out.add(game.category);
+  if ((game.tags || []).includes("rare")) out.add("Rare Only");
+  if (isGameInPersonalWishlist(game)) out.add("My Wishlist");
+  return [...out];
+}
+
+function matchesActivePreset(game) {
+  const cfg = state.userConfig || loadUserConfig();
+  if (!cfg.activePreset || cfg.activePreset === "all") return true;
+  if (cfg.activePreset === "My Wishlist") return isGameInPersonalWishlist(game);
+  if (cfg.activePreset === "Rare Only") return (game.tags || []).includes("rare");
+  return getGamePresets(game).includes(cfg.activePreset);
+}
+
+function getActivePurchasedList() {
+  if (!state.staticMode) return state.serverPurchased;
+  const cfg = state.userConfig || loadUserConfig();
+  const unpurchasedSet = new Set(cfg.unpurchasedSeedIds || []);
   const byId = new Map();
-  if (profile.seeded) {
-    for (const p of state.serverPurchased) {
-      if (!unpurchasedSet.has(p.id)) byId.set(p.id, p);
-    }
+  for (const p of state.serverPurchased) {
+    if (!unpurchasedSet.has(p.id)) byId.set(p.id, p);
   }
-  for (const p of profile.purchased || []) {
+  for (const p of cfg.purchasedOverrides || []) {
     byId.set(p.id, p);
   }
   return [...byId.values()].sort(
@@ -228,35 +228,56 @@ function getProfilePurchasedList(profile) {
   );
 }
 
-function profilePresetLabel(profile) {
-  if (profile.rareOnly && profile.selectAll) return "Rare Only";
-  if (profile.selectAll && !profile.rareOnly) return "All Categories";
-  const parts = [];
-  if (profile.rareOnly) parts.push("Rare");
-  if ((profile.categories || []).length === 0) parts.push("None");
-  else if (profile.categories.length === 1) parts.push(profile.categories[0]);
-  else parts.push(`${profile.categories.length} Categories`);
-  return parts.join(" · ");
-}
-
 function renderProfileHeaderChip() {
-  const prof = getActiveProfile();
+  const cfg = state.userConfig || loadUserConfig();
   const av = document.getElementById("profile-avatar-initial");
   const lbl = document.getElementById("profile-picker-label");
   const chip = document.getElementById("profile-filter-summary");
   if (av) {
-    av.textContent = (prof.name.trim()[0] || "D").toUpperCase();
-    av.style.background = profileColor(prof.name);
+    av.textContent = "D";
+    av.style.background = "#0070d1";
   }
-  if (lbl) lbl.textContent = prof.name;
+  if (lbl) lbl.textContent = "Dhruv";
   if (chip) {
-    const summary = profilePresetLabel(prof);
-    if (summary === "All Categories") {
+    if (!cfg.activePreset || cfg.activePreset === "all") {
       chip.hidden = true;
     } else {
       chip.hidden = false;
-      chip.textContent = summary;
+      chip.textContent = cfg.activePreset;
     }
+  }
+  const pwCountEl = document.getElementById("personal-wishlist-count");
+  if (pwCountEl) {
+    const pwCount = state.allUnownedWishlistRows.filter((r) => isGameInPersonalWishlist(r.game)).length;
+    pwCountEl.textContent = String(pwCount);
+  }
+}
+
+function renderPresetPillsBar() {
+  const bar = document.getElementById("preset-pills-bar");
+  if (!bar) return;
+  const cfg = state.userConfig || loadUserConfig();
+  const active = cfg.activePreset || "all";
+
+  const countForPreset = (preset) => {
+    const allRows = state.allUnownedWishlistRows;
+    if (preset === "all") return allRows.length;
+    if (preset === "My Wishlist") return allRows.filter((r) => isGameInPersonalWishlist(r.game)).length;
+    if (preset === "Rare Only") return allRows.filter((r) => (r.game.tags || []).includes("rare")).length;
+    return allRows.filter((r) => getGamePresets(r.game).includes(preset)).length;
+  };
+
+  bar.querySelectorAll(".preset-pill").forEach((btn) => {
+    const p = btn.dataset.preset || "all";
+    btn.setAttribute("aria-pressed", String(p === active));
+    const n = countForPreset(p);
+    const label = p === "all" ? "All Catalog" : p;
+    btn.textContent = `${label} (${n})`;
+  });
+
+  const sortSel = document.getElementById("wishlist-sort-select");
+  if (sortSel && sortSel.value !== cfg.sortBy) {
+    sortSel.value = cfg.sortBy;
   }
 }
 
@@ -294,6 +315,7 @@ function formatCombinedPrice(item) {
 function categoryClass(category) {
   const c = (category || "").toLowerCase();
   if (c.includes("sony")) return "cat-sony";
+  if (c.includes("popular third-party") || c.includes("aaa")) return "cat-aaa";
   if (c.includes("collection") || c.includes("bundle")) return "cat-bundle";
   return "cat-third";
 }
@@ -554,6 +576,7 @@ async function fetchStaticSnapshot() {
     throw lastErr || new Error("Could not load public/prices.json snapshot");
   }
 
+  syncSnapshotTimestamp(snapshot.updated_at);
   applyStaticModeUI(snapshot.updated_at);
   if (snapshot.fx_rates) {
     state.fxRates = snapshot.fx_rates;
@@ -562,15 +585,17 @@ async function fetchStaticSnapshot() {
 
   const offersMap = {};
   const rows = (snapshot.games || []).map((g) => {
-    const offers = g.in_stock_offers || [];
-    offersMap[g.id] = offers;
+    const allOffers = g.offers || [];
+    const inStockOffers = g.in_stock_offers || allOffers.filter((o) => o.in_stock);
+    const outOfStockOffers = g.out_of_stock_offers || allOffers.filter((o) => !o.in_stock);
+    offersMap[g.id] = { in_stock: inStockOffers, out_of_stock: outOfStockOffers };
 
-    const bestInUsed = pickBestOffer(offers, "IN", "used") || (g.best_india && g.best_india.condition === "used" ? g.best_india : null);
-    const bestUkUsed = pickBestOffer(offers, "UK", "used") || (g.best_uk && g.best_uk.condition === "used" ? g.best_uk : null);
-    const bestSgUsed = pickBestOffer(offers, "SG", "used") || (g.best_sg && g.best_sg.condition === "used" ? g.best_sg : null);
-    const bestOverallUsed = pickBestOffer(offers, null, "used");
-    const bestNew = pickBestOffer(offers, null, "new");
-    const bestOverallAny = g.cheapest_overall || pickBestOffer(offers);
+    const bestInUsed = pickBestOffer(inStockOffers, "IN", "used") || (g.best_india && g.best_india.condition === "used" ? g.best_india : null);
+    const bestUkUsed = pickBestOffer(inStockOffers, "UK", "used") || (g.best_uk && g.best_uk.condition === "used" ? g.best_uk : null);
+    const bestSgUsed = pickBestOffer(inStockOffers, "SG", "used") || (g.best_sg && g.best_sg.condition === "used" ? g.best_sg : null);
+    const bestOverallUsed = pickBestOffer(inStockOffers, null, "used");
+    const bestNew = pickBestOffer(inStockOffers, null, "new");
+    const bestOverallAny = g.cheapest_overall || pickBestOffer(inStockOffers);
 
     const sanitizeStaticCover = (url) => {
       if (!url) return null;
@@ -590,9 +615,12 @@ async function fetchStaticSnapshot() {
         title: g.title,
         platform: g.platform,
         category: g.category,
+        presets: Array.isArray(g.presets) ? g.presets : [g.category],
+        in_personal_wishlist: g.in_personal_wishlist !== false,
+        relevance_tier: Number.isFinite(Number(g.relevance_tier)) ? Number(g.relevance_tier) : 10,
         tags: g.is_rare ? ["rare"] : [],
         cover_url: sanitizeStaticCover(g.cover_url),
-        year: null,
+        year: g.year || null,
       },
       best_in_used: bestInUsed,
       best_used_in: bestInUsed,
@@ -602,9 +630,9 @@ async function fetchStaticSnapshot() {
       best_new: bestNew,
       best_overall_any: bestOverallAny,
       all_time_low: g.all_time_low,
-      in_stock_count: offers.length,
-      oos_count: 0,
-      total_listings: offers.length,
+      in_stock_count: inStockOffers.length,
+      oos_count: outOfStockOffers.length,
+      total_listings: inStockOffers.length + outOfStockOffers.length,
       last_scraped: snapshot.updated_at,
       has_new_deal: Boolean(bestNew && (!bestInUsed || bestNew.price_inr <= bestInUsed.price_inr + 100)),
     };
@@ -620,17 +648,17 @@ async function fetchStaticSnapshot() {
 }
 
 function recomputeAndRenderViews() {
-  const profile = getActiveProfile();
-  const purchasedList = getProfilePurchasedList(profile);
+  const cfg = state.userConfig || loadUserConfig();
+  const purchasedList = getActivePurchasedList();
   const purchasedIds = new Set(purchasedList.map((p) => p.id));
 
-  // If a previously server/snapshot-seeded owned item was moved back to wishlist in static mode
+  // If a previously repo-seeded owned item was moved back to wishlist temporarily in static mode
   // and does not already exist in baseWishlistRows, synthesize a clean wishlist row so it shows up.
   const baseById = new Map(state.baseWishlistRows.map((r) => [r.game.id, r]));
   const unownedRows = state.baseWishlistRows.filter((r) => !purchasedIds.has(r.game.id));
 
-  if (profile.seeded) {
-    for (const pid of profile.unpurchasedSeedIds || []) {
+  if (state.staticMode) {
+    for (const pid of cfg.unpurchasedSeedIds || []) {
       if (!purchasedIds.has(pid) && !baseById.has(pid)) {
         const seedItem = state.serverPurchased.find((p) => p.id === pid);
         if (seedItem) {
@@ -640,6 +668,9 @@ function recomputeAndRenderViews() {
               title: seedItem.title,
               platform: seedItem.platform,
               category: seedItem.category || "Third-Party & Rare",
+              presets: seedItem.presets || [seedItem.category || "Third-Party & Rare"],
+              in_personal_wishlist: seedItem.in_personal_wishlist !== false,
+              relevance_tier: seedItem.relevance_tier ?? 10,
               tags: seedItem.tags || [],
               cover_url: seedItem.cover_url || null,
               year: seedItem.year || null,
@@ -663,10 +694,10 @@ function recomputeAndRenderViews() {
     }
   }
 
-  const visibleRows = unownedRows.filter((r) => matchesProfilePresets(r.game, profile));
+  state.allUnownedWishlistRows = unownedRows;
+  const visibleRows = unownedRows.filter((r) => matchesActivePreset(r.game));
   const visibleIdSet = new Set(visibleRows.map((r) => r.game.id));
 
-  state.allUnownedWishlistRows = unownedRows;
   state.wishlistRows = visibleRows;
   state.purchased = purchasedList;
 
@@ -686,11 +717,15 @@ function recomputeAndRenderViews() {
   }
 
   renderProfileHeaderChip();
+  renderPresetPillsBar();
   renderAllTables();
   renderInsights();
   renderPurchasedTable();
   if (document.getElementById("profile-dialog")?.open) {
     renderProfileModal();
+  }
+  if (document.getElementById("personal-wishlist-dialog")?.open) {
+    renderPersonalWishlistModal();
   }
   if (document.getElementById("wishlist-manager-dialog")?.open) {
     renderWishlistManagerRows();
@@ -755,13 +790,6 @@ async function loadWishlistAndInsights() {
   state.baseInsights = insightData.cards || [];
   state.serverPurchased = purchasedData.items || [];
 
-  // Mirror server collection on default Dhruv profile so Export Profile JSON always carries live discs
-  const dhruv = state.profileStore?.profiles?.dhruv;
-  if (dhruv) {
-    dhruv.purchased = state.serverPurchased.map((p) => ({ ...p }));
-    saveProfileStore();
-  }
-
   updateProgressUI(wishData.scrape_progress);
   recomputeAndRenderViews();
 }
@@ -769,19 +797,49 @@ async function loadWishlistAndInsights() {
 function filterRow(row) {
   const q = state.filterText.trim().toLowerCase();
   if (!q) return true;
-  const hay = `${row.game.title} ${row.game.category} ${(row.game.tags || []).join(" ")}`.toLowerCase();
+  const hay = `${row.game.title} ${row.game.category} ${(row.game.presets || []).join(" ")} ${(row.game.tags || []).join(" ")}`.toLowerCase();
   return hay.includes(q);
 }
 
+function rowBestPriceInr(row) {
+  if (row.best_overall_used) return Number(row.best_overall_used.price_inr);
+  if (row.best_overall_any) return Number(row.best_overall_any.price_inr);
+  return Infinity;
+}
+
 function sortWishlistRows(rows) {
+  const mode = (state.userConfig && state.userConfig.sortBy) || "relevance";
   return [...rows].sort((a, b) => {
+    if (mode === "alpha") {
+      return collator.compare(a.game.title, b.game.title);
+    }
+
     const aHas = a.in_stock_count > 0 ? 0 : 1;
     const bHas = b.in_stock_count > 0 ? 0 : 1;
+    const ap = rowBestPriceInr(a);
+    const bp = rowBestPriceInr(b);
+
+    if (mode === "price_asc") {
+      if (aHas !== bHas) return aHas - bHas;
+      if (ap !== bp) return ap - bp;
+      return collator.compare(a.game.title, b.game.title);
+    }
+
+    if (mode === "price_desc") {
+      if (aHas !== bHas) return aHas - bHas;
+      const apDesc = Number.isFinite(ap) ? ap : -1;
+      const bpDesc = Number.isFinite(bp) ? bp : -1;
+      if (apDesc !== bpDesc) return bpDesc - apDesc;
+      return collator.compare(a.game.title, b.game.title);
+    }
+
+    // Default: "relevance" -> popular AAA titles first, niche tier 30 titles lower
+    const aTier = Number.isFinite(Number(a.game.relevance_tier)) ? Number(a.game.relevance_tier) : 10;
+    const bTier = Number.isFinite(Number(b.game.relevance_tier)) ? Number(b.game.relevance_tier) : 10;
+    if (aTier !== bTier) return aTier - bTier;
     if (aHas !== bHas) return aHas - bHas;
-    const ap = a.best_overall_used ? a.best_overall_used.price_inr : (a.best_overall_any ? a.best_overall_any.price_inr : Infinity);
-    const bp = b.best_overall_used ? b.best_overall_used.price_inr : (b.best_overall_any ? b.best_overall_any.price_inr : Infinity);
     if (ap !== bp) return ap - bp;
-    return a.game.title.localeCompare(b.game.title);
+    return collator.compare(a.game.title, b.game.title);
   });
 }
 
@@ -1320,9 +1378,25 @@ async function scrapeSingleGame(wishlistId) {
   }
 }
 
+async function togglePersonalWishlist(game, nextVal) {
+  const targetVal = typeof nextVal === "boolean" ? nextVal : !isGameInPersonalWishlist(game);
+  if (!state.staticMode) {
+    await apiJson(`/api/wishlist/${encodeURIComponent(game.id)}/personal`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ in_personal_wishlist: targetVal }),
+    });
+    await loadWishlistAndInsights();
+  } else {
+    const cfg = state.userConfig || loadUserConfig();
+    cfg.personalWishlistOverrides[game.id] = targetVal;
+    saveUserConfig();
+    recomputeAndRenderViews();
+  }
+  announce(targetVal ? `Added ${game.title} to My Wishlist` : `Removed ${game.title} from My Wishlist`);
+}
+
 async function markGameAsPurchased(game, priceVal, storeVal, dateVal) {
-  const profile = getActiveProfile();
-  const useLocalBackend = !state.staticMode && profile.id === "dhruv";
   const record = {
     id: game.id,
     title: game.title,
@@ -1336,7 +1410,7 @@ async function markGameAsPurchased(game, priceVal, storeVal, dateVal) {
     ...(game.cover_url ? { cover_url: game.cover_url } : {}),
   };
 
-  if (useLocalBackend) {
+  if (!state.staticMode) {
     await apiJson("/api/purchased", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -1344,10 +1418,11 @@ async function markGameAsPurchased(game, priceVal, storeVal, dateVal) {
     });
     await loadWishlistAndInsights();
   } else {
-    profile.purchased = (profile.purchased || []).filter((p) => p.id !== game.id);
-    profile.purchased.push(record);
-    profile.unpurchasedSeedIds = (profile.unpurchasedSeedIds || []).filter((id) => id !== game.id);
-    saveProfileStore();
+    const cfg = state.userConfig || loadUserConfig();
+    cfg.purchasedOverrides = (cfg.purchasedOverrides || []).filter((p) => p.id !== game.id);
+    cfg.purchasedOverrides.push(record);
+    cfg.unpurchasedSeedIds = (cfg.unpurchasedSeedIds || []).filter((id) => id !== game.id);
+    saveUserConfig();
     recomputeAndRenderViews();
   }
 
@@ -1356,20 +1431,18 @@ async function markGameAsPurchased(game, priceVal, storeVal, dateVal) {
 }
 
 async function moveGameBackToWishlist(game) {
-  const profile = getActiveProfile();
-  const useLocalBackend = !state.staticMode && profile.id === "dhruv";
-
-  if (useLocalBackend) {
+  if (!state.staticMode) {
     await apiJson(`/api/purchased/${encodeURIComponent(game.id)}`, { method: "DELETE" });
     await loadWishlistAndInsights();
   } else {
-    profile.purchased = (profile.purchased || []).filter((p) => p.id !== game.id);
-    if (profile.seeded && state.serverPurchased.some((p) => p.id === game.id)) {
-      if (!(profile.unpurchasedSeedIds || []).includes(game.id)) {
-        profile.unpurchasedSeedIds = [...(profile.unpurchasedSeedIds || []), game.id];
+    const cfg = state.userConfig || loadUserConfig();
+    cfg.purchasedOverrides = (cfg.purchasedOverrides || []).filter((p) => p.id !== game.id);
+    if (state.serverPurchased.some((p) => p.id === game.id)) {
+      if (!(cfg.unpurchasedSeedIds || []).includes(game.id)) {
+        cfg.unpurchasedSeedIds = [...(cfg.unpurchasedSeedIds || []), game.id];
       }
     }
-    saveProfileStore();
+    saveUserConfig();
     recomputeAndRenderViews();
   }
 
@@ -1411,6 +1484,8 @@ async function openGameDetail(wishlistId) {
           title: pur.title,
           platform: pur.platform || "PS4",
           category: pur.category || "Owned Collection",
+          presets: pur.presets || [],
+          in_personal_wishlist: pur.in_personal_wishlist !== false,
           tags: pur.tags || [],
           year: pur.year || null,
           cover_url: pur.cover_url || null,
@@ -1423,10 +1498,11 @@ async function openGameDetail(wishlistId) {
       return;
     }
 
+    const staticBucket = state.staticOffersById[wishlistId] || { in_stock: [], out_of_stock: [] };
     data = {
       game: gameObj,
-      in_stock: state.staticOffersById[wishlistId] || [],
-      out_of_stock: [],
+      in_stock: staticBucket.in_stock || [],
+      out_of_stock: staticBucket.out_of_stock || [],
       all_time_low: row ? row.all_time_low : null,
       history: [],
     };
@@ -1435,8 +1511,8 @@ async function openGameDetail(wishlistId) {
   const g = data.game;
   const purchaseRecord = state.purchased.find((p) => p.id === g.id) || null;
   const isPurchased = Boolean(purchaseRecord);
+  const inPersonalWl = isGameInPersonalWishlist(g);
 
-  // Also reflect custom profile local state for Dhruv static vs local detail view
   const rescrapeBtn = document.getElementById("detail-rescrape-btn");
   if (rescrapeBtn) {
     rescrapeBtn.hidden = state.staticMode || isPurchased;
@@ -1471,7 +1547,10 @@ async function openGameDetail(wishlistId) {
       <div class="purchase-bar" id="detail-purchase-bar">
         <div class="purchase-bar-top">
           <div class="purchase-meta-summary">
-            <span class="muted">Bought this physical disc? Move it into your Collection.</span>
+            <button type="button" id="detail-wishlist-toggle-btn" class="btn ${inPersonalWl ? "btn-accent" : "btn-secondary"}">
+              ${inPersonalWl ? "✓ In My Wishlist" : "+ Add to My Wishlist"}
+            </button>
+            <span class="muted">Bought this physical disc?</span>
           </div>
           <button type="button" id="detail-mark-purchased-btn" class="btn btn-success">
             ✓ Mark as Purchased
@@ -1543,18 +1622,21 @@ async function openGameDetail(wishlistId) {
     )
     .join("");
 
-  const extraSections = state.staticMode
+  const oosSection = `
+    <details class="oos-collapse">
+      <summary>Out-of-Stock Offers (${(data.out_of_stock || []).length})</summary>
+      <div tabindex="0" role="region" aria-label="Out-of-stock offers" class="table-wrapper">
+        <table class="data-table data-table-muted">
+          <thead><tr><th>Store</th><th>Title</th><th>Cond</th><th>Stock</th><th>Price</th></tr></thead>
+          <tbody>${oosRows || '<tr><td colspan="5" class="muted">None</td></tr>'}</tbody>
+        </table>
+      </div>
+    </details>
+  `;
+
+  const historySection = state.staticMode
     ? ""
     : `
-      <details class="oos-collapse">
-        <summary>Out-of-Stock Offers (${(data.out_of_stock || []).length})</summary>
-        <div tabindex="0" role="region" aria-label="Out-of-stock offers" class="table-wrapper">
-          <table class="data-table data-table-muted">
-            <thead><tr><th>Store</th><th>Title</th><th>Cond</th><th>Stock</th><th>Price</th></tr></thead>
-            <tbody>${oosRows || '<tr><td colspan="5" class="muted">None</td></tr>'}</tbody>
-          </table>
-        </div>
-      </details>
       <details class="oos-collapse">
         <summary>Price Snapshot History (${(data.history || []).length})</summary>
         <div tabindex="0" role="region" aria-label="Historical price snapshots" class="table-wrapper">
@@ -1576,7 +1658,8 @@ async function openGameDetail(wishlistId) {
         <tbody>${inStockRows}</tbody>
       </table>
     </div>
-    ${extraSections}
+    ${oosSection}
+    ${historySection}
   `;
 
   if (isPurchased) {
@@ -1589,6 +1672,16 @@ async function openGameDetail(wishlistId) {
       }
     });
   } else {
+    document.getElementById("detail-wishlist-toggle-btn")?.addEventListener("click", async (ev) => {
+      ev.currentTarget.disabled = true;
+      try {
+        await togglePersonalWishlist(g);
+        await openGameDetail(g.id);
+      } finally {
+        if (document.body.contains(ev.currentTarget)) ev.currentTarget.disabled = false;
+      }
+    });
+
     const toggleBtn = document.getElementById("detail-mark-purchased-btn");
     const formEl = document.getElementById("detail-purchase-form");
     const cancelBtn = document.getElementById("cancel-purchase-btn");
@@ -1618,89 +1711,126 @@ async function openGameDetail(wishlistId) {
   }
 }
 
-/* Profile Picker & Config Sync Modal (Password-Free) */
+/* Single-User Sync Profile Modal + Backup JSON + Personal Wishlist Modal */
 function renderProfileModal() {
-  const store = state.profileStore || loadProfileStore();
-  const active = getActiveProfile();
-  const grid = document.getElementById("profile-cards-grid");
+  const cfg = state.userConfig || loadUserConfig();
+  const cardEl = document.getElementById("profile-summary-card");
+  if (!cardEl) return;
 
-  grid.innerHTML = Object.values(store.profiles)
-    .map((p) => {
-      const isAct = p.id === active.id;
-      const ownedCount = getProfilePurchasedList(p).length;
-      const initial = (p.name.trim()[0] || "P").toUpperCase();
-      const color = profileColor(p.name);
-      const delHtml =
-        p.id === "dhruv"
-          ? ""
-          : `<button type="button" class="profile-delete-btn" data-delete-profile-id="${escapeHtml(p.id)}" title="Delete profile" aria-label="Delete ${escapeHtml(p.name)}">✕</button>`;
+  const ownedCount = state.purchased.length;
+  const catalogCount = state.allUnownedWishlistRows.length;
+  const pwCount = state.allUnownedWishlistRows.filter((r) => isGameInPersonalWishlist(r.game)).length;
+  const overrideCount = state.staticMode
+    ? (cfg.purchasedOverrides || []).length +
+      (cfg.unpurchasedSeedIds || []).length +
+      Object.keys(cfg.personalWishlistOverrides || {}).length
+    : 0;
+  const syncSrc = state.staticMode
+    ? `Static Snapshot (${state.snapshotUpdatedAt ? String(state.snapshotUpdatedAt).slice(0, 16).replace("T", " ") + " UTC" : "pending"})`
+    : "Local FastAPI + SQLite";
 
+  cardEl.innerHTML = `
+    <span class="profile-card-avatar" style="background:#0070d1" aria-hidden="true">D</span>
+    <span class="profile-card-info">
+      <span class="profile-card-name">Dhruv · Single User Sync</span>
+      <span class="profile-card-meta">${ownedCount} Owned · ${pwCount} In My Wishlist · ${catalogCount} Catalog Discs</span>
+      <span class="profile-card-meta">Source: ${escapeHtml(syncSrc)}${overrideCount ? ` · ${overrideCount} temporary browser change(s)` : ""}</span>
+    </span>
+  `;
+}
+
+function renderPersonalWishlistModal() {
+  const container = document.getElementById("pw-modal-items");
+  const countEl = document.getElementById("pw-count");
+  if (!container || !countEl) return;
+
+  const pwRows = state.allUnownedWishlistRows.filter((r) => isGameInPersonalWishlist(r.game));
+  countEl.textContent = String(pwRows.length);
+
+  const q = state.pwSearchText.trim().toLowerCase();
+  const pool = state.pwShowCatalog || q ? state.allUnownedWishlistRows : pwRows;
+  const filtered = pool
+    .filter((r) => {
+      if (!state.pwShowCatalog && q && !isGameInPersonalWishlist(r.game)) return false;
+      if (!q) return true;
+      return `${r.game.title} ${r.game.platform} ${r.game.category}`.toLowerCase().includes(q);
+    })
+    .sort((a, b) => {
+      const aPw = isGameInPersonalWishlist(a.game) ? 0 : 1;
+      const bPw = isGameInPersonalWishlist(b.game) ? 0 : 1;
+      if (aPw !== bPw) return aPw - bPw;
+      const at = Number.isFinite(Number(a.game.relevance_tier)) ? Number(a.game.relevance_tier) : 10;
+      const bt = Number.isFinite(Number(b.game.relevance_tier)) ? Number(b.game.relevance_tier) : 10;
+      if (at !== bt) return at - bt;
+      return collator.compare(a.game.title, b.game.title);
+    });
+
+  if (!filtered.length) {
+    container.innerHTML = `<p class="muted">No matching games found.</p>`;
+    return;
+  }
+
+  container.innerHTML = filtered
+    .map((r) => {
+      const g = r.game;
+      const inWl = isGameInPersonalWishlist(g);
+      const best = r.best_overall_used || r.best_overall_any;
+      const priceLabel = best ? formatInr(best.price_inr) : "No stock";
+      const catCls = categoryClass(g.category);
+      const thumb = g.cover_url
+        ? `<img class="wl-item-thumb" src="${escapeHtml(g.cover_url)}" width="28" height="36" loading="lazy" alt="">`
+        : `<span class="tag-chip ${g.platform === "PS5" ? "plat-ps5" : "plat-ps4"}">${escapeHtml(g.platform)}</span>`;
       return `
-        <div class="profile-card ${isAct ? "active" : ""}" role="listitem">
-          <button type="button" class="profile-card-switch" data-switch-profile-id="${escapeHtml(p.id)}">
-            <span class="profile-card-avatar" style="background:${escapeHtml(color)}" aria-hidden="true">${escapeHtml(initial)}</span>
-            <span class="profile-card-info">
-              <span class="profile-card-name">${escapeHtml(p.name)}${isAct ? " ✓" : ""}</span>
-              <span class="profile-card-meta">${ownedCount} owned · ${escapeHtml(profilePresetLabel(p))}</span>
-            </span>
-          </button>
-          ${delHtml}
+        <div class="wl-item-row">
+          <div class="wl-item-left">
+            ${thumb}
+            <button type="button" class="game-title-btn" data-detail-id="${escapeHtml(g.id)}">
+              ${escapeHtml(g.title)}
+            </button>
+            <span class="tag-chip ${g.platform === "PS5" ? "plat-ps5" : "plat-ps4"}">${escapeHtml(g.platform)}</span>
+            <span class="tag-chip ${catCls}">${escapeHtml(g.category)}</span>
+            <span class="mono muted" style="font-size:0.78rem">${escapeHtml(priceLabel)}</span>
+          </div>
+          <div class="row-actions">
+            <button type="button"
+                    class="btn btn-xs ${inWl ? "btn-danger" : "btn-accent"}"
+                    data-toggle-personal-id="${escapeHtml(g.id)}"
+                    data-next-personal="${inWl ? "0" : "1"}">
+              ${inWl ? "Remove" : "+ Add"}
+            </button>
+          </div>
         </div>
       `;
     })
     .join("");
-
-  document.querySelectorAll(".preset-cat-checkbox").forEach((cb) => {
-    cb.checked = active.selectAll || (active.categories || []).includes(cb.value);
-  });
-  const rareCb = document.getElementById("preset-rare-only");
-  if (rareCb) rareCb.checked = Boolean(active.rareOnly);
-}
-
-function switchProfile(profileId) {
-  const store = state.profileStore || loadProfileStore();
-  if (!store.profiles[profileId]) return;
-  store.activeProfileId = profileId;
-  saveProfileStore();
-  recomputeAndRenderViews();
-  announce(`Switched to profile ${store.profiles[profileId].name}`);
-}
-
-function deleteProfile(profileId) {
-  if (profileId === "dhruv") return;
-  const store = state.profileStore || loadProfileStore();
-  if (!store.profiles[profileId]) return;
-  delete store.profiles[profileId];
-  if (store.activeProfileId === profileId) {
-    store.activeProfileId = "dhruv";
-  }
-  saveProfileStore();
-  recomputeAndRenderViews();
 }
 
 function exportActiveProfileJson() {
-  const profile = sanitizeProfileObject(getActiveProfile());
-  if (!state.staticMode && profile.id === "dhruv") {
-    profile.purchased = state.serverPurchased.map((p) => ({ ...p }));
-  } else {
-    profile.purchased = getProfilePurchasedList(profile);
-  }
+  const cfg = sanitizeUserConfig(state.userConfig || loadUserConfig());
   const payload = {
-    discvault_profile_version: 1,
+    discvault_profile_version: 2,
     exported_at: new Date().toISOString(),
-    profile,
+    profile: {
+      id: "dhruv",
+      name: "Dhruv",
+      activePreset: cfg.activePreset,
+      sortBy: cfg.sortBy,
+      purchased: getActivePurchasedList(),
+      unpurchasedSeedIds: cfg.unpurchasedSeedIds,
+      personalWishlistOverrides: cfg.personalWishlistOverrides,
+    },
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `discvault-profile-${profile.id}.json`;
+  a.download = "discvault-dhruv-backup.json";
   document.body.appendChild(a);
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
   const statusEl = document.getElementById("profile-io-status");
-  if (statusEl) statusEl.textContent = `Exported "${profile.name}" (${profile.purchased.length} owned discs).`;
+  if (statusEl) statusEl.textContent = `Exported Dhruv backup (${payload.profile.purchased.length} owned discs).`;
 }
 
 async function importProfileFromFile(file) {
@@ -1709,19 +1839,27 @@ async function importProfileFromFile(file) {
     const text = await file.text();
     const parsed = JSON.parse(text);
     const rawProf = parsed?.profile && typeof parsed.profile === "object" ? parsed.profile : parsed;
-    if (!rawProf || typeof rawProf !== "object" || !rawProf.name) {
-      throw new Error("Invalid DiscVault profile JSON file.");
+    if (!rawProf || typeof rawProf !== "object") {
+      throw new Error("Invalid DiscVault backup JSON file.");
     }
-    const clean = sanitizeProfileObject(rawProf);
-    const store = state.profileStore || loadProfileStore();
-    store.profiles[clean.id] = clean;
-    store.activeProfileId = clean.id;
-    saveProfileStore();
+    const cfg = state.userConfig || loadUserConfig();
+    if (PRESET_FILTERS.includes(rawProf.activePreset)) cfg.activePreset = rawProf.activePreset;
+    if (["relevance", "price_asc", "price_desc", "alpha"].includes(rawProf.sortBy)) cfg.sortBy = rawProf.sortBy;
+    if (Array.isArray(rawProf.purchased)) cfg.purchasedOverrides = sanitizePurchasedList(rawProf.purchased);
+    if (Array.isArray(rawProf.unpurchasedSeedIds)) cfg.unpurchasedSeedIds = rawProf.unpurchasedSeedIds.map(String);
+    if (rawProf.personalWishlistOverrides && typeof rawProf.personalWishlistOverrides === "object") {
+      const cleanPw = {};
+      for (const [k, v] of Object.entries(rawProf.personalWishlistOverrides)) {
+        if (typeof v === "boolean") cleanPw[String(k)] = v;
+      }
+      cfg.personalWishlistOverrides = cleanPw;
+    }
+    saveUserConfig();
     recomputeAndRenderViews();
     if (statusEl) {
-      statusEl.textContent = `Imported "${clean.name}" (${getProfilePurchasedList(clean).length} owned discs).`;
+      statusEl.textContent = `Imported Dhruv backup (${getActivePurchasedList().length} owned discs).`;
     }
-    announce(`Imported profile ${clean.name}`);
+    announce("Imported DiscVault backup JSON");
   } catch (err) {
     if (statusEl) statusEl.textContent = `Import failed: ${err.message}`;
   }
@@ -1852,6 +1990,10 @@ function setupTabs() {
       }
     });
     state.activeTab = selectedTab.id.replace("tab-", "");
+    const presetBar = document.getElementById("preset-pills-bar");
+    if (presetBar) {
+      presetBar.hidden = state.activeTab === "purchased";
+    }
     if (focusTab) selectedTab.focus();
   }
 
@@ -1876,8 +2018,6 @@ function setupTabs() {
     });
   });
 }
-
-const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
 function setupSortableTables() {
   document.querySelectorAll("button.sort-btn").forEach((btn) => {
@@ -1955,6 +2095,23 @@ function wireEvents() {
     renderAllTables();
   });
 
+  document.getElementById("wishlist-sort-select")?.addEventListener("change", (e) => {
+    const cfg = state.userConfig || loadUserConfig();
+    cfg.sortBy = e.target.value;
+    saveUserConfig();
+    renderAllTables();
+  });
+
+  document.getElementById("preset-pills-bar")?.addEventListener("click", (e) => {
+    const pill = e.target.closest("[data-preset]");
+    if (!pill) return;
+    const cfg = state.userConfig || loadUserConfig();
+    cfg.activePreset = pill.dataset.preset || "all";
+    saveUserConfig();
+    recomputeAndRenderViews();
+    announce(`Filtered by ${cfg.activePreset === "all" ? "All Catalog" : cfg.activePreset}`);
+  });
+
   document.addEventListener("click", async (e) => {
     const detailBtn = e.target.closest("[data-detail-id]");
     if (detailBtn) {
@@ -1966,14 +2123,19 @@ function wireEvents() {
       scrapeSingleGame(scrapeBtn.dataset.scrapeId);
       return;
     }
-    const switchProfBtn = e.target.closest("[data-switch-profile-id]");
-    if (switchProfBtn) {
-      switchProfile(switchProfBtn.dataset.switchProfileId);
-      return;
-    }
-    const delProfBtn = e.target.closest("[data-delete-profile-id]");
-    if (delProfBtn) {
-      deleteProfile(delProfBtn.dataset.deleteProfileId);
+    const personalBtn = e.target.closest("[data-toggle-personal-id]");
+    if (personalBtn) {
+      const gid = personalBtn.dataset.togglePersonalId;
+      const nextVal = personalBtn.dataset.nextPersonal === "1";
+      const row = state.allUnownedWishlistRows.find((r) => r.game.id === gid);
+      if (row) {
+        personalBtn.disabled = true;
+        try {
+          await togglePersonalWishlist(row.game, nextVal);
+        } finally {
+          if (document.body.contains(personalBtn)) personalBtn.disabled = false;
+        }
+      }
       return;
     }
     const delBtn = e.target.closest("[data-delete-wl-id]");
@@ -1994,7 +2156,7 @@ function wireEvents() {
       document.getElementById("add-title").value = fillBtn.dataset.fillTitle || "";
       document.getElementById("add-platform").value = fillBtn.dataset.fillPlat || "PS4";
       document.getElementById("add-year").value = fillBtn.dataset.fillYear || "";
-      document.getElementById("add-category").value = fillBtn.dataset.fillCat || "Third-Party & Rare";
+      document.getElementById("add-category").value = fillBtn.dataset.fillCat || "Popular Third-Party (AAA)";
       document.getElementById("add-cover-url").value = fillBtn.dataset.fillCover || "";
       announce(`Selected ${fillBtn.dataset.fillTitle} (${fillBtn.dataset.fillPlat})`);
     }
@@ -2011,6 +2173,21 @@ function wireEvents() {
     if (state.activeDetailId && !state.staticMode) scrapeSingleGame(state.activeDetailId);
   });
 
+  const pwDlg = document.getElementById("personal-wishlist-dialog");
+  document.getElementById("personal-wishlist-btn")?.addEventListener("click", () => {
+    renderPersonalWishlistModal();
+    pwDlg.showModal();
+  });
+  document.getElementById("pw-close-btn")?.addEventListener("click", () => pwDlg.close());
+  document.getElementById("pw-search-input")?.addEventListener("input", (e) => {
+    state.pwSearchText = e.target.value;
+    renderPersonalWishlistModal();
+  });
+  document.getElementById("pw-show-catalog")?.addEventListener("change", (e) => {
+    state.pwShowCatalog = Boolean(e.target.checked);
+    renderPersonalWishlistModal();
+  });
+
   const profileDlg = document.getElementById("profile-dialog");
   document.getElementById("profile-picker-btn").addEventListener("click", () => {
     document.getElementById("profile-io-status").textContent = "";
@@ -2018,57 +2195,10 @@ function wireEvents() {
     profileDlg.showModal();
   });
   document.getElementById("profile-close-btn").addEventListener("click", () => profileDlg.close());
-
-  document.getElementById("create-profile-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const nameInput = document.getElementById("new-profile-name");
-    const seedInput = document.getElementById("new-profile-seed");
-    const name = nameInput.value.trim();
-    if (!name) {
-      nameInput.focus();
-      return;
-    }
-    const store = state.profileStore || loadProfileStore();
-    let slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "profile";
-    if (store.profiles[slug]) {
-      slug = `${slug}-${Date.now().toString(36).slice(-4)}`;
-    }
-    store.profiles[slug] = defaultProfileObject(slug, name, Boolean(seedInput.checked));
-    store.activeProfileId = slug;
-    saveProfileStore();
-    nameInput.value = "";
-    seedInput.checked = false;
-    recomputeAndRenderViews();
-    announce(`Created and switched to profile ${name}`);
-  });
-
-  document.querySelectorAll(".preset-cat-checkbox").forEach((cb) => {
-    cb.addEventListener("change", () => {
-      const prof = getActiveProfile();
-      const checked = [...document.querySelectorAll(".preset-cat-checkbox")]
-        .filter((el) => el.checked)
-        .map((el) => el.value);
-      prof.categories = checked;
-      prof.selectAll = checked.length === PRESET_CATEGORIES.length;
-      saveProfileStore();
-      recomputeAndRenderViews();
-    });
-  });
-
-  document.getElementById("preset-rare-only").addEventListener("change", (e) => {
-    const prof = getActiveProfile();
-    prof.rareOnly = Boolean(e.target.checked);
-    saveProfileStore();
-    recomputeAndRenderViews();
-  });
-
-  document.getElementById("preset-select-all-btn").addEventListener("click", () => {
-    const prof = getActiveProfile();
-    prof.selectAll = true;
-    prof.categories = [...PRESET_CATEGORIES];
-    prof.rareOnly = false;
-    saveProfileStore();
-    recomputeAndRenderViews();
+  document.getElementById("reset-snapshot-btn")?.addEventListener("click", () => {
+    resetOverridesToRepoSnapshot();
+    const statusEl = document.getElementById("profile-io-status");
+    if (statusEl) statusEl.textContent = "Cleared browser overrides — synced to repo snapshot.";
   });
 
   document.getElementById("export-profile-btn").addEventListener("click", exportActiveProfileJson);
@@ -2133,8 +2263,9 @@ function wireEvents() {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  loadProfileStore();
+  loadUserConfig();
   renderProfileHeaderChip();
+  renderPresetPillsBar();
   setupTabs();
   setupSortableTables();
   wireEvents();

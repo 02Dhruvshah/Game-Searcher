@@ -2,9 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'models/snapshot_models.dart';
-import 'screens/browse_settings_screen.dart';
-import 'screens/cheat_sheet_screen.dart';
+import 'screens/browse_screen.dart';
+import 'screens/game_details_screen.dart';
 import 'screens/scan_screen.dart';
+import 'screens/settings_screen.dart';
 import 'services/ocr_service.dart';
 import 'services/snapshot_repository.dart';
 import 'services/title_matcher.dart';
@@ -12,16 +13,16 @@ import 'theme/discvault_theme.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const DiscVaultScannerApp());
+  runApp(const DiscVaultApp());
 }
 
-class DiscVaultScannerApp extends StatelessWidget {
-  const DiscVaultScannerApp({super.key});
+class DiscVaultApp extends StatelessWidget {
+  const DiscVaultApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'DiscVault Scanner',
+      title: 'DiscVault',
       debugShowCheckedModeBanner: false,
       theme: buildDiscVaultTheme(),
       home: const DiscVaultShell(),
@@ -46,6 +47,7 @@ class _DiscVaultShellState extends State<DiscVaultShell> {
   PriceSnapshot? _snapshot;
   String _snapshotUrl = SnapshotRepository.defaultSnapshotUrl;
   String _geminiKey = '';
+  Map<String, bool> _wishlistOverrides = const {};
 
   bool _isSyncing = false;
   bool _isScanning = false;
@@ -74,12 +76,14 @@ class _DiscVaultShellState extends State<DiscVaultShell> {
     final cached = await _repo.loadCached();
     final savedUrl = await _repo.getSnapshotUrl();
     final savedKey = await _repo.getGeminiApiKey();
+    final overrides = await _repo.getWishlistOverrides();
 
     if (!mounted) return;
     setState(() {
       _snapshot = cached;
       _snapshotUrl = savedUrl;
       _geminiKey = savedKey;
+      _wishlistOverrides = overrides;
     });
 
     if (cached == null) {
@@ -94,14 +98,18 @@ class _DiscVaultShellState extends State<DiscVaultShell> {
     setState(() => _isSyncing = true);
     try {
       final fresh = await _repo.syncNow(overrideUrl: overrideUrl);
+      final updatedOverrides = await _repo.getWishlistOverrides();
       if (!mounted) return;
       setState(() {
         _snapshot = fresh;
+        _wishlistOverrides = updatedOverrides;
         if (overrideUrl != null && overrideUrl.trim().isNotEmpty) {
           _snapshotUrl = overrideUrl.trim();
         }
       });
-      _showToast('Synced ${fresh.games.length} wishlist + ${fresh.purchased.length} owned discs');
+      _showToast(
+        'Synced ${fresh.games.length} catalog + ${fresh.purchased.length} owned discs',
+      );
     } catch (e) {
       if (!silentIfOffline && mounted) {
         _showToast('Sync failed: $e');
@@ -109,6 +117,40 @@ class _DiscVaultShellState extends State<DiscVaultShell> {
     } finally {
       if (mounted) setState(() => _isSyncing = false);
     }
+  }
+
+  Future<bool> _toggleWishlistItem(SnapshotGame game) async {
+    final current = game.isInWishlistWithOverrides(_wishlistOverrides);
+    final nextVal = !current;
+    final updated = await _repo.setWishlistOverride(game.id, nextVal);
+    if (!mounted) return nextVal;
+    setState(() => _wishlistOverrides = updated);
+    _showToast(
+      nextVal
+          ? 'Added ${game.title} to My Wishlist'
+          : 'Removed ${game.title} from My Wishlist',
+    );
+    return nextVal;
+  }
+
+  Future<void> _resetWishlistOverrides() async {
+    await _repo.resetWishlistOverrides();
+    if (!mounted) return;
+    setState(() => _wishlistOverrides = const {});
+    _showToast('Reset local toggles back to repo snapshot');
+  }
+
+  void _openGameDetails(SnapshotGame game) {
+    final initialInWl = game.isInWishlistWithOverrides(_wishlistOverrides);
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => GameDetailsScreen(
+          game: game,
+          initialInWishlist: initialInWl,
+          onToggleWishlist: _toggleWishlistItem,
+        ),
+      ),
+    );
   }
 
   Future<void> _scanFromCamera() async {
@@ -184,11 +226,19 @@ class _DiscVaultShellState extends State<DiscVaultShell> {
     });
   }
 
+  void _clearScanResults() {
+    setState(() {
+      _imagePaths = const [];
+      _rawLines = const [];
+      _matches = const [];
+    });
+  }
+
   void _jumpToBrowseSearch(String query) {
     setState(() {
       _browseSeedQuery = query;
       _browseSeedNonce++;
-      _tabIndex = 2;
+      _tabIndex = 0;
     });
   }
 
@@ -202,6 +252,16 @@ class _DiscVaultShellState extends State<DiscVaultShell> {
   @override
   Widget build(BuildContext context) {
     final screens = [
+      BrowseScreen(
+        snapshot: _snapshot,
+        wishlistOverrides: _wishlistOverrides,
+        isSyncing: _isSyncing,
+        searchSeedQuery: _browseSeedQuery,
+        searchSeedNonce: _browseSeedNonce,
+        onSyncNow: () => _syncSnapshot(),
+        onOpenGameDetails: _openGameDetails,
+        onToggleWishlist: _toggleWishlistItem,
+      ),
       ScanScreen(
         snapshot: _snapshot,
         isSyncing: _isSyncing,
@@ -209,27 +269,27 @@ class _DiscVaultShellState extends State<DiscVaultShell> {
         scanMode: _scanMode,
         hasGeminiKey: _geminiKey.isNotEmpty,
         selectedImagePaths: _imagePaths,
+        matches: _matches,
+        rawLines: _rawLines,
+        usedVisionAi: _lastUsedVision,
+        wishlistOverrides: _wishlistOverrides,
         onScanModeChanged: (m) => setState(() => _scanMode = m),
         onScanCamera: _scanFromCamera,
         onPickGallery: _scanFromGallery,
         onSyncNow: () => _syncSnapshot(),
         onOpenSettings: () => setState(() => _tabIndex = 2),
-      ),
-      CheatSheetScreen(
-        matches: _matches,
-        rawLines: _rawLines,
-        usedVisionAi: _lastUsedVision,
-        onGoToScan: () => setState(() => _tabIndex = 0),
         onRematchLines: _rematchEditedLines,
         onSearchBrowse: _jumpToBrowseSearch,
+        onOpenGameDetails: _openGameDetails,
+        onToggleWishlist: _toggleWishlistItem,
+        onClearScan: _clearScanResults,
       ),
-      BrowseSettingsScreen(
+      SettingsScreen(
         snapshot: _snapshot,
         snapshotUrl: _snapshotUrl,
         geminiApiKey: _geminiKey,
+        overrideCount: _wishlistOverrides.length,
         isSyncing: _isSyncing,
-        searchSeedQuery: _browseSeedQuery,
-        searchSeedNonce: _browseSeedNonce,
         onSyncNow: (url) => _syncSnapshot(overrideUrl: url),
         onSaveSnapshotUrl: (url) async {
           await _repo.setSnapshotUrl(url);
@@ -237,10 +297,15 @@ class _DiscVaultShellState extends State<DiscVaultShell> {
           setState(() => _snapshotUrl = resolved);
           _showToast('Saved snapshot URL');
         },
+        onResetOverrides: _resetWishlistOverrides,
         onSaveGeminiKey: (key) async {
           await _repo.setGeminiApiKey(key);
           setState(() => _geminiKey = key.trim());
-          _showToast(key.trim().isEmpty ? 'Cleared Gemini API key' : 'Saved Gemini API key on device');
+          _showToast(
+            key.trim().isEmpty
+                ? 'Cleared Gemini API key'
+                : 'Saved Gemini API key on device',
+          );
         },
       ),
     ];
@@ -252,8 +317,8 @@ class _DiscVaultShellState extends State<DiscVaultShell> {
             _OpticalDiscIcon(),
             SizedBox(width: 10),
             Text(
-              'DiscVault Scanner',
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+              'DiscVault',
+              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18.5),
             ),
           ],
         ),
@@ -282,27 +347,27 @@ class _DiscVaultShellState extends State<DiscVaultShell> {
         onDestinationSelected: (idx) => setState(() => _tabIndex = idx),
         destinations: [
           const NavigationDestination(
-            icon: Icon(Icons.photo_camera_outlined),
-            selectedIcon: Icon(Icons.photo_camera),
-            label: 'Scan',
+            icon: Icon(Icons.manage_search_outlined),
+            selectedIcon: Icon(Icons.manage_search),
+            label: 'Browse',
           ),
           NavigationDestination(
             icon: Badge(
               isLabelVisible: _matches.isNotEmpty,
               label: Text('${_matches.length}'),
-              child: const Icon(Icons.receipt_long_outlined),
+              child: const Icon(Icons.photo_camera_outlined),
             ),
             selectedIcon: Badge(
               isLabelVisible: _matches.isNotEmpty,
               label: Text('${_matches.length}'),
-              child: const Icon(Icons.receipt_long),
+              child: const Icon(Icons.photo_camera),
             ),
-            label: 'Cheat Sheet',
+            label: 'Scan',
           ),
           const NavigationDestination(
-            icon: Icon(Icons.manage_search_outlined),
-            selectedIcon: Icon(Icons.manage_search),
-            label: 'Browse & Settings',
+            icon: Icon(Icons.settings_outlined),
+            selectedIcon: Icon(Icons.settings),
+            label: 'Settings',
           ),
         ],
       ),
@@ -323,7 +388,11 @@ class _OpticalDiscIcon extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [DiscVaultColors.accent, DiscVaultColors.psBlue, Color(0xFF003791)],
+          colors: [
+            DiscVaultColors.accent,
+            DiscVaultColors.psBlue,
+            Color(0xFF003791),
+          ],
         ),
         border: Border.all(color: const Color(0xFF93C5FD), width: 1.5),
       ),

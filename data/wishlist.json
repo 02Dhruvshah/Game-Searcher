@@ -15,7 +15,12 @@
       "2018",
       "ascension"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "knack-ii-ps4",
@@ -30,7 +35,12 @@
       "Knack 2"
     ],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": false,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 28
   },
   {
     "id": "infamous-first-light-ps4",
@@ -46,7 +56,12 @@
     "exclude_keywords": [
       "second son"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 4
   },
   {
     "id": "killzone-shadow-fall-ps4",
@@ -59,7 +74,12 @@
     ],
     "aliases": [],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": false,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 26
   },
   {
     "id": "gravity-rush-remastered-ps4",
@@ -76,7 +96,12 @@
     "exclude_keywords": [
       "gravity rush 2"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": false,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 30
   },
   {
     "id": "gravity-rush-2-ps4",
@@ -92,7 +117,12 @@
     "exclude_keywords": [
       "remastered"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": false,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 30
   },
   {
     "id": "medievil-ps4",
@@ -105,7 +135,12 @@
     ],
     "aliases": [],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": false,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 30
   },
   {
     "id": "concrete-genie-ps4",
@@ -118,7 +153,12 @@
     ],
     "aliases": [],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": false,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 30
   },
   {
     "id": "tearaway-unfolded-ps4",
@@ -131,7 +171,12 @@
     ],
     "aliases": [],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": false,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 30
   },
   {
     "id": "dreams-ps4",
@@ -147,21 +192,32 @@
       "sleeping dogs",
       "little nightmares"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": false,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 30
   },
   {
     "id": "wipeout-omega-collection-ps4",
     "title": "WipEout Omega Collection",
     "year": 2017,
     "platform": "PS4",
-    "category": "Sony First-Party",
+    "category": "Collections & Bundles",
     "tags": [
       "sony-first-party",
       "collection"
     ],
     "aliases": [],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": false,
+    "presets": [
+      "Collections & Bundles",
+      "Sony First-Party"
+    ],
+    "relevance_tier": 30
   },
   {
     "id": "gran-turismo-sport-ps4",
@@ -177,7 +233,12 @@
       "gran turismo 7",
       "gt7"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 4
   },
   {
     "id": "gran-turismo-7-ps4",
@@ -192,7 +253,12 @@
     "exclude_keywords": [
       "sport"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "ghost-of-tsushima-ps4",
@@ -207,7 +273,12 @@
     "exclude_keywords": [
       "yotei"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "ghost-of-tsushima-directors-cut-ps4",
@@ -224,7 +295,12 @@
     "exclude_keywords": [
       "yotei"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "horizon-zero-dawn-ps4",
@@ -241,7 +317,12 @@
       "remastered",
       "lego"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "horizon-zero-dawn-complete-edition-ps4",
@@ -260,7 +341,12 @@
       "remastered",
       "lego"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "horizon-zero-dawn-remastered-ps5",
@@ -277,7 +363,12 @@
       "forbidden west",
       "lego"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "horizon-forbidden-west-ps4",
@@ -292,7 +383,12 @@
     "exclude_keywords": [
       "zero dawn"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "the-last-of-us-remastered-ps4",
@@ -311,7 +407,12 @@
       "part i",
       "part 1"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "the-last-of-us-part-i-ps5",
@@ -330,7 +431,12 @@
       "part 2",
       "remastered"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "the-last-of-us-part-ii-ps4",
@@ -347,7 +453,12 @@
     "exclude_keywords": [
       "remastered"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "the-last-of-us-part-ii-remastered-ps5",
@@ -363,7 +474,12 @@
       "The Last of Us Part 2 Remastered"
     ],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "uncharted-4-a-thiefs-end-ps4",
@@ -383,7 +499,12 @@
       "legacy of thieves",
       "nathan drake"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "uncharted-the-lost-legacy-ps4",
@@ -402,7 +523,12 @@
       "nathan drake",
       "uncharted 4"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "uncharted-legacy-of-thieves-collection-ps5",
@@ -420,7 +546,12 @@
     "exclude_keywords": [
       "nathan drake"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "god-of-war-2018-ps4",
@@ -441,7 +572,12 @@
       "remastered",
       "ascension"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "god-of-war-ragnarok-ps4",
@@ -456,7 +592,12 @@
       "God of War Ragnarok"
     ],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "days-gone-ps4",
@@ -471,7 +612,12 @@
     "exclude_keywords": [
       "remastered"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "days-gone-remastered-ps5",
@@ -485,7 +631,12 @@
     ],
     "aliases": [],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 4
   },
   {
     "id": "death-stranding-ps4",
@@ -502,7 +653,12 @@
       "on the beach",
       "death stranding 2"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "death-stranding-directors-cut-ps5",
@@ -520,7 +676,12 @@
       "on the beach",
       "death stranding 2"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "marvels-spider-man-miles-morales-ps4",
@@ -539,7 +700,12 @@
       "spider-man 2",
       "spider man 2"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "marvels-spider-man-2-ps5",
@@ -557,7 +723,12 @@
     "exclude_keywords": [
       "miles morales"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "returnal-ps5",
@@ -570,7 +741,12 @@
     ],
     "aliases": [],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "sackboy-a-big-adventure-ps4",
@@ -585,7 +761,12 @@
       "Sackboy A Big Adventure"
     ],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 4
   },
   {
     "id": "astro-bot-ps5",
@@ -600,7 +781,12 @@
     "exclude_keywords": [
       "rescue mission"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "demons-souls-ps5",
@@ -617,7 +803,12 @@
     "exclude_keywords": [
       "dark souls"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "ratchet-and-clank-rift-apart-ps5",
@@ -632,7 +823,12 @@
       "Ratchet and Clank Rift Apart"
     ],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "detroit-become-human-ps4",
@@ -647,7 +843,12 @@
       "Detroit Become Human"
     ],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "until-dawn-ps4",
@@ -662,7 +863,12 @@
     "exclude_keywords": [
       "rush of blood"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "heavy-rain-beyond-two-souls-collection-ps4",
@@ -677,10 +883,17 @@
     ],
     "aliases": [
       "Heavy Rain and Beyond Two Souls Collection",
-      "Heavy Rain Beyond Two Souls"
+      "Heavy Rain Beyond Two Souls",
+      "The Heavy Rain & Beyond: Two Souls Collection"
     ],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party",
+      "Collections & Bundles"
+    ],
+    "relevance_tier": 4
   },
   {
     "id": "dishonored-prey-arkane-collection-ps4",
@@ -698,7 +911,12 @@
       "Arkane Collection"
     ],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "dishonored-definitive-edition-ps4",
@@ -717,7 +935,12 @@
       "outsider",
       "arkane collection"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "dishonored-2-ps4",
@@ -734,7 +957,12 @@
       "outsider",
       "arkane collection"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "dishonored-death-of-the-outsider-ps4",
@@ -751,7 +979,12 @@
     "exclude_keywords": [
       "arkane collection"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "prey-ps4",
@@ -766,7 +999,12 @@
     "exclude_keywords": [
       "arkane collection"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "batman-return-to-arkham-ps4",
@@ -786,7 +1024,13 @@
       "arkham knight",
       "arkham collection"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles",
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "batman-arkham-collection-ps4",
@@ -804,7 +1048,13 @@
     "exclude_keywords": [
       "return to arkham"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles",
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "assassins-creed-the-rebel-collection-ps4",
@@ -821,7 +1071,12 @@
       "Assassins Creed The Rebel Collection"
     ],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "assassins-creed-iii-remastered-ps4",
@@ -841,14 +1096,20 @@
       "odyssey",
       "ezio"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles",
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "assassins-creed-origins-ps4",
     "title": "Assassin's Creed Origins",
     "year": 2017,
     "platform": "PS4",
-    "category": "Collections & Bundles",
+    "category": "Popular Third-Party (AAA)",
     "tags": [
       "ubisoft"
     ],
@@ -856,14 +1117,19 @@
       "Assassins Creed Origins"
     ],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "assassins-creed-valhalla-ps4",
     "title": "Assassin's Creed Valhalla",
     "year": 2020,
     "platform": "PS4",
-    "category": "Collections & Bundles",
+    "category": "Popular Third-Party (AAA)",
     "tags": [
       "ubisoft"
     ],
@@ -871,7 +1137,12 @@
       "Assassins Creed Valhalla"
     ],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "bioshock-the-collection-ps4",
@@ -886,7 +1157,13 @@
       "BioShock The Collection"
     ],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles",
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "metro-redux-ps4",
@@ -902,7 +1179,12 @@
     "exclude_keywords": [
       "exodus"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "the-yakuza-remastered-collection-ps4",
@@ -918,7 +1200,12 @@
       "Yakuza Remastered Collection"
     ],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "tomb-raider-definitive-edition-ps4",
@@ -939,7 +1226,13 @@
       "i-iii",
       "1-3"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles",
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "rise-of-the-tomb-raider-20-year-celebration-ps4",
@@ -958,7 +1251,13 @@
       "shadow",
       "i-iii"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles",
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "shadow-of-the-tomb-raider-definitive-edition-ps4",
@@ -976,7 +1275,13 @@
     "exclude_keywords": [
       "rise"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles",
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "tomb-raider-i-iii-remastered-ps4",
@@ -996,7 +1301,12 @@
     "exclude_keywords": [
       "iv-vi"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "mass-effect-legendary-edition-ps4",
@@ -1011,7 +1321,13 @@
     "exclude_keywords": [
       "andromeda"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles",
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "borderlands-the-handsome-collection-ps4",
@@ -1030,7 +1346,13 @@
       "borderlands 3",
       "legendary collection"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles",
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "kingdom-hearts-the-story-so-far-ps4",
@@ -1051,7 +1373,12 @@
       "kingdom hearts iii",
       "kingdom hearts 3"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "kingdom-hearts-all-in-one-package-ps4",
@@ -1067,7 +1394,12 @@
       "Kingdom Hearts All In One"
     ],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "mafia-trilogy-ps4",
@@ -1082,7 +1414,13 @@
       "Mafia Trilogy"
     ],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles",
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "spyro-reignited-trilogy-ps4",
@@ -1095,7 +1433,13 @@
     ],
     "aliases": [],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles",
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "crash-bandicoot-n-sane-trilogy-ps4",
@@ -1113,27 +1457,38 @@
       "crash 4",
       "nitro-fueled"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles",
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "sifu-ps4",
     "title": "Sifu",
     "year": 2022,
     "platform": "PS4",
-    "category": "Third-Party & Rare",
+    "category": "Popular Third-Party (AAA)",
     "tags": [
       "third-party"
     ],
     "aliases": [],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 4
   },
   {
     "id": "grand-theft-auto-v-ps4",
     "title": "Grand Theft Auto V",
     "year": 2014,
     "platform": "PS4",
-    "category": "Third-Party & Rare",
+    "category": "Popular Third-Party (AAA)",
     "tags": [
       "third-party"
     ],
@@ -1145,7 +1500,12 @@
       "trilogy",
       "shark card"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "resident-evil-origins-collection-ps4",
@@ -1160,14 +1520,19 @@
     ],
     "aliases": [],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Third-Party & Rare"
+    ],
+    "relevance_tier": 12
   },
   {
     "id": "resident-evil-2-ps4",
     "title": "Resident Evil 2",
     "year": 2019,
     "platform": "PS4",
-    "category": "Third-Party & Rare",
+    "category": "Popular Third-Party (AAA)",
     "tags": [
       "resident-evil"
     ],
@@ -1177,14 +1542,19 @@
       "racoon",
       "raccoon city edition"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "resident-evil-3-ps4",
     "title": "Resident Evil 3",
     "year": 2020,
     "platform": "PS4",
-    "category": "Third-Party & Rare",
+    "category": "Popular Third-Party (AAA)",
     "tags": [
       "resident-evil"
     ],
@@ -1192,53 +1562,73 @@
     "exclude_keywords": [
       "raccoon city edition"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 4
   },
   {
     "id": "resident-evil-4-ps4",
     "title": "Resident Evil 4",
     "year": 2023,
     "platform": "PS4",
-    "category": "Third-Party & Rare",
+    "category": "Popular Third-Party (AAA)",
     "tags": [
       "resident-evil"
     ],
     "aliases": [],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "resident-evil-5-ps4",
     "title": "Resident Evil 5",
     "year": 2016,
     "platform": "PS4",
-    "category": "Third-Party & Rare",
+    "category": "Popular Third-Party (AAA)",
     "tags": [
       "resident-evil"
     ],
     "aliases": [],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 4
   },
   {
     "id": "resident-evil-6-ps4",
     "title": "Resident Evil 6",
     "year": 2016,
     "platform": "PS4",
-    "category": "Third-Party & Rare",
+    "category": "Popular Third-Party (AAA)",
     "tags": [
       "resident-evil"
     ],
     "aliases": [],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 4
   },
   {
     "id": "resident-evil-village-ps4",
     "title": "Resident Evil Village",
     "year": 2021,
     "platform": "PS4",
-    "category": "Third-Party & Rare",
+    "category": "Popular Third-Party (AAA)",
     "tags": [
       "resident-evil"
     ],
@@ -1246,7 +1636,12 @@
       "Resident Evil 8"
     ],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "fist-of-the-north-star-lost-paradise-ps4",
@@ -1262,7 +1657,12 @@
       "Fist of the North Star Lost Paradise"
     ],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Third-Party & Rare"
+    ],
+    "relevance_tier": 24
   },
   {
     "id": "13-sentinels-aegis-rim-ps4",
@@ -1278,7 +1678,12 @@
       "13 Sentinels Aegis Rim"
     ],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Third-Party & Rare"
+    ],
+    "relevance_tier": 22
   },
   {
     "id": "odin-sphere-leifthrasir-ps4",
@@ -1292,7 +1697,12 @@
     ],
     "aliases": [],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Third-Party & Rare"
+    ],
+    "relevance_tier": 22
   },
   {
     "id": "dragons-crown-pro-ps4",
@@ -1308,7 +1718,12 @@
       "Dragons Crown Pro"
     ],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Third-Party & Rare"
+    ],
+    "relevance_tier": 22
   },
   {
     "id": "sakura-wars-ps4",
@@ -1322,7 +1737,12 @@
     ],
     "aliases": [],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Third-Party & Rare"
+    ],
+    "relevance_tier": 24
   },
   {
     "id": "shadow-of-the-beast-ps4",
@@ -1336,7 +1756,13 @@
     ],
     "aliases": [],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": false,
+    "presets": [
+      "Third-Party & Rare",
+      "Sony First-Party"
+    ],
+    "relevance_tier": 29
   },
   {
     "id": "alienation-ps4",
@@ -1352,7 +1778,13 @@
     "exclude_keywords": [
       "colonial"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": false,
+    "presets": [
+      "Third-Party & Rare",
+      "Sony First-Party"
+    ],
+    "relevance_tier": 29
   },
   {
     "id": "matterfall-ps4",
@@ -1366,7 +1798,13 @@
     ],
     "aliases": [],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": false,
+    "presets": [
+      "Third-Party & Rare",
+      "Sony First-Party"
+    ],
+    "relevance_tier": 29
   },
   {
     "id": "castlevania-requiem-ps4",
@@ -1382,7 +1820,12 @@
       "Castlevania Requiem"
     ],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Third-Party & Rare"
+    ],
+    "relevance_tier": 22
   },
   {
     "id": "witch-and-the-hundred-knight-revival-ps4",
@@ -1399,7 +1842,12 @@
     "exclude_keywords": [
       "hundred knight 2"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": false,
+    "presets": [
+      "Third-Party & Rare"
+    ],
+    "relevance_tier": 29
   },
   {
     "id": "nioh-collection-ps5",
@@ -1416,14 +1864,20 @@
       "Nioh Collection"
     ],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles",
+      "Sony First-Party"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "watch-dogs-2-ps4",
     "title": "Watch Dogs 2",
     "year": 2016,
     "platform": "PS4",
-    "category": "Third-Party & Rare",
+    "category": "Popular Third-Party (AAA)",
     "tags": [
       "ubisoft",
       "watch-dogs"
@@ -1432,7 +1886,12 @@
     "exclude_keywords": [
       "legion"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 4
   },
   {
     "id": "mgs-v-definitive-experience-ps4",
@@ -1450,14 +1909,20 @@
       "Metal Gear Solid V Definitive Experience"
     ],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles",
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "mgs-v-ground-zeroes-ps4",
     "title": "Metal Gear Solid V: Ground Zeroes",
     "year": 2014,
     "platform": "PS4",
-    "category": "Third-Party & Rare",
+    "category": "Popular Third-Party (AAA)",
     "tags": [
       "mgs"
     ],
@@ -1469,14 +1934,19 @@
       "phantom pain",
       "definitive"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 4
   },
   {
     "id": "mgs-v-the-phantom-pain-ps4",
     "title": "Metal Gear Solid V: The Phantom Pain",
     "year": 2015,
     "platform": "PS4",
-    "category": "Third-Party & Rare",
+    "category": "Popular Third-Party (AAA)",
     "tags": [
       "mgs"
     ],
@@ -1488,14 +1958,19 @@
       "ground zeroes",
       "definitive"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 4
   },
   {
     "id": "kingdom-come-deliverance-ps4",
     "title": "Kingdom Come: Deliverance",
     "year": 2018,
     "platform": "PS4",
-    "category": "Third-Party & Rare",
+    "category": "Popular Third-Party (AAA)",
     "tags": [
       "third-party"
     ],
@@ -1506,7 +1981,12 @@
       "deliverance ii",
       "deliverance 2"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 4
   },
   {
     "id": "outlast-trinity-ps4",
@@ -1521,14 +2001,19 @@
     "exclude_keywords": [
       "trials"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "a-plague-tale-innocence-ps4",
     "title": "A Plague Tale: Innocence",
     "year": 2019,
     "platform": "PS4",
-    "category": "Third-Party & Rare",
+    "category": "Popular Third-Party (AAA)",
     "tags": [
       "plague-tale"
     ],
@@ -1539,14 +2024,19 @@
     "exclude_keywords": [
       "requiem"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 4
   },
   {
     "id": "a-plague-tale-requiem-ps5",
     "title": "A Plague Tale: Requiem",
     "year": 2022,
     "platform": "PS5",
-    "category": "Third-Party & Rare",
+    "category": "Popular Third-Party (AAA)",
     "tags": [
       "plague-tale"
     ],
@@ -1556,14 +2046,19 @@
     "exclude_keywords": [
       "innocence"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 4
   },
   {
     "id": "final-fantasy-xv-ps4",
     "title": "Final Fantasy XV",
     "year": 2016,
     "platform": "PS4",
-    "category": "Third-Party & Rare",
+    "category": "Popular Third-Party (AAA)",
     "tags": [
       "final-fantasy"
     ],
@@ -1575,14 +2070,19 @@
       "xvi",
       "16"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 4
   },
   {
     "id": "final-fantasy-vii-remake-ps4",
     "title": "Final Fantasy VII Remake",
     "year": 2020,
     "platform": "PS4",
-    "category": "Third-Party & Rare",
+    "category": "Popular Third-Party (AAA)",
     "tags": [
       "final-fantasy"
     ],
@@ -1593,14 +2093,19 @@
       "rebirth",
       "intergrade"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "final-fantasy-vii-rebirth-ps5",
     "title": "Final Fantasy VII Rebirth",
     "year": 2024,
     "platform": "PS5",
-    "category": "Third-Party & Rare",
+    "category": "Popular Third-Party (AAA)",
     "tags": [
       "final-fantasy"
     ],
@@ -1610,7 +2115,12 @@
     "exclude_keywords": [
       "remake"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "crysis-remastered-trilogy-ps4",
@@ -1626,7 +2136,12 @@
       "Crisis Remastered Trilogy"
     ],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "dark-souls-trilogy-ps4",
@@ -1640,35 +2155,52 @@
     ],
     "aliases": [],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "lego-marvel-collection-ps4",
     "title": "LEGO Marvel Collection",
     "year": 2019,
     "platform": "PS4",
-    "category": "Ubisoft & LEGO Packs",
+    "category": "Collections & Bundles",
     "tags": [
       "collection",
       "lego"
     ],
     "aliases": [],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles",
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "lego-harry-potter-collection-ps4",
     "title": "LEGO Harry Potter Collection",
     "year": 2016,
     "platform": "PS4",
-    "category": "Ubisoft & LEGO Packs",
+    "category": "Collections & Bundles",
     "tags": [
       "collection",
       "lego"
     ],
     "aliases": [],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles",
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "journey-collectors-edition-ps4",
@@ -1685,14 +2217,19 @@
       "Journey Collectors Edition"
     ],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles"
+    ],
+    "relevance_tier": 5
   },
   {
     "id": "nier-automata-ps4",
     "title": "NieR: Automata",
     "year": 2017,
     "platform": "PS4",
-    "category": "Third-Party & Rare",
+    "category": "Popular Third-Party (AAA)",
     "tags": [
       "third-party"
     ],
@@ -1703,14 +2240,19 @@
     "exclude_keywords": [
       "replicant"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "persona-5-royal-ps4",
     "title": "Persona 5 Royal",
     "year": 2019,
     "platform": "PS4",
-    "category": "Third-Party & Rare",
+    "category": "Popular Third-Party (AAA)",
     "tags": [
       "persona"
     ],
@@ -1722,20 +2264,30 @@
       "tactica",
       "dancing"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 1
   },
   {
     "id": "deathloop-ps5",
     "title": "Deathloop",
     "year": 2021,
     "platform": "PS5",
-    "category": "Third-Party & Rare",
+    "category": "Popular Third-Party (AAA)",
     "tags": [
       "arkane"
     ],
     "aliases": [],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 4
   },
   {
     "id": "lost-soul-aside-ps5",
@@ -1749,14 +2301,19 @@
     ],
     "aliases": [],
     "exclude_keywords": [],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 4
   },
   {
     "id": "watch-dogs-ps4",
     "title": "Watch Dogs",
     "year": 2014,
     "platform": "PS4",
-    "category": "Third-Party & Rare",
+    "category": "Popular Third-Party (AAA)",
     "tags": [
       "ubisoft",
       "watch-dogs"
@@ -1767,6 +2324,604 @@
       "legion",
       "complete pack"
     ],
-    "cover_url": null
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 4
+  },
+  {
+    "id": "batman-arkham-knight-ps4",
+    "title": "Batman: Arkham Knight",
+    "year": 2015,
+    "platform": "PS4",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "batman",
+      "popular-aaa"
+    ],
+    "aliases": [
+      "Batman Arkham Knight"
+    ],
+    "exclude_keywords": [
+      "return to arkham",
+      "collection",
+      "origins"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 3
+  },
+  {
+    "id": "assassins-creed-iv-black-flag-ps4",
+    "title": "Assassin's Creed IV: Black Flag",
+    "year": 2013,
+    "platform": "PS4",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "ubisoft",
+      "popular-aaa"
+    ],
+    "aliases": [
+      "Assassin's Creed IV Black Flag",
+      "Assassin's Creed Black Flag",
+      "AC4 Black Flag"
+    ],
+    "exclude_keywords": [
+      "rebel collection",
+      "resynced",
+      "rogue"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 3
+  },
+  {
+    "id": "assassins-creed-black-flag-resynced-ps5",
+    "title": "Assassin's Creed Black Flag Resynced",
+    "year": 2026,
+    "platform": "PS5",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "ubisoft",
+      "popular-aaa"
+    ],
+    "aliases": [
+      "Assassin's Creed: Black Flag Resynced"
+    ],
+    "exclude_keywords": [
+      "rebel collection"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 4
+  },
+  {
+    "id": "assassins-creed-shadows-ps5",
+    "title": "Assassin's Creed Shadows",
+    "year": 2025,
+    "platform": "PS5",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "ubisoft",
+      "popular-aaa"
+    ],
+    "aliases": [
+      "Assassin's Creed: Shadows"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 1
+  },
+  {
+    "id": "ghostwire-tokyo-ps5",
+    "title": "Ghostwire: Tokyo",
+    "year": 2022,
+    "platform": "PS5",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "popular-aaa"
+    ],
+    "aliases": [
+      "Ghostwire Tokyo"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 4
+  },
+  {
+    "id": "grand-theft-auto-v-ps5",
+    "title": "Grand Theft Auto V",
+    "year": 2022,
+    "platform": "PS5",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "popular-aaa"
+    ],
+    "aliases": [
+      "GTA V",
+      "Grand Theft Auto 5"
+    ],
+    "exclude_keywords": [
+      "shark card",
+      "megalodon"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 2
+  },
+  {
+    "id": "lords-of-the-fallen-ps5",
+    "title": "Lords of the Fallen",
+    "year": 2023,
+    "platform": "PS5",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "popular-aaa"
+    ],
+    "aliases": [
+      "The Lords of the Fallen"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 3
+  },
+  {
+    "id": "hitman-3-ps4",
+    "title": "Hitman 3",
+    "year": 2021,
+    "platform": "PS4",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "popular-aaa"
+    ],
+    "aliases": [
+      "Hitman III"
+    ],
+    "exclude_keywords": [
+      "absolution",
+      "definitive",
+      "hitman 2",
+      "world of assassination"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 3
+  },
+  {
+    "id": "hitman-3-ps5",
+    "title": "Hitman 3",
+    "year": 2021,
+    "platform": "PS5",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "popular-aaa"
+    ],
+    "aliases": [
+      "Hitman III"
+    ],
+    "exclude_keywords": [
+      "absolution",
+      "definitive",
+      "hitman 2",
+      "world of assassination"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 3
+  },
+  {
+    "id": "hitman-world-of-assassination-ps5",
+    "title": "Hitman World of Assassination",
+    "year": 2023,
+    "platform": "PS5",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "popular-aaa"
+    ],
+    "aliases": [
+      "Hitman: World of Assassination"
+    ],
+    "exclude_keywords": [
+      "hitman 2"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 2
+  },
+  {
+    "id": "lego-star-wars-the-skywalker-saga-ps4",
+    "title": "LEGO Star Wars: The Skywalker Saga",
+    "year": 2022,
+    "platform": "PS4",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "lego",
+      "popular-aaa"
+    ],
+    "aliases": [
+      "Lego Star Wars The Skywalker Saga"
+    ],
+    "exclude_keywords": [
+      "force awakens"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 4
+  },
+  {
+    "id": "lego-star-wars-the-skywalker-saga-ps5",
+    "title": "LEGO Star Wars: The Skywalker Saga",
+    "year": 2022,
+    "platform": "PS5",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "lego",
+      "popular-aaa"
+    ],
+    "aliases": [
+      "Lego Star Wars The Skywalker Saga"
+    ],
+    "exclude_keywords": [
+      "force awakens"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 4
+  },
+  {
+    "id": "lego-star-wars-the-force-awakens-ps4",
+    "title": "LEGO Star Wars: The Force Awakens",
+    "year": 2016,
+    "platform": "PS4",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "lego",
+      "popular-aaa"
+    ],
+    "aliases": [
+      "Lego Star Wars The Force Awakens"
+    ],
+    "exclude_keywords": [
+      "skywalker"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 6
+  },
+  {
+    "id": "lego-marvel-super-heroes-ps4",
+    "title": "LEGO Marvel Super Heroes",
+    "year": 2013,
+    "platform": "PS4",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "lego",
+      "popular-aaa"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "super heroes 2",
+      "collection",
+      "avengers"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 5
+  },
+  {
+    "id": "lego-marvel-super-heroes-2-ps4",
+    "title": "LEGO Marvel Super Heroes 2",
+    "year": 2017,
+    "platform": "PS4",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "lego",
+      "popular-aaa"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "collection"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 5
+  },
+  {
+    "id": "lego-marvels-avengers-ps4",
+    "title": "LEGO Marvel's Avengers",
+    "year": 2016,
+    "platform": "PS4",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "lego",
+      "popular-aaa"
+    ],
+    "aliases": [
+      "LEGO Marvel Avengers"
+    ],
+    "exclude_keywords": [
+      "collection"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 6
+  },
+  {
+    "id": "lego-batman-3-beyond-gotham-ps4",
+    "title": "LEGO Batman 3: Beyond Gotham",
+    "year": 2014,
+    "platform": "PS4",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "lego",
+      "popular-aaa"
+    ],
+    "aliases": [
+      "LEGO Batman 3 Beyond Gotham"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 5
+  },
+  {
+    "id": "lego-dc-super-villains-ps4",
+    "title": "LEGO DC Super-Villains",
+    "year": 2018,
+    "platform": "PS4",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "lego",
+      "popular-aaa"
+    ],
+    "aliases": [
+      "LEGO DC Super Villains"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 5
+  },
+  {
+    "id": "lego-jurassic-world-ps4",
+    "title": "LEGO Jurassic World",
+    "year": 2015,
+    "platform": "PS4",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "lego",
+      "popular-aaa"
+    ],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 6
+  },
+  {
+    "id": "lego-the-incredibles-ps4",
+    "title": "LEGO The Incredibles",
+    "year": 2018,
+    "platform": "PS4",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "lego",
+      "popular-aaa"
+    ],
+    "aliases": [
+      "The Incredibles LEGO"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 6
+  },
+  {
+    "id": "lego-ninjago-movie-video-game-ps4",
+    "title": "LEGO Ninjago Movie Video Game",
+    "year": 2017,
+    "platform": "PS4",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "lego",
+      "popular-aaa"
+    ],
+    "aliases": [
+      "The LEGO Ninjago Movie Video Game"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 6
+  },
+  {
+    "id": "lego-worlds-ps4",
+    "title": "LEGO Worlds",
+    "year": 2017,
+    "platform": "PS4",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "lego",
+      "popular-aaa"
+    ],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 7
+  },
+  {
+    "id": "lego-the-hobbit-ps4",
+    "title": "LEGO The Hobbit",
+    "year": 2014,
+    "platform": "PS4",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "lego",
+      "popular-aaa"
+    ],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 7
+  },
+  {
+    "id": "the-lego-movie-videogame-ps4",
+    "title": "The LEGO Movie Videogame",
+    "year": 2014,
+    "platform": "PS4",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "lego",
+      "popular-aaa"
+    ],
+    "aliases": [
+      "LEGO Movie Videogame"
+    ],
+    "exclude_keywords": [
+      "movie 2"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 6
+  },
+  {
+    "id": "the-lego-movie-2-videogame-ps4",
+    "title": "The LEGO Movie 2 Videogame",
+    "year": 2019,
+    "platform": "PS4",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "lego",
+      "popular-aaa"
+    ],
+    "aliases": [
+      "LEGO Movie 2 Videogame"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 6
+  },
+  {
+    "id": "lego-city-undercover-ps4",
+    "title": "LEGO City Undercover",
+    "year": 2017,
+    "platform": "PS4",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "lego",
+      "popular-aaa"
+    ],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 5
+  },
+  {
+    "id": "lego-horizon-adventures-ps5",
+    "title": "LEGO Horizon Adventures",
+    "year": 2024,
+    "platform": "PS5",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "lego",
+      "sony-first-party",
+      "popular-aaa"
+    ],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)",
+      "Sony First-Party"
+    ],
+    "relevance_tier": 3
   }
 ]

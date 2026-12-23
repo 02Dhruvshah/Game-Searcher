@@ -44,10 +44,18 @@
       </search>
 
       <div class="topbar-actions">
-        <button type="button" id="profile-picker-btn" class="btn btn-profile" aria-haspopup="dialog" title="Switch or configure password-free profile">
+        <button type="button" id="personal-wishlist-btn" class="btn btn-secondary" aria-haspopup="dialog" title="View & manage My Personal Wishlist">
+          <svg class="btn-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span>Wishlist</span>
+          <span id="personal-wishlist-count" class="tab-count">0</span>
+        </button>
+
+        <button type="button" id="profile-picker-btn" class="btn btn-profile" aria-haspopup="dialog" title="Dhruv profile settings, sync status &amp; repo reset">
           <span class="profile-avatar" id="profile-avatar-initial" aria-hidden="true">D</span>
           <span id="profile-picker-label">Dhruv</span>
-          <span class="profile-filter-chip" id="profile-filter-summary" hidden>All</span>
+          <span class="profile-filter-chip" id="profile-filter-summary" hidden>All Presets</span>
           <svg class="profile-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m6 9 6 6 6-6"></path>
           </svg>
@@ -173,9 +181,26 @@
         </div>
 
         <div class="table-filters">
+          <label for="wishlist-sort-select" class="visually-hidden">Sort games</label>
+          <select id="wishlist-sort-select" class="sort-select" aria-label="Sort games">
+            <option value="relevance">Sort: Relevance</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+            <option value="alpha">Alphabetical (A–Z)</option>
+          </select>
           <label for="wishlist-filter-input" class="visually-hidden">Filter wishlist table</label>
-          <input id="wishlist-filter-input" type="search" placeholder="Filter wishlist games or tags…" autocomplete="off">
+          <input id="wishlist-filter-input" type="search" placeholder="Filter games or tags…" autocomplete="off">
         </div>
+      </div>
+
+      <div id="preset-pills-bar" class="preset-pills-bar" role="group" aria-label="Preset collections">
+        <button type="button" class="preset-pill" data-preset="all" aria-pressed="true">All Catalog</button>
+        <button type="button" class="preset-pill" data-preset="My Wishlist" aria-pressed="false">My Wishlist</button>
+        <button type="button" class="preset-pill cat-sony" data-preset="Sony First-Party" aria-pressed="false">Sony First-Party</button>
+        <button type="button" class="preset-pill cat-aaa" data-preset="Popular Third-Party (AAA)" aria-pressed="false">Popular Third-Party (AAA)</button>
+        <button type="button" class="preset-pill cat-bundle" data-preset="Collections &amp; Bundles" aria-pressed="false">Collections &amp; Bundles</button>
+        <button type="button" class="preset-pill cat-third" data-preset="Third-Party &amp; Rare" aria-pressed="false">Third-Party &amp; Rare</button>
+        <button type="button" class="preset-pill cat-rare" data-preset="Rare Only" aria-pressed="false">Rare Only</button>
       </div>
 
       <!-- Tab 1: PS4 Pre-Owned -->
@@ -293,76 +318,64 @@
     <div id="detail-modal-body" class="modal-body"></div>
   </dialog>
 
-  <!-- Password-Free Netflix-Style Profile Picker & Preset Config Modal -->
+  <!-- Single-User Sync & Snapshot Control Modal -->
   <dialog id="profile-dialog" class="modal modal-profile" closedby="any" aria-labelledby="profile-modal-title">
     <div class="modal-header">
       <div>
-        <h2 id="profile-modal-title">Profiles &amp; Collection Presets</h2>
-        <p class="muted">Switch profiles password-free, filter visible presets, or transfer configs between devices.</p>
+        <h2 id="profile-modal-title">Dhruv Profile &amp; Repo Sync</h2>
+        <p class="muted">Single source of truth synced from <code>data/wishlist.json</code> &amp; <code>data/purchased.json</code> via GitHub Actions.</p>
       </div>
       <div class="modal-header-actions">
-        <button type="button" id="profile-close-btn" class="btn btn-ghost" aria-label="Close profile picker">✕</button>
+        <button type="button" id="profile-close-btn" class="btn btn-ghost" aria-label="Close profile dialog">✕</button>
       </div>
     </div>
 
     <div class="modal-body">
       <section class="wl-add-box" aria-labelledby="profile-select-heading">
         <div class="wl-list-header">
-          <h3 id="profile-select-heading" class="wl-section-title">Choose Profile</h3>
+          <h3 id="profile-select-heading" class="wl-section-title">Active Sync Profile</h3>
+          <button type="button" id="reset-snapshot-btn" class="btn btn-xs btn-accent">Reset to Repo Snapshot</button>
         </div>
-        <div id="profile-cards-grid" class="profile-cards-grid" role="list"></div>
-
-        <form id="create-profile-form" class="profile-create-form" novalidate>
-          <div class="field" style="flex: 1; min-inline-size: 11rem;">
-            <label for="new-profile-name">Create New Profile</label>
-            <input id="new-profile-name" type="text" maxlength="28" placeholder="Profile name (e.g. Alex, Collector)…" autocomplete="off">
-          </div>
-          <label class="inline-check">
-            <input id="new-profile-seed" type="checkbox">
-            <span>Include default 30 owned games</span>
-          </label>
-          <button type="submit" class="btn btn-accent">Create Profile</button>
-        </form>
-      </section>
-
-      <section class="wl-add-box" aria-labelledby="profile-presets-heading">
-        <div class="wl-list-header">
-          <h3 id="profile-presets-heading" class="wl-section-title">Visible Categories &amp; Presets</h3>
-          <button type="button" id="preset-select-all-btn" class="btn btn-xs btn-secondary">Select All</button>
-        </div>
-        <fieldset class="preset-fieldset">
-          <legend class="visually-hidden">Visible wishlist categories and rarity filter for the active profile</legend>
-          <div class="preset-grid">
-            <label class="preset-toggle cat-sony">
-              <input type="checkbox" class="preset-cat-checkbox" value="Sony First-Party">
-              <span>Sony First-Party</span>
-            </label>
-            <label class="preset-toggle cat-bundle">
-              <input type="checkbox" class="preset-cat-checkbox" value="Collections &amp; Bundles">
-              <span>Collections &amp; Bundles</span>
-            </label>
-            <label class="preset-toggle cat-third">
-              <input type="checkbox" class="preset-cat-checkbox" value="Third-Party &amp; Rare">
-              <span>Third-Party &amp; Rare</span>
-            </label>
-            <label class="preset-toggle cat-rare">
-              <input type="checkbox" id="preset-rare-only">
-              <span>★ Rare Only</span>
-            </label>
-          </div>
-        </fieldset>
+        <div id="profile-summary-card" class="profile-summary-card"></div>
+        <p class="muted" style="font-size: 0.8rem; margin: 0;">
+          In Static GitHub Pages mode, local purchase/wishlist toggles stay temporary in your browser and automatically reset whenever a newer repo snapshot arrives.
+        </p>
       </section>
 
       <section class="wl-list-box" aria-labelledby="profile-sync-heading">
-        <h3 id="profile-sync-heading" class="wl-section-title">Sync Between PC &amp; Mobile Browser</h3>
-        <p class="muted" style="font-size: 0.82rem;">Export the active profile (visible presets + collected discs) as JSON, then import it on another browser.</p>
+        <h3 id="profile-sync-heading" class="wl-section-title">Backup &amp; Transfer JSON</h3>
+        <p class="muted" style="font-size: 0.82rem;">Export or import your local temporary overrides &amp; collected discs JSON across browsers.</p>
         <div class="profile-io-row">
-          <button type="button" id="export-profile-btn" class="btn btn-secondary">⬇ Export Profile JSON</button>
-          <button type="button" id="import-profile-btn" class="btn btn-secondary">⬆ Import Profile JSON</button>
+          <button type="button" id="export-profile-btn" class="btn btn-secondary">⬇ Export Backup JSON</button>
+          <button type="button" id="import-profile-btn" class="btn btn-secondary">⬆ Import Backup JSON</button>
           <input type="file" id="import-profile-file" accept=".json,application/json" hidden>
           <span id="profile-io-status" class="muted" style="font-size: 0.8rem;" role="status" aria-live="polite"></span>
         </div>
       </section>
+    </div>
+  </dialog>
+
+  <!-- Personal Wishlist Modal -->
+  <dialog id="personal-wishlist-dialog" class="modal" closedby="any" aria-labelledby="pw-modal-title">
+    <div class="modal-header">
+      <div>
+        <h2 id="pw-modal-title">My Personal Wishlist (<span id="pw-count">0</span>)</h2>
+        <p class="muted">Focus list of games you actively want to buy. Toggle any catalog disc below or inside Game Details.</p>
+      </div>
+      <div class="modal-header-actions">
+        <button type="button" id="pw-close-btn" class="btn btn-ghost" aria-label="Close personal wishlist">✕</button>
+      </div>
+    </div>
+
+    <div class="modal-body">
+      <div class="wl-list-header">
+        <input id="pw-search-input" type="search" placeholder="Search My Wishlist or catalog…" autocomplete="off">
+        <label class="inline-check">
+          <input id="pw-show-catalog" type="checkbox">
+          <span>Show non-wishlist catalog games</span>
+        </label>
+      </div>
+      <div id="pw-modal-items" class="wl-modal-items"></div>
     </div>
   </dialog>
 
@@ -416,9 +429,9 @@
               <label for="add-category">Category</label>
               <select id="add-category">
                 <option value="Sony First-Party">Sony First-Party</option>
+                <option value="Popular Third-Party (AAA)">Popular Third-Party (AAA)</option>
                 <option value="Collections & Bundles">Collections &amp; Bundles</option>
                 <option value="Third-Party & Rare">Third-Party &amp; Rare</option>
-                <option value="Ubisoft & LEGO Packs">Ubisoft &amp; LEGO Packs</option>
                 <option value="Custom">Custom</option>
               </select>
             </div>

@@ -49,6 +49,9 @@ class WishlistEntry(BaseModel):
     aliases: List[str] = Field(default_factory=list)
     exclude_keywords: List[str] = Field(default_factory=list)
     cover_url: Optional[str] = None
+    in_personal_wishlist: bool = True
+    presets: List[str] = Field(default_factory=list)
+    relevance_tier: int = 10
 
 
 class WishlistCreateRequest(BaseModel):
@@ -60,6 +63,13 @@ class WishlistCreateRequest(BaseModel):
     aliases: List[str] = Field(default_factory=list)
     exclude_keywords: List[str] = Field(default_factory=list)
     cover_url: Optional[str] = None
+    in_personal_wishlist: bool = True
+    presets: List[str] = Field(default_factory=list)
+    relevance_tier: int = 10
+
+
+class WishlistPersonalToggleRequest(BaseModel):
+    in_personal_wishlist: bool
 
 
 class PurchaseCreateRequest(BaseModel):

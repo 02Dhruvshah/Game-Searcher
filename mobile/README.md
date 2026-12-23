@@ -1,19 +1,18 @@
-# DiscVault Scanner (Flutter Android)
+# DiscVault (Flutter Android)
 
-Lightweight Android companion app for scanning PS4 and PS5 game stacks, disc spines, and seller lists inside shops using Google ML Kit offline OCR (with optional Gemini 3.5 Flash-Lite AI Vision fallback), synced against `public/prices.json`.
+Android companion app for **DiscVault** — browse tracked PS4 & PS5 physical game prices across India, UK, and Singapore, filter by curated presets, view every store's in-stock and out-of-stock offers, and scan shop stacks offline with Google ML Kit OCR (with optional Gemini 3.5 Flash-Lite AI Vision fallback).
 
-## Features
-- **Offline Camera & Gallery Scanning:** Google ML Kit (`google_mlkit_text_recognition`) extracts spine/cover text instantaneously offline with zero API cost.
-- **Optional Gemini 3.5 Flash-Lite Fallback:** Switch to AI Vision for stylized box art logos (API key stored locally on device).
-- **Negotiation Cheat Sheet:** Groups scans into **Rare Titles**, **Wishlist Matches**, and **Already Owned** duplicates, with clickable store links, All-Time Lows, and a ~12%-off Target Offer rounded to the nearest ₹50.
-- **Offline Browse & Settings:** Instant offline search across cached `games` + `purchased`, editable snapshot URL, and one-tap **Sync Now**.
+## Features (3 Tabs)
+- **Browse:** Search across the full cached catalog & owned collection, filter by presets (`All`, `My Wishlist`, `Sony First-Party`, `Popular Third-Party`, `Collections & Bundles`, `Third-Party & Rare`, `Rare Only`, `Purchased`) and platform (`ALL`, `PS4`, `PS5`), sort by `Relevance` (popular AAA first), `Price: Low to High`, `Price: High to Low`, or `Alphabetical (A-Z)`, toggle personal wishlist items, and tap any game to open **Game Details** with all IN / UK / SG offers.
+- **Scan:** Offline camera & multi-photo gallery spine/list scanning powered by Google ML Kit (`google_mlkit_text_recognition`) plus optional Gemini 3.5 Flash-Lite vision fallback, building an instant Negotiation Cheat Sheet (Rare / Wishlist / Already Owned) where tapping matches opens full store offers.
+- **Settings:** Snapshot `prices.json` URL configuration, **Sync Now**, last `updated_at` timestamp, Option 2 local override reset, and optional Gemini API key storage.
 
 ## Build & Install Commands
 
-From `mobile/` (requires the [Flutter SDK](https://docs.flutter.dev/get-started/install/windows) on `PATH`, plus Android SDK & JDK 17+):
+From `mobile/` (requires Flutter SDK on `PATH`, plus Android SDK & JDK 17+):
 
 ```powershell
-# 1. Fetch Dart/Android dependencies (and generate local.properties / gradle wrapper if needed)
+# 1. Fetch Dart/Android dependencies
 flutter pub get
 
 # 2. Verify code analysis & unit tests
@@ -23,8 +22,6 @@ flutter test
 # 3. Build release APK
 flutter build apk --release
 
-# 4. Sideload onto USB-connected phone via ADB (or copy APK to phone & tap to install)
+# 4. Sideload onto USB-connected phone via ADB
 C:\Users\RazorCrest\AppData\Local\Android\Sdk\platform-tools\adb.exe install -r build\app\outputs\flutter-apk\app-release.apk
 ```
-
-*(Note: If Android Gradle wrapper files are not yet initialized on a fresh checkout without `gradlew`, run `flutter create . --platforms=android` inside `mobile/` or run `flutter pub get` before building — `lib/` and `android/app/src/main/` manifest/Kotlin configs remain intact.)*

@@ -1,7 +1,7 @@
 name: discvault_scanner
 description: >-
-  DiscVault Scanner — Offline camera OCR and Gemini Flash-Lite vision scanner
-  for physical PS4 and PS5 game discs synced with GitHub prices.json.
+  DiscVault — PS4 & PS5 disc catalog, IN/UK/SG store offer comparison, and
+  offline ML Kit / Gemini camera scanner synced with prices.json.
 publish_to: 'none'
 version: 1.0.0+1
 

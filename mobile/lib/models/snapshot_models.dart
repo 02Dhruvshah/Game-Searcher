@@ -126,12 +126,26 @@ class AtlOffer {
   }
 }
 
+enum CatalogSort {
+  relevance('Relevance'),
+  priceLowToHigh('Price: Low to High'),
+  priceHighToLow('Price: High to Low'),
+  alphabetical('Alphabetical (A–Z)');
+
+  const CatalogSort(this.label);
+  final String label;
+}
+
 class SnapshotGame {
   const SnapshotGame({
     required this.id,
     required this.title,
+    this.year,
     required this.platform,
     required this.category,
+    this.presets = const [],
+    this.inPersonalWishlist = true,
+    this.relevanceTier = 10,
     required this.isRare,
     required this.coverUrl,
     required this.bestIndia,
@@ -140,12 +154,18 @@ class SnapshotGame {
     required this.cheapestOverall,
     required this.allTimeLow,
     required this.inStockOffers,
+    this.outOfStockOffers = const [],
+    this.offers = const [],
   });
 
   final String id;
   final String title;
+  final int? year;
   final String platform;
   final String category;
+  final List<String> presets;
+  final bool inPersonalWishlist;
+  final int relevanceTier;
   final bool isRare;
   final String? coverUrl;
   final StoreOffer? bestIndia;
@@ -154,6 +174,8 @@ class SnapshotGame {
   final StoreOffer? cheapestOverall;
   final AtlOffer? allTimeLow;
   final List<StoreOffer> inStockOffers;
+  final List<StoreOffer> outOfStockOffers;
+  final List<StoreOffer> offers;
 
   factory SnapshotGame.fromJson(Map<String, dynamic> json) {
     StoreOffer? optOffer(String key) {
@@ -162,27 +184,48 @@ class SnapshotGame {
       return null;
     }
 
+    List<StoreOffer> parseOffers(dynamic raw) {
+      if (raw is! List<dynamic>) return const [];
+      return raw
+          .whereType<Map<String, dynamic>>()
+          .map(StoreOffer.fromJson)
+          .toList();
+    }
+
     final atlRaw = json['all_time_low'];
-    final offersRaw = json['in_stock_offers'];
+    final inStock = parseOffers(json['in_stock_offers']);
+    final outStock = parseOffers(json['out_of_stock_offers']);
+    final allOffersRaw = parseOffers(json['offers']);
+    final allOffers = allOffersRaw.isNotEmpty
+        ? allOffersRaw
+        : [...inStock, ...outStock];
+
+    final category = (json['category'] as String?) ?? 'General';
+    final presetsRaw = json['presets'];
+    final parsedPresets = presetsRaw is List<dynamic>
+        ? presetsRaw.whereType<String>().toList()
+        : <String>[category];
 
     return SnapshotGame(
       id: (json['id'] as String?) ?? '',
       title: (json['title'] as String?) ?? '',
+      year: (json['year'] as num?)?.toInt(),
       platform: (json['platform'] as String?) ?? 'PS4',
-      category: (json['category'] as String?) ?? 'General',
+      category: category,
+      presets: parsedPresets.isNotEmpty ? parsedPresets : [category],
+      inPersonalWishlist: (json['in_personal_wishlist'] as bool?) ?? true,
+      relevanceTier: (json['relevance_tier'] as num?)?.toInt() ?? 10,
       isRare: (json['is_rare'] as bool?) ?? false,
       coverUrl: json['cover_url'] as String?,
       bestIndia: optOffer('best_india'),
       bestUk: optOffer('best_uk'),
       bestSg: optOffer('best_sg'),
       cheapestOverall: optOffer('cheapest_overall'),
-      allTimeLow: atlRaw is Map<String, dynamic> ? AtlOffer.fromJson(atlRaw) : null,
-      inStockOffers: offersRaw is List<dynamic>
-          ? offersRaw
-              .whereType<Map<String, dynamic>>()
-              .map(StoreOffer.fromJson)
-              .toList()
-          : const [],
+      allTimeLow:
+          atlRaw is Map<String, dynamic> ? AtlOffer.fromJson(atlRaw) : null,
+      inStockOffers: inStock,
+      outOfStockOffers: outStock,
+      offers: allOffers,
     );
   }
 
@@ -197,6 +240,80 @@ class SnapshotGame {
 
   StoreOffer? get cheapestInStock =>
       inStockOffers.isNotEmpty ? inStockOffers.first : cheapestOverall;
+
+  List<StoreOffer> get sortedInStockOffers {
+    final list = inStockOffers.isNotEmpty
+        ? [...inStockOffers]
+        : offers.where((o) => o.inStock).toList();
+    list.sort((a, b) => a.priceInr.compareTo(b.priceInr));
+    return list;
+  }
+
+  List<StoreOffer> get sortedOutOfStockOffers {
+    final list = outOfStockOffers.isNotEmpty
+        ? [...outOfStockOffers]
+        : offers.where((o) => !o.inStock).toList();
+    list.sort((a, b) => a.priceInr.compareTo(b.priceInr));
+    return list;
+  }
+
+  bool isInWishlistWithOverrides(Map<String, bool> overrides) {
+    return overrides[id] ?? inPersonalWishlist;
+  }
+
+  bool matchesPreset(String preset, Map<String, bool> wishlistOverrides) {
+    if (preset == 'All') return true;
+    if (preset == 'My Wishlist') {
+      return isInWishlistWithOverrides(wishlistOverrides);
+    }
+    if (preset == 'Rare Only') return isRare;
+    if (preset == 'Popular Third-Party') {
+      return category == 'Popular Third-Party (AAA)' ||
+          presets.contains('Popular Third-Party (AAA)') ||
+          presets.contains('Popular Third-Party');
+    }
+    return category == preset || presets.contains(preset);
+  }
+}
+
+List<SnapshotGame> sortSnapshotGames(
+  List<SnapshotGame> games,
+  CatalogSort sortBy,
+) {
+  final copy = [...games];
+  copy.sort((a, b) {
+    if (sortBy == CatalogSort.alphabetical) {
+      return a.title.toLowerCase().compareTo(b.title.toLowerCase());
+    }
+
+    final aHas = a.cheapestInStock != null ? 0 : 1;
+    final bHas = b.cheapestInStock != null ? 0 : 1;
+    final ap = a.cheapestInStock?.priceInr;
+    final bp = b.cheapestInStock?.priceInr;
+
+    if (sortBy == CatalogSort.priceLowToHigh) {
+      if (aHas != bHas) return aHas.compareTo(bHas);
+      final cmp = (ap ?? double.infinity).compareTo(bp ?? double.infinity);
+      if (cmp != 0) return cmp;
+      return a.title.toLowerCase().compareTo(b.title.toLowerCase());
+    }
+
+    if (sortBy == CatalogSort.priceHighToLow) {
+      if (aHas != bHas) return aHas.compareTo(bHas);
+      final cmp = (bp ?? -1.0).compareTo(ap ?? -1.0);
+      if (cmp != 0) return cmp;
+      return a.title.toLowerCase().compareTo(b.title.toLowerCase());
+    }
+
+    // Default: Relevance (popular AAA tier 1-10 first, niche tier 30 lower)
+    final tierCmp = a.relevanceTier.compareTo(b.relevanceTier);
+    if (tierCmp != 0) return tierCmp;
+    if (aHas != bHas) return aHas.compareTo(bHas);
+    final priceCmp = (ap ?? double.infinity).compareTo(bp ?? double.infinity);
+    if (priceCmp != 0) return priceCmp;
+    return a.title.toLowerCase().compareTo(b.title.toLowerCase());
+  });
+  return copy;
 }
 
 class PurchasedGame {
@@ -207,6 +324,8 @@ class PurchasedGame {
     this.purchasePriceInr,
     this.store,
     this.purchasedAt,
+    this.year,
+    this.category,
   });
 
   final String id;
@@ -215,6 +334,8 @@ class PurchasedGame {
   final double? purchasePriceInr;
   final String? store;
   final String? purchasedAt;
+  final int? year;
+  final String? category;
 
   factory PurchasedGame.fromJson(Map<String, dynamic> json) {
     return PurchasedGame(
@@ -224,6 +345,8 @@ class PurchasedGame {
       purchasePriceInr: (json['purchase_price_inr'] as num?)?.toDouble(),
       store: json['store'] as String?,
       purchasedAt: json['purchased_at'] as String?,
+      year: (json['year'] as num?)?.toInt(),
+      category: json['category'] as String?,
     );
   }
 }
