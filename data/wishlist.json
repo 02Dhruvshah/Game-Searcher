@@ -2939,5 +2939,21 @@
       "Popular Third-Party (AAA)"
     ],
     "relevance_tier": 10
+  },
+  {
+    "id": "metal-gear-solid-master-collection-vol-1-ps5",
+    "title": "Metal Gear Solid: Master Collection Vol. 1",
+    "year": null,
+    "platform": "PS5",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 10
   }
 ]
