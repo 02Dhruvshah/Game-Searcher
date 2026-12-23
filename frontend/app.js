@@ -2,6 +2,11 @@
 
 const GITHUB_SNAPSHOT_URL =
   "https://raw.githubusercontent.com/02Dhruvshah/Game-Searcher/main/public/prices.json";
+const GH_OWNER = "02Dhruvshah";
+const GH_REPO = "Game-Searcher";
+const GH_BRANCH = "main";
+const GH_WORKFLOW_FILE = "scrape_snapshot.yml";
+const GH_PAT_STORAGE_KEY = "discvault_gh_pat";
 const STATE_STORAGE_KEY = "discvault_state_v2";
 const LEGACY_PROFILE_KEY = "discvault_profiles_v1";
 const PRESET_FILTERS = [
@@ -28,6 +33,22 @@ const AUTODETECT_BTN_HTML = `
     <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"></path>
   </svg>
   <span>Auto-Detect</span>
+`;
+
+const SCRAPE_BTN_HTML = `
+  <svg class="btn-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+    <path d="M21 3v6h-6"></path>
+  </svg>
+  <span>Scrape Now</span>
+`;
+
+const SCRAPE_RUNNING_HTML = `
+  <svg class="btn-svg-icon spin" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+    <path d="M21 3v6h-6"></path>
+  </svg>
+  <span>Scraping…</span>
 `;
 
 const BUNDLE_GROUPS = [
@@ -67,6 +88,8 @@ const state = {
   pwShowCatalog: false,
   activeTab: "ps4",
   pollTimer: null,
+  toastTimer: null,
+  ghSyncQueue: Promise.resolve(),
   activeDetailId: null,
   autodetectTimer: null,
 };
@@ -288,6 +311,219 @@ function announce(msg) {
   if (el) el.textContent = msg;
 }
 
+function showToast(msg, kind = "info", durationMs = 5500) {
+  announce(msg);
+  const banner = document.getElementById("toast-banner");
+  const txtEl = document.getElementById("toast-banner-text");
+  if (!banner || !txtEl) return;
+  clearTimeout(state.toastTimer);
+  banner.dataset.kind = kind;
+  txtEl.textContent = msg;
+  banner.hidden = false;
+  if (durationMs > 0) {
+    state.toastTimer = setTimeout(() => {
+      banner.hidden = true;
+    }, durationMs);
+  }
+}
+
+function getGhPat() {
+  try {
+    return (localStorage.getItem(GH_PAT_STORAGE_KEY) || "").trim();
+  } catch {
+    return "";
+  }
+}
+
+function setGhPat(token) {
+  try {
+    const clean = String(token || "").trim();
+    if (clean) {
+      localStorage.setItem(GH_PAT_STORAGE_KEY, clean);
+    } else {
+      localStorage.removeItem(GH_PAT_STORAGE_KEY);
+    }
+  } catch {
+    // ignore storage restriction errors
+  }
+  renderGhTokenStatus();
+}
+
+function renderGhTokenStatus() {
+  const pat = getGhPat();
+  const badge = document.getElementById("gh-pat-status-badge");
+  const input = document.getElementById("gh-pat-input");
+  const clearBtn = document.getElementById("clear-gh-pat-btn");
+  if (badge) {
+    badge.textContent = pat ? "Connected" : "Not set";
+    badge.className = pat ? "tag-chip owned-badge" : "tag-chip";
+  }
+  if (input && document.activeElement !== input) {
+    input.value = pat;
+  }
+  if (clearBtn) {
+    clearBtn.hidden = !pat;
+  }
+}
+
+function utf8ToBase64(text) {
+  const bytes = new TextEncoder().encode(text);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary);
+}
+
+function base64ToUtf8(b64) {
+  const clean = String(b64 || "").replace(/\s+/g, "");
+  const binary = atob(clean);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+function ghApiHeaders(token) {
+  return {
+    Accept: "application/vnd.github+json",
+    Authorization: `Bearer ${token}`,
+    "Content-Type": "application/json",
+    "X-GitHub-Api-Version": "2022-11-28",
+  };
+}
+
+function enqueueGitHubSync(taskFn) {
+  const run = state.ghSyncQueue.then(taskFn, taskFn);
+  state.ghSyncQueue = run.catch(() => {});
+  return run;
+}
+
+async function ghReadJsonContent(path, token) {
+  const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${path}?ref=${encodeURIComponent(GH_BRANCH)}&_t=${Date.now()}`;
+  const resp = await fetch(url, {
+    headers: ghApiHeaders(token),
+    cache: "no-store",
+  });
+  if (resp.status === 401 || resp.status === 403) {
+    throw new Error(`HTTP ${resp.status} — token invalid or needs Contents: Read and write`);
+  }
+  if (!resp.ok) {
+    throw new Error(`GitHub GET ${path} failed (HTTP ${resp.status})`);
+  }
+  const data = await resp.json();
+  const parsed = JSON.parse(base64ToUtf8(data.content));
+  return { sha: data.sha, items: Array.isArray(parsed) ? parsed : [] };
+}
+
+async function ghWriteJsonContent(path, sha, items, message, token) {
+  const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${path}`;
+  const serialized = `${JSON.stringify(items, null, 2)}\n`;
+  const resp = await fetch(url, {
+    method: "PUT",
+    headers: ghApiHeaders(token),
+    body: JSON.stringify({
+      message,
+      content: utf8ToBase64(serialized),
+      sha,
+      branch: GH_BRANCH,
+    }),
+  });
+  if (resp.status === 401 || resp.status === 403) {
+    throw new Error(`HTTP ${resp.status} — token needs Contents: Read and write permission`);
+  }
+  if (!resp.ok) {
+    const bodyText = await resp.text().catch(() => "");
+    throw new Error(`GitHub PUT ${path} failed (HTTP ${resp.status})${bodyText ? `: ${bodyText.slice(0, 120)}` : ""}`);
+  }
+  return resp.json();
+}
+
+async function ghMutateJsonFile(path, mutatorFn, message, token) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const { sha, items } = await ghReadJsonContent(path, token);
+    const res = mutatorFn(items);
+    if (!res || !res.changed) return res?.meta ?? null;
+    try {
+      await ghWriteJsonContent(path, sha, res.items, message, token);
+      return res.meta ?? null;
+    } catch (err) {
+      if (attempt === 0 && String(err?.message || "").includes("HTTP 409")) {
+        continue;
+      }
+      throw err;
+    }
+  }
+  return null;
+}
+
+async function triggerGitHubScrapeDispatch() {
+  const token = getGhPat();
+  if (!token) {
+    const profileDlg = document.getElementById("profile-dialog");
+    const statusEl = document.getElementById("profile-io-status");
+    if (statusEl) {
+      statusEl.textContent = "Add your GitHub Sync Token for one-click Scrape Now, or use Open Actions ↗.";
+    }
+    renderProfileModal();
+    if (profileDlg && !profileDlg.open) profileDlg.showModal();
+    setTimeout(() => document.getElementById("gh-pat-input")?.focus(), 20);
+    return;
+  }
+
+  const btn = document.getElementById("static-scrape-link");
+  const prevHtml = btn ? btn.innerHTML : "";
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = SCRAPE_RUNNING_HTML;
+  }
+
+  try {
+    const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/actions/workflows/${GH_WORKFLOW_FILE}/dispatches`;
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: ghApiHeaders(token),
+      body: JSON.stringify({ ref: GH_BRANCH }),
+    });
+    if (resp.status === 401 || resp.status === 403) {
+      showToast(
+        `GitHub rejected token (HTTP ${resp.status}) — verify Actions: Read and write permission.`,
+        "error",
+        7000
+      );
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = prevHtml || SCRAPE_BTN_HTML;
+      }
+      return;
+    }
+    if (!resp.ok) {
+      const txt = await resp.text().catch(() => "");
+      showToast(`Scrape trigger failed (HTTP ${resp.status})${txt ? `: ${txt.slice(0, 100)}` : ""}`, "error", 6500);
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = prevHtml || SCRAPE_BTN_HTML;
+      }
+      return;
+    }
+
+    showToast("Scrape triggered — updates in ~5-10 min", "success", 6000);
+    setTimeout(() => {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = prevHtml || SCRAPE_BTN_HTML;
+      }
+    }, 4500);
+  } catch (err) {
+    showToast(`Could not reach GitHub Actions: ${err.message}`, "error", 6500);
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = prevHtml || SCRAPE_BTN_HTML;
+    }
+  }
+}
+
 function escapeHtml(text) {
   const div = document.createElement("div");
   div.textContent = text == null ? "" : String(text);
@@ -370,11 +606,41 @@ function isLocalEnvironment() {
   return window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
 }
 
+function renderSnapshotTimestampPill(updatedAt, isStatic = state.staticMode) {
+  const pill = document.getElementById("snapshot-pill");
+  if (!pill) return;
+  if (!updatedAt) {
+    pill.hidden = isStatic;
+    if (!isStatic) {
+      pill.textContent = "Snapshot: Not scraped yet";
+      pill.title = "Run Scrape Now to capture local store prices";
+    }
+    return;
+  }
+  let formatted = updatedAt;
+  try {
+    const dt = new Date(updatedAt);
+    if (!Number.isNaN(dt.getTime())) {
+      formatted = dt.toLocaleString("en-IN", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
+    }
+  } catch {
+    // keep raw timestamp
+  }
+  pill.hidden = false;
+  pill.textContent = `Snapshot: ${formatted}`;
+  pill.title = isStatic
+    ? `Static snapshot synced from GitHub Actions (${updatedAt})`
+    : `Latest local scrape timestamp (${updatedAt})`;
+}
+
 function applyStaticModeUI(updatedAt) {
   state.staticMode = true;
   state.snapshotUpdatedAt = updatedAt;
 
-  // Hide local-only server actions cleanly
+  // Hide local-only server actions cleanly; show desktop-only GitHub Actions Scrape Now link
   document.getElementById("scrape-all-btn").hidden = true;
   document.getElementById("stop-scrape-btn").hidden = true;
   document.getElementById("quit-app-btn").hidden = true;
@@ -382,30 +648,15 @@ function applyStaticModeUI(updatedAt) {
   document.getElementById("detail-rescrape-btn").hidden = true;
   document.getElementById("refresh-insights-btn").hidden = true;
   document.getElementById("store-health-strip").hidden = true;
+  const staticScrapeLink = document.getElementById("static-scrape-link");
+  if (staticScrapeLink) staticScrapeLink.hidden = false;
 
   const qInput = document.getElementById("quick-search-input");
   const qBtn = document.getElementById("quick-search-btn");
   qInput.placeholder = "Search PS4/PS5 games & owned collection…";
   qBtn.innerHTML = SEARCH_BTN_HTML;
 
-  const pill = document.getElementById("snapshot-pill");
-  if (pill) {
-    let formatted = updatedAt || "Unknown";
-    try {
-      const dt = new Date(updatedAt);
-      if (!Number.isNaN(dt.getTime())) {
-        formatted = dt.toLocaleString("en-IN", {
-          dateStyle: "medium",
-          timeStyle: "short",
-        });
-      }
-    } catch {
-      // keep raw string
-    }
-    pill.hidden = false;
-    pill.textContent = `Snapshot: ${formatted}`;
-    pill.title = `Static snapshot synced from GitHub Actions (${updatedAt || ""})`;
-  }
+  renderSnapshotTimestampPill(updatedAt, true);
 }
 
 function pickBestOffer(offers, region = null, condition = null, platform = null) {
@@ -786,9 +1037,22 @@ async function loadWishlistAndInsights() {
     state.fxRates = wishData.fx_rates;
     renderFxBadge();
   }
+  const staticScrapeLink = document.getElementById("static-scrape-link");
+  if (staticScrapeLink) staticScrapeLink.hidden = true;
+  const localScrapeBtn = document.getElementById("scrape-all-btn");
+  if (localScrapeBtn) localScrapeBtn.hidden = false;
+
   state.baseWishlistRows = wishData.items || [];
   state.baseInsights = insightData.cards || [];
   state.serverPurchased = purchasedData.items || [];
+
+  const newestLocalTs = (wishData.scrape_progress && wishData.scrape_progress.finished_at) ||
+    state.baseWishlistRows.reduce((best, row) => {
+      const ts = row.last_scraped || "";
+      return ts > best ? ts : best;
+    }, "");
+  state.snapshotUpdatedAt = newestLocalTs || null;
+  renderSnapshotTimestampPill(newestLocalTs || null, false);
 
   updateProgressUI(wishData.scrape_progress);
   recomputeAndRenderViews();
@@ -1280,6 +1544,7 @@ function updateProgressUI(prog) {
   if (prog.running) {
     panel.hidden = false;
     startBtn.disabled = true;
+    startBtn.innerHTML = SCRAPE_RUNNING_HTML;
     stopBtn.hidden = false;
     txt.textContent = prog.status_text || "Scraping wishlist…";
     cnt.textContent = `${prog.completed_games} / ${prog.total_games} (${prog.in_stock_saved} in-stock found)`;
@@ -1288,7 +1553,11 @@ function updateProgressUI(prog) {
     startPollingScrape();
   } else {
     startBtn.disabled = false;
+    startBtn.innerHTML = SCRAPE_BTN_HTML;
     stopBtn.hidden = true;
+    if (prog.finished_at) {
+      renderSnapshotTimestampPill(prog.finished_at, false);
+    }
     if (prog.finished_at && prog.total_games > 0) {
       panel.hidden = false;
       txt.textContent = `${prog.status_text} · ${prog.in_stock_saved} in-stock / ${prog.items_saved} total`;
@@ -1311,7 +1580,7 @@ function startPollingScrape() {
       if (!prog.running) {
         await loadWishlistAndInsights();
         await loadHealth();
-        announce("Scrape All completed");
+        announce("Scrape completed");
       } else if (prog.completed_games % 3 === 0) {
         await loadWishlistAndInsights();
       }
@@ -1330,9 +1599,22 @@ function stopPollingScrape() {
 
 async function startScrapeAll() {
   if (state.staticMode) return;
-  const res = await apiJson("/api/scrape/all", { method: "POST" });
-  updateProgressUI(res.progress);
-  announce("Started scraping all wishlist games");
+  const startBtn = document.getElementById("scrape-all-btn");
+  if (startBtn) {
+    startBtn.disabled = true;
+    startBtn.innerHTML = SCRAPE_RUNNING_HTML;
+  }
+  try {
+    const res = await apiJson("/api/scrape/all", { method: "POST" });
+    updateProgressUI(res.progress);
+    announce("Started scraping all wishlist games");
+  } catch (err) {
+    if (startBtn) {
+      startBtn.disabled = false;
+      startBtn.innerHTML = SCRAPE_BTN_HTML;
+    }
+    announce(`Failed to start scrape: ${err.message}`);
+  }
 }
 
 async function stopScrapeAll() {
@@ -1387,13 +1669,43 @@ async function togglePersonalWishlist(game, nextVal) {
       body: JSON.stringify({ in_personal_wishlist: targetVal }),
     });
     await loadWishlistAndInsights();
-  } else {
-    const cfg = state.userConfig || loadUserConfig();
-    cfg.personalWishlistOverrides[game.id] = targetVal;
-    saveUserConfig();
-    recomputeAndRenderViews();
+    showToast(
+      targetVal ? `Added ${game.title} to My Wishlist` : `Removed ${game.title} from My Wishlist`,
+      "success",
+      3500
+    );
+    return;
   }
+
+  const cfg = state.userConfig || loadUserConfig();
+  cfg.personalWishlistOverrides[game.id] = targetVal;
+  saveUserConfig();
+  recomputeAndRenderViews();
   announce(targetVal ? `Added ${game.title} to My Wishlist` : `Removed ${game.title} from My Wishlist`);
+
+  const pat = getGhPat();
+  if (pat) {
+    enqueueGitHubSync(async () => {
+      try {
+        const res = await ghMutateJsonFile(
+          "data/wishlist.json",
+          (items) => {
+            const idx = items.findIndex((it) => it && it.id === game.id);
+            if (idx === -1) return { changed: false, items };
+            const copy = [...items];
+            copy[idx] = { ...copy[idx], in_personal_wishlist: targetVal };
+            return { changed: true, items: copy };
+          },
+          `Update wishlist.json from DiscVault web (${game.title})`,
+          pat
+        );
+        void res;
+        showToast("Synced to GitHub", "success", 3500);
+      } catch (err) {
+        showToast(`GitHub sync failed: ${err.message}`, "error", 6500);
+      }
+    });
+  }
 }
 
 async function markGameAsPurchased(game, priceVal, storeVal, dateVal) {
@@ -1417,37 +1729,149 @@ async function markGameAsPurchased(game, priceVal, storeVal, dateVal) {
       body: JSON.stringify(record),
     });
     await loadWishlistAndInsights();
-  } else {
-    const cfg = state.userConfig || loadUserConfig();
-    cfg.purchasedOverrides = (cfg.purchasedOverrides || []).filter((p) => p.id !== game.id);
-    cfg.purchasedOverrides.push(record);
-    cfg.unpurchasedSeedIds = (cfg.unpurchasedSeedIds || []).filter((id) => id !== game.id);
-    saveUserConfig();
-    recomputeAndRenderViews();
+    announce(`Moved ${game.title} to Collection / Purchased`);
+    await openGameDetail(game.id);
+    return;
   }
 
+  const cfg = state.userConfig || loadUserConfig();
+  cfg.purchasedOverrides = (cfg.purchasedOverrides || []).filter((p) => p.id !== game.id);
+  cfg.purchasedOverrides.push(record);
+  cfg.unpurchasedSeedIds = (cfg.unpurchasedSeedIds || []).filter((id) => id !== game.id);
+  saveUserConfig();
+  recomputeAndRenderViews();
   announce(`Moved ${game.title} to Collection / Purchased`);
   await openGameDetail(game.id);
+
+  const pat = getGhPat();
+  if (pat) {
+    enqueueGitHubSync(async () => {
+      try {
+        let removedMeta = null;
+        await ghMutateJsonFile(
+          "data/wishlist.json",
+          (items) => {
+            const match = items.find((it) => it && it.id === game.id);
+            if (!match) return { changed: false, items };
+            removedMeta = match;
+            return {
+              changed: true,
+              items: items.filter((it) => it && it.id !== game.id),
+            };
+          },
+          `Move ${game.title} to purchased from DiscVault web`,
+          pat
+        );
+
+        await ghMutateJsonFile(
+          "data/purchased.json",
+          (items) => {
+            const fullRecord = {
+              id: record.id,
+              title: record.title,
+              platform: record.platform,
+              ...(record.purchase_price_inr != null ? { purchase_price_inr: record.purchase_price_inr } : {}),
+              ...(record.store ? { store: record.store } : {}),
+              ...(record.purchased_at ? { purchased_at: record.purchased_at } : {}),
+              ...(removedMeta?.year != null ? { year: removedMeta.year } : record.year != null ? { year: record.year } : {}),
+              ...(removedMeta?.category ? { category: removedMeta.category } : record.category ? { category: record.category } : {}),
+              ...(Array.isArray(removedMeta?.tags) && removedMeta.tags.length ? { tags: removedMeta.tags } : record.tags ? { tags: record.tags } : {}),
+              ...(Array.isArray(removedMeta?.aliases) && removedMeta.aliases.length ? { aliases: removedMeta.aliases } : {}),
+              ...(Array.isArray(removedMeta?.exclude_keywords) && removedMeta.exclude_keywords.length ? { exclude_keywords: removedMeta.exclude_keywords } : {}),
+              ...(removedMeta?.cover_url ? { cover_url: removedMeta.cover_url } : record.cover_url ? { cover_url: record.cover_url } : {}),
+              ...(removedMeta && typeof removedMeta.in_personal_wishlist === "boolean" ? { in_personal_wishlist: removedMeta.in_personal_wishlist } : {}),
+              ...(Array.isArray(removedMeta?.presets) && removedMeta.presets.length ? { presets: removedMeta.presets } : {}),
+              ...(removedMeta?.relevance_tier != null ? { relevance_tier: removedMeta.relevance_tier } : {}),
+            };
+            const filtered = items.filter((p) => p && p.id !== record.id);
+            filtered.push(fullRecord);
+            filtered.sort((a, b) => collator.compare(a.platform || "", b.platform || "") || collator.compare(a.title || "", b.title || ""));
+            return { changed: true, items: filtered };
+          },
+          `Update purchased.json from DiscVault web`,
+          pat
+        );
+        showToast("Synced to GitHub", "success", 3500);
+      } catch (err) {
+        showToast(`GitHub sync failed: ${err.message}`, "error", 6500);
+      }
+    });
+  }
 }
 
 async function moveGameBackToWishlist(game) {
   if (!state.staticMode) {
     await apiJson(`/api/purchased/${encodeURIComponent(game.id)}`, { method: "DELETE" });
     await loadWishlistAndInsights();
-  } else {
-    const cfg = state.userConfig || loadUserConfig();
-    cfg.purchasedOverrides = (cfg.purchasedOverrides || []).filter((p) => p.id !== game.id);
-    if (state.serverPurchased.some((p) => p.id === game.id)) {
-      if (!(cfg.unpurchasedSeedIds || []).includes(game.id)) {
-        cfg.unpurchasedSeedIds = [...(cfg.unpurchasedSeedIds || []), game.id];
-      }
-    }
-    saveUserConfig();
-    recomputeAndRenderViews();
+    announce(`Moved ${game.title} back to Wishlist`);
+    await openGameDetail(game.id);
+    return;
   }
 
+  const cfg = state.userConfig || loadUserConfig();
+  cfg.purchasedOverrides = (cfg.purchasedOverrides || []).filter((p) => p.id !== game.id);
+  if (state.serverPurchased.some((p) => p.id === game.id)) {
+    if (!(cfg.unpurchasedSeedIds || []).includes(game.id)) {
+      cfg.unpurchasedSeedIds = [...(cfg.unpurchasedSeedIds || []), game.id];
+    }
+  }
+  saveUserConfig();
+  recomputeAndRenderViews();
   announce(`Moved ${game.title} back to Wishlist`);
   await openGameDetail(game.id);
+
+  const pat = getGhPat();
+  if (pat) {
+    enqueueGitHubSync(async () => {
+      try {
+        let removedPurchased = null;
+        await ghMutateJsonFile(
+          "data/purchased.json",
+          (items) => {
+            const target = items.find((p) => p && p.id === game.id);
+            if (!target) return { changed: false, items };
+            removedPurchased = target;
+            return {
+              changed: true,
+              items: items.filter((p) => p && p.id !== game.id),
+            };
+          },
+          `Update purchased.json from DiscVault web`,
+          pat
+        );
+
+        await ghMutateJsonFile(
+          "data/wishlist.json",
+          (items) => {
+            if (items.some((e) => e && e.id === game.id)) {
+              return { changed: false, items };
+            }
+            const src = removedPurchased || game;
+            const restored = {
+              id: String(src.id),
+              title: String(src.title),
+              year: src.year ?? null,
+              platform: src.platform || "PS4",
+              category: src.category || "Popular Third-Party (AAA)",
+              tags: Array.isArray(src.tags) ? src.tags : [],
+              aliases: Array.isArray(src.aliases) ? src.aliases : [],
+              exclude_keywords: Array.isArray(src.exclude_keywords) ? src.exclude_keywords : [],
+              cover_url: src.cover_url ?? null,
+              in_personal_wishlist: src.in_personal_wishlist !== false,
+              presets: Array.isArray(src.presets) && src.presets.length ? src.presets : [src.category || "Popular Third-Party (AAA)"],
+              relevance_tier: Number.isFinite(Number(src.relevance_tier)) ? Number(src.relevance_tier) : 10,
+            };
+            return { changed: true, items: [...items, restored] };
+          },
+          `Restore ${game.title} to wishlist.json from DiscVault web`,
+          pat
+        );
+        showToast("Synced to GitHub", "success", 3500);
+      } catch (err) {
+        showToast(`GitHub sync failed: ${err.message}`, "error", 6500);
+      }
+    });
+  }
 }
 
 async function openGameDetail(wishlistId) {
@@ -1714,6 +2138,7 @@ async function openGameDetail(wishlistId) {
 /* Single-User Sync Profile Modal + Backup JSON + Personal Wishlist Modal */
 function renderProfileModal() {
   const cfg = state.userConfig || loadUserConfig();
+  renderGhTokenStatus();
   const cardEl = document.getElementById("profile-summary-card");
   if (!cardEl) return;
 
@@ -2195,6 +2620,28 @@ function wireEvents() {
     profileDlg.showModal();
   });
   document.getElementById("profile-close-btn").addEventListener("click", () => profileDlg.close());
+  document.getElementById("static-scrape-link")?.addEventListener("click", triggerGitHubScrapeDispatch);
+  document.getElementById("toast-close-btn")?.addEventListener("click", () => {
+    clearTimeout(state.toastTimer);
+    document.getElementById("toast-banner").hidden = true;
+  });
+  document.getElementById("save-gh-pat-btn")?.addEventListener("click", () => {
+    const input = document.getElementById("gh-pat-input");
+    const val = (input?.value || "").trim();
+    if (!val) {
+      input?.focus();
+      showToast("Paste a GitHub Personal Access Token first.", "warn", 3500);
+      return;
+    }
+    setGhPat(val);
+    showToast("Saved GitHub Sync Token in local browser storage.", "success", 4000);
+  });
+  document.getElementById("clear-gh-pat-btn")?.addEventListener("click", () => {
+    setGhPat("");
+    const input = document.getElementById("gh-pat-input");
+    if (input) input.value = "";
+    showToast("Cleared GitHub Sync Token from browser.", "info", 3500);
+  });
   document.getElementById("reset-snapshot-btn")?.addEventListener("click", () => {
     resetOverridesToRepoSnapshot();
     const statusEl = document.getElementById("profile-io-status");

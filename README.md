@@ -2,7 +2,7 @@
 
 Availability-first price and stock tracker for physical **PS4** and **PS5** game discs across **India**, the **United Kingdom**, and **Singapore**.
 
-**Live Dashboard (auto-updated every 6 hours):** https://02dhruvshah.github.io/Game-Searcher/
+**Live Dashboard (auto-updated every 12 hours):** https://02dhruvshah.github.io/Game-Searcher/
 
 ---
 
@@ -47,7 +47,7 @@ Creates/activates `.venv`, installs dependencies from `requirements.txt`, starts
 ```text
 Game Searcher/
 ├── .github/workflows/
-│   ├── scrape_snapshot.yml   # 6-hour scheduled scrape -> commits public/prices.json
+│   ├── scrape_snapshot.yml   # 12-hour scheduled scrape -> commits public/prices.json
 │   └── pages.yml             # Deploys frontend/ to GitHub Pages
 ├── backend/
 │   ├── main.py               # FastAPI server & API routes
@@ -70,7 +70,7 @@ Game Searcher/
 
 ## Roadmap
 - [x] Core FastAPI tracker & 14 modular store scrapers
-- [x] Automated 6-hour GitHub Actions snapshot (`public/prices.json`)
+- [x] Automated 12-hour GitHub Actions snapshot (`public/prices.json`)
 - [x] GitHub Pages static dashboard with local profiles & Purchased tracking
 - [ ] **Next:** Flutter Android APK camera scanner (on-device ML Kit OCR + Gemini Flash-Lite fallback) synced with `public/prices.json` for in-store price checks
 - [ ] **Later:** eBay Global scraper (filtered for shipping to India `400016` <= ₹500)

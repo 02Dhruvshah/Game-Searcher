@@ -59,6 +59,14 @@ def test_wishlist_cleanup_lost_soul_aside_and_api_routes():
     r_home = client.get("/")
     assert r_home.status_code == 200
     assert "DiscVault" in r_home.text
+    assert 'class="brand-disc-svg"' in r_home.text
+    assert ">DV<" not in r_home.text
+    assert 'id="scrape-all-btn"' in r_home.text
+    assert 'id="static-scrape-link"' in r_home.text
+    assert 'id="gh-pat-input"' in r_home.text
+    assert 'id="gh-pat-status-badge"' in r_home.text
+    assert 'id="gh-actions-fallback-link"' in r_home.text
+    assert "Scrape Now" in r_home.text
     assert "View / Edit List" in r_home.text
     assert "Quit App" in r_home.text
     assert "Collection / Purchased" in r_home.text

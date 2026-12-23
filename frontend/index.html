@@ -14,7 +14,22 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-badge" aria-hidden="true">DV</div>
+        <div class="brand-badge" aria-hidden="true">
+          <svg class="brand-disc-svg" width="38" height="38" viewBox="0 0 64 64" aria-hidden="true">
+            <defs>
+              <linearGradient id="brand-disc-grad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="45%" stop-color="#0070d1"/>
+                <stop offset="100%" stop-color="#003791"/>
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="30" fill="url(#brand-disc-grad)" stroke="#93c5fd" stroke-width="2"/>
+            <path d="M13 18 A24 24 0 0 1 46 13" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-linecap="round"/>
+            <path d="M18 51 A24 24 0 0 0 51 18" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="32" cy="32" r="12" fill="#0b2545" fill-opacity="0.65" stroke="#60a5fa" stroke-width="1.5"/>
+            <circle cx="32" cy="32" r="6.5" fill="#080c14" stroke="#1e3a8a" stroke-width="1.2"/>
+          </svg>
+        </div>
         <div>
           <h1 class="brand-title">DiscVault</h1>
           <p class="brand-sub">IN · UK · SG Physical PS4 &amp; PS5 Tracker</p>
@@ -61,6 +76,32 @@
           </svg>
         </button>
 
+        <button type="button" id="scrape-all-btn" class="btn btn-accent desktop-only-scrape" title="Scrape live prices &amp; stock across all stores">
+          <svg class="btn-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+            <path d="M21 3v6h-6"></path>
+          </svg>
+          <span>Scrape Now</span>
+        </button>
+
+        <button
+          type="button"
+          id="static-scrape-link"
+          class="btn btn-accent btn-compact desktop-only-scrape"
+          title="Trigger GitHub Actions live scrape"
+          hidden
+        >
+          <svg class="btn-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+            <path d="M21 3v6h-6"></path>
+          </svg>
+          <span>Scrape Now</span>
+        </button>
+
+        <button type="button" id="stop-scrape-btn" class="btn btn-danger desktop-only-scrape" hidden>
+          Stop Scrape
+        </button>
+
         <button type="button" id="manage-list-btn" class="btn btn-secondary">
           <svg class="btn-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="8" y1="6" x2="21" y2="6"></line>
@@ -71,13 +112,6 @@
             <line x1="3" y1="18" x2="3.01" y2="18"></line>
           </svg>
           <span>View / Edit List</span>
-        </button>
-
-        <button type="button" id="scrape-all-btn" class="btn btn-accent">
-          <span aria-hidden="true">↻</span> Scrape All
-        </button>
-        <button type="button" id="stop-scrape-btn" class="btn btn-danger" hidden>
-          Stop Scrape
         </button>
 
         <button type="button" id="quit-app-btn" class="btn btn-quit" title="Shut down DiscVault server">
@@ -342,6 +376,35 @@
         </p>
       </section>
 
+      <section class="wl-add-box" aria-labelledby="github-sync-heading">
+        <div class="wl-list-header">
+          <h3 id="github-sync-heading" class="wl-section-title">GitHub Direct Sync (Static Desktop Mode)</h3>
+          <span id="gh-pat-status-badge" class="tag-chip">Not set</span>
+        </div>
+        <div class="field">
+          <label for="gh-pat-input">GitHub Sync Token (Local Browser Only)</label>
+          <div class="pat-input-row">
+            <input id="gh-pat-input" type="password" placeholder="github_pat_... or ghp_..." autocomplete="off" spellcheck="false">
+            <button type="button" id="save-gh-pat-btn" class="btn btn-accent">Save Token</button>
+            <button type="button" id="clear-gh-pat-btn" class="btn btn-danger" hidden>Clear</button>
+          </div>
+        </div>
+        <div class="pat-meta-row">
+          <p class="muted" style="font-size: 0.78rem; margin: 0;">
+            Saved only in browser <code>localStorage</code> (never uploaded to git). Needs Actions &amp; Contents Read/Write permissions.
+          </p>
+          <a
+            id="gh-actions-fallback-link"
+            class="btn btn-xs btn-secondary"
+            href="https://github.com/02Dhruvshah/Game-Searcher/actions/workflows/scrape_snapshot.yml"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open Actions ↗
+          </a>
+        </div>
+      </section>
+
       <section class="wl-list-box" aria-labelledby="profile-sync-heading">
         <h3 id="profile-sync-heading" class="wl-section-title">Backup &amp; Transfer JSON</h3>
         <p class="muted" style="font-size: 0.82rem;">Export or import your local temporary overrides &amp; collected discs JSON across browsers.</p>
@@ -458,6 +521,11 @@
       <h2>DiscVault Stopped</h2>
       <p class="muted">The local FastAPI server has shut down cleanly. You can close this browser tab.</p>
     </div>
+  </div>
+
+  <div id="toast-banner" class="toast-banner" role="status" aria-live="polite" hidden>
+    <span id="toast-banner-text"></span>
+    <button type="button" id="toast-close-btn" class="toast-close-btn" aria-label="Dismiss notification">✕</button>
   </div>
 
   <div id="live-announcer" role="status" aria-live="polite" class="visually-hidden"></div>
