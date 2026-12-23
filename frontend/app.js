@@ -40,7 +40,7 @@ const SCRAPE_BTN_HTML = `
     <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
     <path d="M21 3v6h-6"></path>
   </svg>
-  <span>Scrape Now</span>
+  <span>Refresh Now</span>
 `;
 
 const SCRAPE_RUNNING_HTML = `
@@ -48,8 +48,25 @@ const SCRAPE_RUNNING_HTML = `
     <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
     <path d="M21 3v6h-6"></path>
   </svg>
-  <span>Scraping…</span>
+  <span>Refreshing…</span>
 `;
+
+const CANONICAL_GENRE_TAGS = [
+  "Action",
+  "Adventure",
+  "Co-op",
+  "Fighting",
+  "FPS",
+  "Horror",
+  "LEGO",
+  "Open World",
+  "Platformer",
+  "Racing",
+  "RPG",
+  "Shooter",
+  "Stealth",
+  "Story",
+];
 
 const BUNDLE_GROUPS = [
   { id: "watch-dogs-duo", title: "Watch Dogs 1 + Watch Dogs 2 Regional Bundle", members: ["watch-dogs-ps4", "watch-dogs-2-ps4"] },
@@ -82,7 +99,7 @@ const state = {
   insights: [],
   userConfig: null,
   lastQuickSearch: null,
-  filterText: "",
+  selectedTags: [],
   wlModalFilter: "",
   pwSearchText: "",
   pwShowCatalog: false,
@@ -105,7 +122,10 @@ function todayIsoDate() {
 function defaultUserConfig() {
   return {
     activePreset: "all",
+    defaultPreset: "all",
     sortBy: "relevance",
+    preferredTags: [],
+    autoApplyPreferredTags: false,
     lastSnapshotUpdatedAt: null,
     purchasedOverrides: [],
     unpurchasedSeedIds: [],
@@ -134,10 +154,15 @@ function sanitizePurchasedList(items) {
 function sanitizeUserConfig(raw) {
   const base = defaultUserConfig();
   if (!raw || typeof raw !== "object") return base;
-  const activePreset = PRESET_FILTERS.includes(raw.activePreset) ? raw.activePreset : "all";
+  const defaultPreset = PRESET_FILTERS.includes(raw.defaultPreset) ? raw.defaultPreset : "all";
+  const activePreset = PRESET_FILTERS.includes(raw.activePreset) ? raw.activePreset : defaultPreset;
   const sortBy = ["relevance", "price_asc", "price_desc", "alpha"].includes(raw.sortBy)
     ? raw.sortBy
     : "relevance";
+  const preferredTags = Array.isArray(raw.preferredTags)
+    ? [...new Set(raw.preferredTags.map((x) => String(x).trim()).filter((t) => t && t.toLowerCase() !== "rare"))]
+    : [];
+  const autoApplyPreferredTags = Boolean(raw.autoApplyPreferredTags);
   const pwOverrides = {};
   if (raw.personalWishlistOverrides && typeof raw.personalWishlistOverrides === "object") {
     for (const [k, v] of Object.entries(raw.personalWishlistOverrides)) {
@@ -146,7 +171,10 @@ function sanitizeUserConfig(raw) {
   }
   return {
     activePreset,
+    defaultPreset,
     sortBy,
+    preferredTags,
+    autoApplyPreferredTags,
     lastSnapshotUpdatedAt: raw.lastSnapshotUpdatedAt ? String(raw.lastSnapshotUpdatedAt) : null,
     purchasedOverrides: sanitizePurchasedList(raw.purchasedOverrides),
     unpurchasedSeedIds: Array.isArray(raw.unpurchasedSeedIds)
@@ -169,7 +197,14 @@ function loadUserConfig() {
   } catch {
     // ignore corrupted localStorage
   }
-  state.userConfig = cfg || defaultUserConfig();
+  cfg = cfg || defaultUserConfig();
+  if (PRESET_FILTERS.includes(cfg.defaultPreset)) {
+    cfg.activePreset = cfg.defaultPreset;
+  }
+  if (cfg.autoApplyPreferredTags && cfg.preferredTags.length) {
+    state.selectedTags = [...cfg.preferredTags];
+  }
+  state.userConfig = cfg;
   saveUserConfig();
   return state.userConfig;
 }
@@ -462,13 +497,15 @@ async function triggerGitHubScrapeDispatch() {
   const token = getGhPat();
   if (!token) {
     const profileDlg = document.getElementById("profile-dialog");
+    const syncDetails = document.getElementById("github-sync-details");
     const statusEl = document.getElementById("profile-io-status");
     if (statusEl) {
-      statusEl.textContent = "Add your GitHub Sync Token for one-click Scrape Now, or use Open Actions ↗.";
+      statusEl.textContent = "Add your GitHub Sync Token under Advanced: GitHub Direct Sync for one-click Refresh Now.";
     }
     renderProfileModal();
+    if (syncDetails) syncDetails.open = true;
     if (profileDlg && !profileDlg.open) profileDlg.showModal();
-    setTimeout(() => document.getElementById("gh-pat-input")?.focus(), 20);
+    setTimeout(() => document.getElementById("gh-pat-input")?.focus(), 25);
     return;
   }
 
@@ -606,14 +643,35 @@ function isLocalEnvironment() {
   return window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
 }
 
+function formatCleanInStockDetail(detail) {
+  const raw = String(detail || "").trim();
+  if (!raw || /^in\s+stock$/i.test(raw)) return "Available";
+  if (/^in\s+store\b/i.test(raw)) return raw;
+  const qtyCountMatch = raw.match(/^(\d+)\s+in\s+stock\b(.*)$/i);
+  if (qtyCountMatch) {
+    const tail = qtyCountMatch[2] ? qtyCountMatch[2].trim() : "";
+    return tail ? `${qtyCountMatch[1]} units ${tail}` : `${qtyCountMatch[1]} units`;
+  }
+  const parenQty = raw.match(/^in\s+stock\s*\(([^)]+)\)$/i);
+  if (parenQty) {
+    return parenQty[1].trim();
+  }
+  const onlineMatch = raw.match(/^in\s+stock\s+(online\b.*)$/i);
+  if (onlineMatch) {
+    return onlineMatch[1].trim();
+  }
+  const stripped = raw.replace(/^in\s+stock[:\s-]*/i, "").trim();
+  return stripped || "Available";
+}
+
 function renderSnapshotTimestampPill(updatedAt, isStatic = state.staticMode) {
   const pill = document.getElementById("snapshot-pill");
   if (!pill) return;
   if (!updatedAt) {
     pill.hidden = isStatic;
     if (!isStatic) {
-      pill.textContent = "Snapshot: Not scraped yet";
-      pill.title = "Run Scrape Now to capture local store prices";
+      pill.textContent = "Last refreshed at: Not scraped yet";
+      pill.title = "Run Refresh Now to capture local store prices";
     }
     return;
   }
@@ -630,10 +688,10 @@ function renderSnapshotTimestampPill(updatedAt, isStatic = state.staticMode) {
     // keep raw timestamp
   }
   pill.hidden = false;
-  pill.textContent = `Snapshot: ${formatted}`;
+  pill.textContent = `Last refreshed at: ${formatted}`;
   pill.title = isStatic
     ? `Static snapshot synced from GitHub Actions (${updatedAt})`
-    : `Latest local scrape timestamp (${updatedAt})`;
+    : `Latest local refresh timestamp (${updatedAt})`;
 }
 
 function applyStaticModeUI(updatedAt) {
@@ -869,7 +927,7 @@ async function fetchStaticSnapshot() {
         presets: Array.isArray(g.presets) ? g.presets : [g.category],
         in_personal_wishlist: g.in_personal_wishlist !== false,
         relevance_tier: Number.isFinite(Number(g.relevance_tier)) ? Number(g.relevance_tier) : 10,
-        tags: g.is_rare ? ["rare"] : [],
+        tags: Array.isArray(g.tags) ? g.tags : (g.is_rare ? ["rare"] : []),
         cover_url: sanitizeStaticCover(g.cover_url),
         year: g.year || null,
       },
@@ -969,6 +1027,7 @@ function recomputeAndRenderViews() {
 
   renderProfileHeaderChip();
   renderPresetPillsBar();
+  renderTagFilterControls();
   renderAllTables();
   renderInsights();
   renderPurchasedTable();
@@ -999,11 +1058,13 @@ async function loadHealth() {
 }
 
 function renderFxBadge() {
-  const badge = document.getElementById("fx-badge");
-  if (!badge) return;
   const gbp = Number(state.fxRates.GBP || 108.5).toFixed(2);
   const sgd = Number(state.fxRates.SGD || 63.5).toFixed(2);
-  badge.textContent = `FX: £1 = ₹${gbp} · S$1 = ₹${sgd}`;
+  const text = `FX: £1 = ₹${gbp} · S$1 = ₹${sgd}`;
+  const badge = document.getElementById("fx-badge");
+  if (badge) badge.textContent = text;
+  const profileBadge = document.getElementById("profile-fx-badge");
+  if (profileBadge) profileBadge.textContent = text;
 }
 
 function renderStoreHealth(healthRows, storeMeta) {
@@ -1058,11 +1119,55 @@ async function loadWishlistAndInsights() {
   recomputeAndRenderViews();
 }
 
+function getDisplayGenreTags(game) {
+  return (game?.tags || []).filter((t) => t && t.toLowerCase() !== "rare");
+}
+
+function getAvailableGenreTags() {
+  const present = new Set();
+  for (const row of state.allUnownedWishlistRows) {
+    for (const t of getDisplayGenreTags(row.game)) {
+      present.add(t);
+    }
+  }
+  if (!present.size) return [...CANONICAL_GENRE_TAGS];
+  return [...present].sort((a, b) => collator.compare(a, b));
+}
+
+function renderTagFilterControls() {
+  const grid = document.getElementById("tag-filter-grid");
+  const labelEl = document.getElementById("tag-filter-label");
+  const btn = document.getElementById("tag-filter-btn");
+  const tags = getAvailableGenreTags();
+  const selectedSet = new Set(state.selectedTags);
+
+  if (grid) {
+    grid.innerHTML = tags
+      .map((tag) => {
+        const checked = selectedSet.has(tag) ? "checked" : "";
+        return `
+          <label class="tag-check-item">
+            <input type="checkbox" class="tag-filter-cb" value="${escapeHtml(tag)}" ${checked}>
+            <span>${escapeHtml(tag)}</span>
+          </label>
+        `;
+      })
+      .join("");
+  }
+
+  const activeCount = state.selectedTags.filter((t) => tags.includes(t) || state.allUnownedWishlistRows.length === 0).length;
+  if (labelEl) {
+    labelEl.textContent = activeCount > 0 ? `Tags (${activeCount})` : "Tags";
+  }
+  if (btn) {
+    btn.classList.toggle("has-filters", activeCount > 0);
+  }
+}
+
 function filterRow(row) {
-  const q = state.filterText.trim().toLowerCase();
-  if (!q) return true;
-  const hay = `${row.game.title} ${row.game.category} ${(row.game.presets || []).join(" ")} ${(row.game.tags || []).join(" ")}`.toLowerCase();
-  return hay.includes(q);
+  if (!state.selectedTags.length) return true;
+  const gameTags = new Set(getDisplayGenreTags(row.game));
+  return state.selectedTags.some((t) => gameTags.has(t));
 }
 
 function rowBestPriceInr(row) {
@@ -1131,9 +1236,17 @@ function buildThumbHtml(game) {
 
 function buildGameCellHtml(row) {
   const g = row.game;
+  const cfg = state.userConfig || loadUserConfig();
+  const prefSet = new Set(cfg.preferredTags || []);
   const rareTag = (g.tags || []).includes("rare") ? `<span class="tag-chip rare">★ Rare</span>` : "";
   const catCls = categoryClass(g.category);
   const yearStr = g.year ? `(${g.year})` : "";
+  const genres = getDisplayGenreTags(g).slice(0, 3);
+  const genreHtml = genres.length
+    ? `<span class="row-genres">${genres
+        .map((t) => (prefSet.has(t) ? `<span class="pref-hit">${escapeHtml(t)}</span>` : escapeHtml(t)))
+        .join(" · ")}</span>`
+    : "";
   const countTxt = state.staticMode ? `${row.in_stock_count} in stock` : `${row.in_stock_count} in stock · ${row.oos_count} OOS`;
   return `
     <div class="game-row-wrap">
@@ -1145,6 +1258,7 @@ function buildGameCellHtml(row) {
         <div class="game-meta">
           <span class="tag-chip ${catCls}">${escapeHtml(g.category)}</span>
           ${rareTag}
+          ${genreHtml}
           <span>${countTxt}</span>
         </div>
       </div>
@@ -1269,10 +1383,11 @@ function renderPurchasedTable() {
   if (!tbody || !badge) return;
 
   badge.textContent = String(state.purchased.length);
-  const q = state.filterText.trim().toLowerCase();
+  const selectedTags = state.selectedTags || [];
   const filtered = state.purchased.filter((p) => {
-    if (!q) return true;
-    return `${p.title} ${p.platform} ${p.id} ${p.store || ""}`.toLowerCase().includes(q);
+    if (!selectedTags.length) return true;
+    const tags = p.tags || [];
+    return selectedTags.some((t) => tags.includes(t));
   });
 
   if (!filtered.length) {
@@ -1385,7 +1500,9 @@ async function handleQuickSearch(event) {
     for (const row of state.allUnownedWishlistRows) {
       const g = row.game;
       const gameMatches = g.title.toLowerCase().includes(qLow);
-      for (const off of state.staticOffersById[g.id] || []) {
+      const bucket = state.staticOffersById[g.id];
+      const allG = bucket ? [...(bucket.in_stock || []), ...(bucket.out_of_stock || [])] : [];
+      for (const off of allG) {
         if (gameMatches || off.title.toLowerCase().includes(qLow)) {
           matchedOffers.push(off);
         }
@@ -2006,10 +2123,10 @@ async function openGameDetail(wishlistId) {
         .map(
           (it) => `
           <tr>
-            <td><strong>${escapeHtml(it.store)}</strong> (${escapeHtml(it.region)})</td>
             <td>${escapeHtml(it.title)}</td>
+            <td><strong>${escapeHtml(it.store)}</strong> (${escapeHtml(it.region)})</td>
             <td>${escapeHtml(it.condition.toUpperCase())}</td>
-            <td><span class="stock-badge in">✓ ${escapeHtml(it.stock_detail)}</span></td>
+            <td><span class="stock-badge in">${escapeHtml(formatCleanInStockDetail(it.stock_detail))}</span></td>
             <td>${renderPricePill(it)}</td>
           </tr>
         `
@@ -2021,8 +2138,8 @@ async function openGameDetail(wishlistId) {
     .map(
       (it) => `
       <tr>
-        <td>${escapeHtml(it.store)} (${escapeHtml(it.region)})</td>
         <td>${escapeHtml(it.title)}</td>
+        <td>${escapeHtml(it.store)} (${escapeHtml(it.region)})</td>
         <td>${escapeHtml(it.condition.toUpperCase())}</td>
         <td><span class="stock-badge out">✕ ${escapeHtml(it.stock_detail)}</span></td>
         <td><a href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer" class="oos-badge">${escapeHtml(formatCombinedPrice(it))} ↗</a></td>
@@ -2051,7 +2168,7 @@ async function openGameDetail(wishlistId) {
       <summary>Out-of-Stock Offers (${(data.out_of_stock || []).length})</summary>
       <div tabindex="0" role="region" aria-label="Out-of-stock offers" class="table-wrapper">
         <table class="data-table data-table-muted">
-          <thead><tr><th>Store</th><th>Title</th><th>Cond</th><th>Stock</th><th>Price</th></tr></thead>
+          <thead><tr><th>Title</th><th>Store</th><th>Cond</th><th>Stock</th><th>Price</th></tr></thead>
           <tbody>${oosRows || '<tr><td colspan="5" class="muted">None</td></tr>'}</tbody>
         </table>
       </div>
@@ -2078,7 +2195,7 @@ async function openGameDetail(wishlistId) {
     <h3 style="margin:0">In-Stock Offers (${data.in_stock.length})</h3>
     <div tabindex="0" role="region" aria-label="In-stock offers" class="table-wrapper">
       <table class="data-table">
-        <thead><tr><th>Store</th><th>Title</th><th>Cond</th><th>Stock</th><th>Price</th></tr></thead>
+        <thead><tr><th>Title</th><th>Store</th><th>Cond</th><th>Stock</th><th>Price</th></tr></thead>
         <tbody>${inStockRows}</tbody>
       </table>
     </div>
@@ -2135,13 +2252,12 @@ async function openGameDetail(wishlistId) {
   }
 }
 
-/* Single-User Sync Profile Modal + Backup JSON + Personal Wishlist Modal */
+/* Single-User Sync Profile Modal + Preferences + Personal Wishlist Modal */
 function renderProfileModal() {
   const cfg = state.userConfig || loadUserConfig();
   renderGhTokenStatus();
+  renderFxBadge();
   const cardEl = document.getElementById("profile-summary-card");
-  if (!cardEl) return;
-
   const ownedCount = state.purchased.length;
   const catalogCount = state.allUnownedWishlistRows.length;
   const pwCount = state.allUnownedWishlistRows.filter((r) => isGameInPersonalWishlist(r.game)).length;
@@ -2154,14 +2270,45 @@ function renderProfileModal() {
     ? `Static Snapshot (${state.snapshotUpdatedAt ? String(state.snapshotUpdatedAt).slice(0, 16).replace("T", " ") + " UTC" : "pending"})`
     : "Local FastAPI + SQLite";
 
-  cardEl.innerHTML = `
-    <span class="profile-card-avatar" style="background:#0070d1" aria-hidden="true">D</span>
-    <span class="profile-card-info">
-      <span class="profile-card-name">Dhruv · Single User Sync</span>
-      <span class="profile-card-meta">${ownedCount} Owned · ${pwCount} In My Wishlist · ${catalogCount} Catalog Discs</span>
-      <span class="profile-card-meta">Source: ${escapeHtml(syncSrc)}${overrideCount ? ` · ${overrideCount} temporary browser change(s)` : ""}</span>
-    </span>
-  `;
+  if (cardEl) {
+    cardEl.innerHTML = `
+      <span class="profile-card-avatar" style="background:#0070d1" aria-hidden="true">D</span>
+      <span class="profile-card-info">
+        <span class="profile-card-name">Dhruv · Single User Sync</span>
+        <span class="profile-card-meta">${ownedCount} Owned · ${pwCount} In My Wishlist · ${catalogCount} Catalog Discs</span>
+        <span class="profile-card-meta">Source: ${escapeHtml(syncSrc)}${overrideCount ? ` · ${overrideCount} temporary browser change(s)` : ""}</span>
+      </span>
+    `;
+  }
+
+  const prefGrid = document.getElementById("pref-tags-grid");
+  if (prefGrid) {
+    const tags = getAvailableGenreTags();
+    const prefSet = new Set(cfg.preferredTags || []);
+    prefGrid.innerHTML = tags
+      .map((tag) => {
+        const checked = prefSet.has(tag) ? "checked" : "";
+        return `
+          <label class="pref-tag-chip">
+            <input type="checkbox" class="pref-tag-cb" value="${escapeHtml(tag)}" ${checked}>
+            <span>${escapeHtml(tag)}</span>
+          </label>
+        `;
+      })
+      .join("");
+  }
+
+  const autoCb = document.getElementById("pref-auto-apply-tags");
+  if (autoCb) autoCb.checked = Boolean(cfg.autoApplyPreferredTags);
+
+  const defSel = document.getElementById("pref-default-preset");
+  if (defSel) defSel.value = cfg.defaultPreset || "all";
+
+  const openPwBtn = document.getElementById("profile-open-pw-btn");
+  if (openPwBtn) openPwBtn.textContent = `Edit My Wishlist (${pwCount})`;
+
+  const openWlMgrBtn = document.getElementById("profile-open-wl-mgr-btn");
+  if (openWlMgrBtn) openWlMgrBtn.hidden = state.staticMode;
 }
 
 function renderPersonalWishlistModal() {
@@ -2515,16 +2662,95 @@ function wireEvents() {
   document.getElementById("quit-app-btn").addEventListener("click", quitApp);
   document.getElementById("refresh-insights-btn").addEventListener("click", loadWishlistAndInsights);
 
-  document.getElementById("wishlist-filter-input").addEventListener("input", (e) => {
-    state.filterText = e.target.value;
-    renderAllTables();
-  });
-
   document.getElementById("wishlist-sort-select")?.addEventListener("change", (e) => {
     const cfg = state.userConfig || loadUserConfig();
     cfg.sortBy = e.target.value;
     saveUserConfig();
     renderAllTables();
+  });
+
+  document.getElementById("tag-filter-grid")?.addEventListener("change", () => {
+    const checked = [...document.querySelectorAll(".tag-filter-cb:checked")].map((el) => el.value);
+    state.selectedTags = checked;
+    renderTagFilterControls();
+    renderAllTables();
+    announce(checked.length ? `Filtered by tags: ${checked.join(", ")}` : "Cleared tag filter");
+  });
+
+  document.getElementById("tag-filter-clear-btn")?.addEventListener("click", () => {
+    state.selectedTags = [];
+    renderTagFilterControls();
+    renderAllTables();
+    announce("Cleared tag filters");
+  });
+
+  document.getElementById("pref-tags-grid")?.addEventListener("change", () => {
+    const cfg = state.userConfig || loadUserConfig();
+    cfg.preferredTags = [...document.querySelectorAll(".pref-tag-cb:checked")].map((el) => el.value);
+    saveUserConfig();
+    if (cfg.autoApplyPreferredTags) {
+      state.selectedTags = [...cfg.preferredTags];
+      renderTagFilterControls();
+    }
+    renderAllTables();
+  });
+
+  document.getElementById("apply-pref-tags-btn")?.addEventListener("click", () => {
+    const cfg = state.userConfig || loadUserConfig();
+    state.selectedTags = [...(cfg.preferredTags || [])];
+    renderTagFilterControls();
+    renderAllTables();
+    showToast(
+      state.selectedTags.length
+        ? `Applied ${state.selectedTags.length} preferred tag(s) to filter`
+        : "No preferred tags selected",
+      "info",
+      3500
+    );
+  });
+
+  document.getElementById("clear-pref-tags-btn")?.addEventListener("click", () => {
+    const cfg = state.userConfig || loadUserConfig();
+    cfg.preferredTags = [];
+    saveUserConfig();
+    if (cfg.autoApplyPreferredTags) {
+      state.selectedTags = [];
+      renderTagFilterControls();
+    }
+    renderProfileModal();
+    renderAllTables();
+  });
+
+  document.getElementById("pref-auto-apply-tags")?.addEventListener("change", (e) => {
+    const cfg = state.userConfig || loadUserConfig();
+    cfg.autoApplyPreferredTags = Boolean(e.target.checked);
+    saveUserConfig();
+    if (cfg.autoApplyPreferredTags && cfg.preferredTags.length) {
+      state.selectedTags = [...cfg.preferredTags];
+      renderTagFilterControls();
+      renderAllTables();
+    }
+  });
+
+  document.getElementById("pref-default-preset")?.addEventListener("change", (e) => {
+    const cfg = state.userConfig || loadUserConfig();
+    cfg.defaultPreset = e.target.value;
+    cfg.activePreset = e.target.value;
+    saveUserConfig();
+    recomputeAndRenderViews();
+  });
+
+  document.getElementById("profile-open-pw-btn")?.addEventListener("click", () => {
+    document.getElementById("profile-dialog")?.close();
+    renderPersonalWishlistModal();
+    document.getElementById("personal-wishlist-dialog")?.showModal();
+  });
+
+  document.getElementById("profile-open-wl-mgr-btn")?.addEventListener("click", () => {
+    if (state.staticMode) return;
+    document.getElementById("profile-dialog")?.close();
+    renderWishlistManagerRows();
+    document.getElementById("wishlist-manager-dialog")?.showModal();
   });
 
   document.getElementById("preset-pills-bar")?.addEventListener("click", (e) => {
@@ -2713,6 +2939,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   loadUserConfig();
   renderProfileHeaderChip();
   renderPresetPillsBar();
+  renderTagFilterControls();
   setupTabs();
   setupSortableTables();
   wireEvents();

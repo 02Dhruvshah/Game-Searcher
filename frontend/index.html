@@ -32,7 +32,6 @@
         </div>
         <div>
           <h1 class="brand-title">DiscVault</h1>
-          <p class="brand-sub">IN · UK · SG Physical PS4 &amp; PS5 Tracker</p>
         </div>
       </div>
 
@@ -76,26 +75,26 @@
           </svg>
         </button>
 
-        <button type="button" id="scrape-all-btn" class="btn btn-accent desktop-only-scrape" title="Scrape live prices &amp; stock across all stores">
+        <button type="button" id="scrape-all-btn" class="btn btn-accent desktop-only-scrape" title="Refresh live prices &amp; stock across all stores">
           <svg class="btn-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
             <path d="M21 3v6h-6"></path>
           </svg>
-          <span>Scrape Now</span>
+          <span>Refresh Now</span>
         </button>
 
         <button
           type="button"
           id="static-scrape-link"
           class="btn btn-accent btn-compact desktop-only-scrape"
-          title="Trigger GitHub Actions live scrape"
+          title="Trigger GitHub Actions live refresh"
           hidden
         >
           <svg class="btn-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
             <path d="M21 3v6h-6"></path>
           </svg>
-          <span>Scrape Now</span>
+          <span>Refresh Now</span>
         </button>
 
         <button type="button" id="stop-scrape-btn" class="btn btn-danger desktop-only-scrape" hidden>
@@ -120,21 +119,12 @@
       </div>
     </div>
 
-    <div class="status-strip">
-      <div class="status-strip-inner">
-        <div class="status-left">
-          <div id="fx-badge" class="meta-chip">FX: Loading rates…</div>
-          <div id="snapshot-pill" class="meta-chip snapshot-pill" hidden>Snapshot: Loading…</div>
-        </div>
-        <div id="store-health-strip" class="store-health-strip" aria-label="Store scraper status"></div>
+    <div id="scrape-progress-panel" class="scrape-progress" hidden>
+      <div class="scrape-progress-row">
+        <span id="scrape-progress-text">Refreshing…</span>
+        <span id="scrape-progress-counts" class="mono">0 / 0</span>
       </div>
-      <div id="scrape-progress-panel" class="scrape-progress" hidden>
-        <div class="scrape-progress-row">
-          <span id="scrape-progress-text">Scraping…</span>
-          <span id="scrape-progress-counts" class="mono">0 / 0</span>
-        </div>
-        <progress id="scrape-progress-bar" max="100" value="0"></progress>
-      </div>
+      <progress id="scrape-progress-bar" max="100" value="0"></progress>
     </div>
   </header>
 
@@ -222,19 +212,39 @@
             <option value="price_desc">Price: High to Low</option>
             <option value="alpha">Alphabetical (A–Z)</option>
           </select>
-          <label for="wishlist-filter-input" class="visually-hidden">Filter wishlist table</label>
-          <input id="wishlist-filter-input" type="search" placeholder="Filter games or tags…" autocomplete="off">
+
+          <div class="tag-filter-wrap">
+            <button
+              type="button"
+              id="tag-filter-btn"
+              class="btn btn-secondary btn-compact tag-filter-btn"
+              popovertarget="tag-filter-popover"
+            >
+              <span id="tag-filter-label">Tags</span>
+              <span aria-hidden="true">▾</span>
+            </button>
+            <div id="tag-filter-popover" popover="auto" class="tag-popover" aria-label="Filter games by genre tag">
+              <div class="tag-popover-header">
+                <strong>Filter by Genre Tags</strong>
+                <button type="button" id="tag-filter-clear-btn" class="btn btn-xs btn-ghost">Clear</button>
+              </div>
+              <div id="tag-filter-grid" class="tag-popover-grid"></div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div id="preset-pills-bar" class="preset-pills-bar" role="group" aria-label="Preset collections">
-        <button type="button" class="preset-pill" data-preset="all" aria-pressed="true">All Catalog</button>
-        <button type="button" class="preset-pill" data-preset="My Wishlist" aria-pressed="false">My Wishlist</button>
-        <button type="button" class="preset-pill cat-sony" data-preset="Sony First-Party" aria-pressed="false">Sony First-Party</button>
-        <button type="button" class="preset-pill cat-aaa" data-preset="Popular Third-Party (AAA)" aria-pressed="false">Popular Third-Party (AAA)</button>
-        <button type="button" class="preset-pill cat-bundle" data-preset="Collections &amp; Bundles" aria-pressed="false">Collections &amp; Bundles</button>
-        <button type="button" class="preset-pill cat-third" data-preset="Third-Party &amp; Rare" aria-pressed="false">Third-Party &amp; Rare</button>
-        <button type="button" class="preset-pill cat-rare" data-preset="Rare Only" aria-pressed="false">Rare Only</button>
+      <div class="presets-meta-row">
+        <div id="preset-pills-bar" class="preset-pills-bar" role="group" aria-label="Preset collections">
+          <button type="button" class="preset-pill" data-preset="all" aria-pressed="true">All Catalog</button>
+          <button type="button" class="preset-pill" data-preset="My Wishlist" aria-pressed="false">My Wishlist</button>
+          <button type="button" class="preset-pill cat-sony" data-preset="Sony First-Party" aria-pressed="false">Sony First-Party</button>
+          <button type="button" class="preset-pill cat-aaa" data-preset="Popular Third-Party (AAA)" aria-pressed="false">Popular Third-Party (AAA)</button>
+          <button type="button" class="preset-pill cat-bundle" data-preset="Collections &amp; Bundles" aria-pressed="false">Collections &amp; Bundles</button>
+          <button type="button" class="preset-pill cat-third" data-preset="Third-Party &amp; Rare" aria-pressed="false">Third-Party &amp; Rare</button>
+          <button type="button" class="preset-pill cat-rare" data-preset="Rare Only" aria-pressed="false">Rare Only</button>
+        </div>
+        <span id="snapshot-pill" class="last-refreshed-meta" hidden>Last refreshed at: Loading…</span>
       </div>
 
       <!-- Tab 1: PS4 Pre-Owned -->
@@ -352,12 +362,12 @@
     <div id="detail-modal-body" class="modal-body"></div>
   </dialog>
 
-  <!-- Single-User Sync & Snapshot Control Modal -->
+  <!-- Single-User Sync, Preferences & Advanced Settings Modal -->
   <dialog id="profile-dialog" class="modal modal-profile" closedby="any" aria-labelledby="profile-modal-title">
     <div class="modal-header">
       <div>
-        <h2 id="profile-modal-title">Dhruv Profile &amp; Repo Sync</h2>
-        <p class="muted">Single source of truth synced from <code>data/wishlist.json</code> &amp; <code>data/purchased.json</code> via GitHub Actions.</p>
+        <h2 id="profile-modal-title">Dhruv Profile &amp; Preferences</h2>
+        <p class="muted">Single source of truth synced from <code>data/wishlist.json</code> &amp; <code>data/purchased.json</code>.</p>
       </div>
       <div class="modal-header-actions">
         <button type="button" id="profile-close-btn" class="btn btn-ghost" aria-label="Close profile dialog">✕</button>
@@ -371,43 +381,56 @@
           <button type="button" id="reset-snapshot-btn" class="btn btn-xs btn-accent">Reset to Repo Snapshot</button>
         </div>
         <div id="profile-summary-card" class="profile-summary-card"></div>
-        <p class="muted" style="font-size: 0.8rem; margin: 0;">
-          In Static GitHub Pages mode, local purchase/wishlist toggles stay temporary in your browser and automatically reset whenever a newer repo snapshot arrives.
-        </p>
+        <div class="profile-fx-row">
+          <span id="profile-fx-badge" class="meta-chip">FX: Loading rates…</span>
+          <p class="muted" style="font-size: 0.78rem; margin: 0;">
+            Temporary browser overrides auto-clear whenever a newer repo snapshot publishes.
+          </p>
+        </div>
       </section>
 
-      <section class="wl-add-box" aria-labelledby="github-sync-heading">
+      <section class="wl-add-box" aria-labelledby="profile-prefs-heading">
         <div class="wl-list-header">
-          <h3 id="github-sync-heading" class="wl-section-title">GitHub Direct Sync (Static Desktop Mode)</h3>
-          <span id="gh-pat-status-badge" class="tag-chip">Not set</span>
-        </div>
-        <div class="field">
-          <label for="gh-pat-input">GitHub Sync Token (Local Browser Only)</label>
-          <div class="pat-input-row">
-            <input id="gh-pat-input" type="password" placeholder="github_pat_... or ghp_..." autocomplete="off" spellcheck="false">
-            <button type="button" id="save-gh-pat-btn" class="btn btn-accent">Save Token</button>
-            <button type="button" id="clear-gh-pat-btn" class="btn btn-danger" hidden>Clear</button>
+          <h3 id="profile-prefs-heading" class="wl-section-title">Preferences</h3>
+          <div class="row-actions">
+            <button type="button" id="apply-pref-tags-btn" class="btn btn-xs btn-accent">Apply to Filter</button>
+            <button type="button" id="clear-pref-tags-btn" class="btn btn-xs btn-ghost">Clear</button>
           </div>
         </div>
-        <div class="pat-meta-row">
-          <p class="muted" style="font-size: 0.78rem; margin: 0;">
-            Saved only in browser <code>localStorage</code> (never uploaded to git). Needs Actions &amp; Contents Read/Write permissions.
-          </p>
-          <a
-            id="gh-actions-fallback-link"
-            class="btn btn-xs btn-secondary"
-            href="https://github.com/02Dhruvshah/Game-Searcher/actions/workflows/scrape_snapshot.yml"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Open Actions ↗
-          </a>
+
+        <div class="pref-block">
+          <div class="pref-label-row">
+            <span class="pref-label">Preferred Tags</span>
+            <label class="inline-check" style="min-block-size: auto;">
+              <input id="pref-auto-apply-tags" type="checkbox">
+              <span>Auto-filter by preferred tags on startup</span>
+            </label>
+          </div>
+          <div id="pref-tags-grid" class="pref-tags-grid"></div>
+        </div>
+
+        <div class="pref-block pref-quick-wl">
+          <span class="pref-label">Quick Wishlist Management</span>
+          <div class="profile-io-row">
+            <label for="pref-default-preset" class="visually-hidden">Default Preset View</label>
+            <select id="pref-default-preset" class="sort-select">
+              <option value="all">Startup Preset: All Catalog</option>
+              <option value="My Wishlist">Startup Preset: My Wishlist</option>
+              <option value="Sony First-Party">Startup Preset: Sony First-Party</option>
+              <option value="Popular Third-Party (AAA)">Startup Preset: Popular Third-Party (AAA)</option>
+              <option value="Collections &amp; Bundles">Startup Preset: Collections &amp; Bundles</option>
+              <option value="Third-Party &amp; Rare">Startup Preset: Third-Party &amp; Rare</option>
+              <option value="Rare Only">Startup Preset: Rare Only</option>
+            </select>
+            <button type="button" id="profile-open-pw-btn" class="btn btn-secondary btn-compact">Edit My Wishlist</button>
+            <button type="button" id="profile-open-wl-mgr-btn" class="btn btn-secondary btn-compact" hidden>Edit Master List</button>
+          </div>
         </div>
       </section>
 
       <section class="wl-list-box" aria-labelledby="profile-sync-heading">
         <h3 id="profile-sync-heading" class="wl-section-title">Backup &amp; Transfer JSON</h3>
-        <p class="muted" style="font-size: 0.82rem;">Export or import your local temporary overrides &amp; collected discs JSON across browsers.</p>
+        <p class="muted" style="font-size: 0.82rem;">Export or import your local preferences, overrides &amp; collected discs JSON across browsers.</p>
         <div class="profile-io-row">
           <button type="button" id="export-profile-btn" class="btn btn-secondary">⬇ Export Backup JSON</button>
           <button type="button" id="import-profile-btn" class="btn btn-secondary">⬆ Import Backup JSON</button>
@@ -415,6 +438,37 @@
           <span id="profile-io-status" class="muted" style="font-size: 0.8rem;" role="status" aria-live="polite"></span>
         </div>
       </section>
+
+      <details id="github-sync-details" class="oos-collapse">
+        <summary class="advanced-sync-summary">
+          <span>Advanced: GitHub Direct Sync</span>
+          <span id="gh-pat-status-badge" class="tag-chip">Not set</span>
+        </summary>
+        <div class="advanced-sync-body">
+          <div class="field">
+            <label for="gh-pat-input">GitHub Sync Token (Local Browser Only)</label>
+            <div class="pat-input-row">
+              <input id="gh-pat-input" type="password" placeholder="github_pat_... or ghp_..." autocomplete="off" spellcheck="false">
+              <button type="button" id="save-gh-pat-btn" class="btn btn-accent">Save Token</button>
+              <button type="button" id="clear-gh-pat-btn" class="btn btn-danger" hidden>Clear</button>
+            </div>
+          </div>
+          <div class="pat-meta-row">
+            <p class="muted" style="font-size: 0.78rem; margin: 0;">
+              Saved only in browser <code>localStorage</code> (never uploaded to git). Needs Actions &amp; Contents Read/Write permissions.
+            </p>
+            <a
+              id="gh-actions-fallback-link"
+              class="btn btn-xs btn-secondary"
+              href="https://github.com/02Dhruvshah/Game-Searcher/actions/workflows/scrape_snapshot.yml"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open Actions ↗
+            </a>
+          </div>
+        </div>
+      </details>
     </div>
   </dialog>
 
@@ -514,6 +568,13 @@
       </section>
     </div>
   </dialog>
+
+  <footer class="page-footer">
+    <div class="page-footer-inner">
+      <div id="fx-badge" class="meta-chip">FX: Loading rates…</div>
+      <div id="store-health-strip" class="store-health-strip" aria-label="Store scraper status"></div>
+    </div>
+  </footer>
 
   <!-- Shutdown Overlay -->
   <div id="shutdown-banner" class="shutdown-overlay" hidden>

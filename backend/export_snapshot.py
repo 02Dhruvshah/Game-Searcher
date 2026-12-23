@@ -378,6 +378,7 @@ async def build_and_write_snapshot(
                 "in_personal_wishlist": bool(entry.in_personal_wishlist),
                 "relevance_tier": int(entry.relevance_tier),
                 "is_rare": is_rare,
+                "tags": list(entry.tags or []),
                 "cover_url": _pick_public_cover(entry, all_items),
                 "best_india": _compact_offer(best_india) if best_india else None,
                 "best_uk": _compact_offer(best_uk) if best_uk else None,

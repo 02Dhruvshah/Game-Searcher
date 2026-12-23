@@ -6,8 +6,8 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party",
-      "remaster"
+      "Action",
+      "Adventure"
     ],
     "aliases": [],
     "exclude_keywords": [
@@ -29,7 +29,9 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "Action",
+      "Platformer",
+      "Co-op"
     ],
     "aliases": [
       "Knack 2"
@@ -49,7 +51,8 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party",
+      "Action",
+      "Open World",
       "rare"
     ],
     "aliases": [],
@@ -70,7 +73,9 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "FPS",
+      "Shooter",
+      "Action"
     ],
     "aliases": [],
     "exclude_keywords": [],
@@ -88,9 +93,10 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party",
-      "rare",
-      "remaster"
+      "Action",
+      "Adventure",
+      "Open World",
+      "rare"
     ],
     "aliases": [],
     "exclude_keywords": [
@@ -110,7 +116,9 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party",
+      "Action",
+      "Adventure",
+      "Open World",
       "rare"
     ],
     "aliases": [],
@@ -131,7 +139,8 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "Action",
+      "Adventure"
     ],
     "aliases": [],
     "exclude_keywords": [],
@@ -149,7 +158,9 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "Adventure",
+      "Platformer",
+      "Story"
     ],
     "aliases": [],
     "exclude_keywords": [],
@@ -167,7 +178,8 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "Platformer",
+      "Adventure"
     ],
     "aliases": [],
     "exclude_keywords": [],
@@ -185,7 +197,8 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "Adventure",
+      "Platformer"
     ],
     "aliases": [],
     "exclude_keywords": [
@@ -206,8 +219,7 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "sony-first-party",
-      "collection"
+      "Racing"
     ],
     "aliases": [],
     "exclude_keywords": [],
@@ -226,7 +238,7 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "Racing"
     ],
     "aliases": [],
     "exclude_keywords": [
@@ -247,7 +259,7 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "Racing"
     ],
     "aliases": [],
     "exclude_keywords": [
@@ -267,7 +279,10 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "Action",
+      "Open World",
+      "Stealth",
+      "Story"
     ],
     "aliases": [],
     "exclude_keywords": [
@@ -287,7 +302,10 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "Action",
+      "Open World",
+      "Stealth",
+      "Story"
     ],
     "aliases": [
       "Ghost of Tsushima Directors Cut"
@@ -309,7 +327,10 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "Action",
+      "RPG",
+      "Open World",
+      "Story"
     ],
     "aliases": [],
     "exclude_keywords": [
@@ -331,7 +352,10 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "Action",
+      "RPG",
+      "Open World",
+      "Story"
     ],
     "aliases": [
       "Horizon Zero Dawn Complete Edition"
@@ -355,8 +379,10 @@
     "platform": "PS5",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party",
-      "remaster"
+      "Action",
+      "RPG",
+      "Open World",
+      "Story"
     ],
     "aliases": [],
     "exclude_keywords": [
@@ -377,7 +403,10 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "Action",
+      "RPG",
+      "Open World",
+      "Story"
     ],
     "aliases": [],
     "exclude_keywords": [
@@ -397,8 +426,11 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party",
-      "remaster"
+      "Action",
+      "Adventure",
+      "Horror",
+      "Stealth",
+      "Story"
     ],
     "aliases": [],
     "exclude_keywords": [
@@ -421,7 +453,11 @@
     "platform": "PS5",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "Action",
+      "Adventure",
+      "Horror",
+      "Stealth",
+      "Story"
     ],
     "aliases": [
       "The Last of Us Part 1"
@@ -445,7 +481,11 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "Action",
+      "Adventure",
+      "Horror",
+      "Stealth",
+      "Story"
     ],
     "aliases": [
       "The Last of Us Part 2"
@@ -467,8 +507,11 @@
     "platform": "PS5",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party",
-      "remaster"
+      "Action",
+      "Adventure",
+      "Horror",
+      "Stealth",
+      "Story"
     ],
     "aliases": [
       "The Last of Us Part 2 Remastered"
@@ -488,7 +531,10 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "Action",
+      "Adventure",
+      "Shooter",
+      "Story"
     ],
     "aliases": [
       "Uncharted 4 A Thiefs End",
@@ -513,7 +559,10 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "Action",
+      "Adventure",
+      "Shooter",
+      "Story"
     ],
     "aliases": [
       "Uncharted The Lost Legacy"
@@ -537,8 +586,10 @@
     "platform": "PS5",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party",
-      "collection"
+      "Action",
+      "Adventure",
+      "Shooter",
+      "Story"
     ],
     "aliases": [
       "Uncharted Legacy of Thieves Collection"
@@ -560,7 +611,10 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "Action",
+      "Adventure",
+      "RPG",
+      "Story"
     ],
     "aliases": [
       "God of War (2018)",
@@ -586,7 +640,10 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "Action",
+      "Adventure",
+      "RPG",
+      "Story"
     ],
     "aliases": [
       "God of War Ragnarok"
@@ -606,7 +663,10 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "Action",
+      "Open World",
+      "Horror",
+      "Shooter"
     ],
     "aliases": [],
     "exclude_keywords": [
@@ -626,8 +686,10 @@
     "platform": "PS5",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party",
-      "remaster"
+      "Action",
+      "Open World",
+      "Horror",
+      "Shooter"
     ],
     "aliases": [],
     "exclude_keywords": [],
@@ -645,7 +707,10 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "Action",
+      "Adventure",
+      "Open World",
+      "Story"
     ],
     "aliases": [],
     "exclude_keywords": [
@@ -667,7 +732,10 @@
     "platform": "PS5",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "Action",
+      "Adventure",
+      "Open World",
+      "Story"
     ],
     "aliases": [
       "Death Stranding Directors Cut"
@@ -690,7 +758,10 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "Action",
+      "Adventure",
+      "Open World",
+      "Story"
     ],
     "aliases": [
       "Spider-Man Miles Morales",
@@ -714,7 +785,10 @@
     "platform": "PS5",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "Action",
+      "Adventure",
+      "Open World",
+      "Story"
     ],
     "aliases": [
       "Spider-Man 2",
@@ -737,7 +811,8 @@
     "platform": "PS5",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "Shooter",
+      "Action"
     ],
     "aliases": [],
     "exclude_keywords": [],
@@ -755,7 +830,9 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "Platformer",
+      "Co-op",
+      "Adventure"
     ],
     "aliases": [
       "Sackboy A Big Adventure"
@@ -775,7 +852,8 @@
     "platform": "PS5",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "Platformer",
+      "Action"
     ],
     "aliases": [],
     "exclude_keywords": [
@@ -795,7 +873,8 @@
     "platform": "PS5",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "RPG",
+      "Action"
     ],
     "aliases": [
       "Demons Souls"
@@ -817,7 +896,9 @@
     "platform": "PS5",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "Platformer",
+      "Shooter",
+      "Action"
     ],
     "aliases": [
       "Ratchet and Clank Rift Apart"
@@ -837,7 +918,8 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "Story",
+      "Adventure"
     ],
     "aliases": [
       "Detroit Become Human"
@@ -857,7 +939,9 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party"
+      "Horror",
+      "Story",
+      "Adventure"
     ],
     "aliases": [],
     "exclude_keywords": [
@@ -877,9 +961,8 @@
     "platform": "PS4",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party",
-      "collection",
-      "double-pack"
+      "Story",
+      "Adventure"
     ],
     "aliases": [
       "Heavy Rain and Beyond Two Souls Collection",
@@ -902,9 +985,10 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "collection",
-      "double-pack",
-      "arkane"
+      "Stealth",
+      "FPS",
+      "Action",
+      "RPG"
     ],
     "aliases": [
       "Dishonored and Prey The Arkane Collection",
@@ -925,7 +1009,9 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "arkane"
+      "Stealth",
+      "Action",
+      "FPS"
     ],
     "aliases": [
       "Dishonored Definitive Edition"
@@ -949,7 +1035,9 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "arkane"
+      "Stealth",
+      "Action",
+      "FPS"
     ],
     "aliases": [],
     "exclude_keywords": [
@@ -971,7 +1059,9 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "arkane"
+      "Stealth",
+      "Action",
+      "FPS"
     ],
     "aliases": [
       "Dishonored Death of the Outsider"
@@ -993,7 +1083,9 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "arkane"
+      "FPS",
+      "Action",
+      "RPG"
     ],
     "aliases": [],
     "exclude_keywords": [
@@ -1013,9 +1105,9 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "collection",
-      "double-pack",
-      "batman"
+      "Action",
+      "Adventure",
+      "Stealth"
     ],
     "aliases": [
       "Batman Return to Arkham"
@@ -1039,8 +1131,10 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "collection",
-      "batman"
+      "Action",
+      "Adventure",
+      "Stealth",
+      "Open World"
     ],
     "aliases": [
       "Batman Arkham Collection"
@@ -1063,9 +1157,9 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "collection",
-      "ubisoft",
-      "double-pack"
+      "Action",
+      "Stealth",
+      "Open World"
     ],
     "aliases": [
       "Assassins Creed The Rebel Collection"
@@ -1085,8 +1179,9 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "ubisoft",
-      "remaster"
+      "Action",
+      "Stealth",
+      "Open World"
     ],
     "aliases": [
       "Assassins Creed 3 Remastered",
@@ -1111,7 +1206,10 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "ubisoft"
+      "Action",
+      "RPG",
+      "Stealth",
+      "Open World"
     ],
     "aliases": [
       "Assassins Creed Origins"
@@ -1131,7 +1229,10 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "ubisoft"
+      "Action",
+      "RPG",
+      "Stealth",
+      "Open World"
     ],
     "aliases": [
       "Assassins Creed Valhalla"
@@ -1151,7 +1252,9 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "collection"
+      "FPS",
+      "Shooter",
+      "Story"
     ],
     "aliases": [
       "BioShock The Collection"
@@ -1172,8 +1275,10 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "collection",
-      "double-pack"
+      "FPS",
+      "Shooter",
+      "Horror",
+      "Story"
     ],
     "aliases": [],
     "exclude_keywords": [
@@ -1193,8 +1298,10 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "collection",
-      "remaster"
+      "Action",
+      "RPG",
+      "Story",
+      "Fighting"
     ],
     "aliases": [
       "Yakuza Remastered Collection"
@@ -1214,7 +1321,9 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "tomb-raider"
+      "Action",
+      "Adventure",
+      "Shooter"
     ],
     "aliases": [
       "Tomb Raider Definitive Edition"
@@ -1241,7 +1350,10 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "tomb-raider"
+      "Action",
+      "Adventure",
+      "Stealth",
+      "Shooter"
     ],
     "aliases": [
       "Rise of the Tomb Raider 20 Year Celebration",
@@ -1266,7 +1378,10 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "tomb-raider"
+      "Action",
+      "Adventure",
+      "Stealth",
+      "Shooter"
     ],
     "aliases": [
       "Shadow of the Tomb Raider Definitive Edition",
@@ -1290,9 +1405,9 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "collection",
-      "remaster",
-      "tomb-raider"
+      "Action",
+      "Adventure",
+      "Platformer"
     ],
     "aliases": [
       "Tomb Raider I–III Remastered",
@@ -1315,7 +1430,9 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "collection"
+      "RPG",
+      "Shooter",
+      "Story"
     ],
     "aliases": [],
     "exclude_keywords": [
@@ -1336,8 +1453,10 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "collection",
-      "double-pack"
+      "FPS",
+      "Shooter",
+      "RPG",
+      "Co-op"
     ],
     "aliases": [
       "Borderlands The Handsome Collection"
@@ -1361,8 +1480,9 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "collection",
-      "kingdom-hearts"
+      "RPG",
+      "Action",
+      "Adventure"
     ],
     "aliases": [
       "Kingdom Hearts The Story So Far"
@@ -1387,8 +1507,9 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "collection",
-      "kingdom-hearts"
+      "RPG",
+      "Action",
+      "Adventure"
     ],
     "aliases": [
       "Kingdom Hearts All In One"
@@ -1408,7 +1529,10 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "collection"
+      "Action",
+      "Open World",
+      "Shooter",
+      "Story"
     ],
     "aliases": [
       "Mafia Trilogy"
@@ -1429,7 +1553,8 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "collection"
+      "Platformer",
+      "Adventure"
     ],
     "aliases": [],
     "exclude_keywords": [],
@@ -1448,7 +1573,8 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "collection"
+      "Platformer",
+      "Action"
     ],
     "aliases": [
       "Crash Bandicoot N Sane Trilogy"
@@ -1472,7 +1598,8 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "third-party"
+      "Fighting",
+      "Action"
     ],
     "aliases": [],
     "exclude_keywords": [],
@@ -1490,7 +1617,10 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "third-party"
+      "Open World",
+      "Action",
+      "Shooter",
+      "Story"
     ],
     "aliases": [
       "GTA V",
@@ -1514,9 +1644,9 @@
     "platform": "PS4",
     "category": "Third-Party & Rare",
     "tags": [
-      "collection",
-      "resident-evil",
-      "double-pack"
+      "Horror",
+      "Action",
+      "Adventure"
     ],
     "aliases": [],
     "exclude_keywords": [],
@@ -1534,7 +1664,9 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "resident-evil"
+      "Horror",
+      "Shooter",
+      "Action"
     ],
     "aliases": [],
     "exclude_keywords": [
@@ -1556,7 +1688,9 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "resident-evil"
+      "Horror",
+      "Shooter",
+      "Action"
     ],
     "aliases": [],
     "exclude_keywords": [
@@ -1576,7 +1710,9 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "resident-evil"
+      "Horror",
+      "Shooter",
+      "Action"
     ],
     "aliases": [],
     "exclude_keywords": [],
@@ -1594,7 +1730,10 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "resident-evil"
+      "Horror",
+      "Shooter",
+      "Action",
+      "Co-op"
     ],
     "aliases": [],
     "exclude_keywords": [],
@@ -1612,7 +1751,10 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "resident-evil"
+      "Horror",
+      "Shooter",
+      "Action",
+      "Co-op"
     ],
     "aliases": [],
     "exclude_keywords": [],
@@ -1630,7 +1772,10 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "resident-evil"
+      "Horror",
+      "FPS",
+      "Shooter",
+      "Action"
     ],
     "aliases": [
       "Resident Evil 8"
@@ -1650,8 +1795,10 @@
     "platform": "PS4",
     "category": "Third-Party & Rare",
     "tags": [
-      "rare",
-      "third-party"
+      "Action",
+      "Fighting",
+      "RPG",
+      "rare"
     ],
     "aliases": [
       "Fist of the North Star Lost Paradise"
@@ -1671,8 +1818,10 @@
     "platform": "PS4",
     "category": "Third-Party & Rare",
     "tags": [
-      "rare",
-      "vanillaware"
+      "Story",
+      "Adventure",
+      "RPG",
+      "rare"
     ],
     "aliases": [
       "13 Sentinels Aegis Rim"
@@ -1692,8 +1841,9 @@
     "platform": "PS4",
     "category": "Third-Party & Rare",
     "tags": [
-      "rare",
-      "vanillaware"
+      "RPG",
+      "Action",
+      "rare"
     ],
     "aliases": [],
     "exclude_keywords": [],
@@ -1711,8 +1861,10 @@
     "platform": "PS4",
     "category": "Third-Party & Rare",
     "tags": [
-      "rare",
-      "vanillaware"
+      "RPG",
+      "Fighting",
+      "Co-op",
+      "rare"
     ],
     "aliases": [
       "Dragons Crown Pro"
@@ -1732,8 +1884,10 @@
     "platform": "PS4",
     "category": "Third-Party & Rare",
     "tags": [
-      "rare",
-      "third-party"
+      "RPG",
+      "Action",
+      "Story",
+      "rare"
     ],
     "aliases": [],
     "exclude_keywords": [],
@@ -1751,8 +1905,9 @@
     "platform": "PS4",
     "category": "Third-Party & Rare",
     "tags": [
-      "rare",
-      "sony-first-party"
+      "Action",
+      "Platformer",
+      "rare"
     ],
     "aliases": [],
     "exclude_keywords": [],
@@ -1771,8 +1926,10 @@
     "platform": "PS4",
     "category": "Third-Party & Rare",
     "tags": [
-      "rare",
-      "sony-first-party"
+      "Shooter",
+      "Action",
+      "Co-op",
+      "rare"
     ],
     "aliases": [],
     "exclude_keywords": [
@@ -1793,8 +1950,10 @@
     "platform": "PS4",
     "category": "Third-Party & Rare",
     "tags": [
-      "rare",
-      "sony-first-party"
+      "Shooter",
+      "Platformer",
+      "Action",
+      "rare"
     ],
     "aliases": [],
     "exclude_keywords": [],
@@ -1813,8 +1972,10 @@
     "platform": "PS4",
     "category": "Third-Party & Rare",
     "tags": [
-      "rare",
-      "collection"
+      "Action",
+      "Platformer",
+      "Adventure",
+      "rare"
     ],
     "aliases": [
       "Castlevania Requiem"
@@ -1834,6 +1995,8 @@
     "platform": "PS4",
     "category": "Third-Party & Rare",
     "tags": [
+      "RPG",
+      "Action",
       "rare"
     ],
     "aliases": [
@@ -1856,9 +2019,9 @@
     "platform": "PS5",
     "category": "Collections & Bundles",
     "tags": [
-      "collection",
-      "sony-first-party",
-      "double-pack"
+      "RPG",
+      "Action",
+      "Co-op"
     ],
     "aliases": [
       "Nioh Collection"
@@ -1879,8 +2042,10 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "ubisoft",
-      "watch-dogs"
+      "Open World",
+      "Action",
+      "Stealth",
+      "Shooter"
     ],
     "aliases": [],
     "exclude_keywords": [
@@ -1900,9 +2065,10 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "collection",
-      "double-pack",
-      "mgs"
+      "Stealth",
+      "Action",
+      "Open World",
+      "Shooter"
     ],
     "aliases": [
       "MGS V Definitive Experience",
@@ -1924,7 +2090,9 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "mgs"
+      "Stealth",
+      "Action",
+      "Shooter"
     ],
     "aliases": [
       "MGS V Ground Zeroes",
@@ -1948,7 +2116,10 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "mgs"
+      "Stealth",
+      "Action",
+      "Open World",
+      "Shooter"
     ],
     "aliases": [
       "MGS V Phantom Pain",
@@ -1972,7 +2143,9 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "third-party"
+      "RPG",
+      "Open World",
+      "Story"
     ],
     "aliases": [
       "Kingdom Come Deliverance"
@@ -1995,7 +2168,8 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "collection"
+      "Horror",
+      "Stealth"
     ],
     "aliases": [],
     "exclude_keywords": [
@@ -2015,7 +2189,9 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "plague-tale"
+      "Adventure",
+      "Stealth",
+      "Story"
     ],
     "aliases": [
       "Plague Tale Innocence",
@@ -2038,7 +2214,9 @@
     "platform": "PS5",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "plague-tale"
+      "Adventure",
+      "Stealth",
+      "Story"
     ],
     "aliases": [
       "A Plague Tale Requiem"
@@ -2060,7 +2238,10 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "final-fantasy"
+      "RPG",
+      "Action",
+      "Open World",
+      "Story"
     ],
     "aliases": [
       "Final Fantasy 15",
@@ -2084,7 +2265,9 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "final-fantasy"
+      "RPG",
+      "Action",
+      "Story"
     ],
     "aliases": [
       "Final Fantasy 7 Remake"
@@ -2107,7 +2290,10 @@
     "platform": "PS5",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "final-fantasy"
+      "RPG",
+      "Action",
+      "Open World",
+      "Story"
     ],
     "aliases": [
       "Final Fantasy 7 Rebirth"
@@ -2129,8 +2315,9 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "collection",
-      "remaster"
+      "FPS",
+      "Shooter",
+      "Action"
     ],
     "aliases": [
       "Crisis Remastered Trilogy"
@@ -2150,7 +2337,8 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "collection",
+      "RPG",
+      "Action",
       "rare"
     ],
     "aliases": [],
@@ -2169,8 +2357,11 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "collection",
-      "lego"
+      "LEGO",
+      "Action",
+      "Adventure",
+      "Open World",
+      "Co-op"
     ],
     "aliases": [],
     "exclude_keywords": [],
@@ -2189,8 +2380,10 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "collection",
-      "lego"
+      "LEGO",
+      "Adventure",
+      "Platformer",
+      "Co-op"
     ],
     "aliases": [],
     "exclude_keywords": [],
@@ -2209,9 +2402,9 @@
     "platform": "PS4",
     "category": "Collections & Bundles",
     "tags": [
-      "collection",
-      "rare",
-      "sony-first-party"
+      "Adventure",
+      "Story",
+      "rare"
     ],
     "aliases": [
       "Journey Collectors Edition"
@@ -2231,7 +2424,9 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "third-party"
+      "RPG",
+      "Action",
+      "Story"
     ],
     "aliases": [
       "NieR Automata",
@@ -2254,7 +2449,9 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "persona"
+      "RPG",
+      "Story",
+      "Adventure"
     ],
     "aliases": [
       "Persona 5"
@@ -2278,7 +2475,10 @@
     "platform": "PS5",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "arkane"
+      "FPS",
+      "Shooter",
+      "Stealth",
+      "Action"
     ],
     "aliases": [],
     "exclude_keywords": [],
@@ -2296,8 +2496,9 @@
     "platform": "PS5",
     "category": "Sony First-Party",
     "tags": [
-      "sony-first-party",
-      "china-hero-project"
+      "Action",
+      "RPG",
+      "Adventure"
     ],
     "aliases": [],
     "exclude_keywords": [],
@@ -2315,8 +2516,10 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "ubisoft",
-      "watch-dogs"
+      "Open World",
+      "Action",
+      "Stealth",
+      "Shooter"
     ],
     "aliases": [],
     "exclude_keywords": [
@@ -2338,8 +2541,10 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "batman",
-      "popular-aaa"
+      "Action",
+      "Adventure",
+      "Stealth",
+      "Open World"
     ],
     "aliases": [
       "Batman Arkham Knight"
@@ -2363,8 +2568,10 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "ubisoft",
-      "popular-aaa"
+      "Action",
+      "Adventure",
+      "Stealth",
+      "Open World"
     ],
     "aliases": [
       "Assassin's Creed IV Black Flag",
@@ -2390,8 +2597,10 @@
     "platform": "PS5",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "ubisoft",
-      "popular-aaa"
+      "Action",
+      "Adventure",
+      "Stealth",
+      "Open World"
     ],
     "aliases": [
       "Assassin's Creed: Black Flag Resynced"
@@ -2413,8 +2622,10 @@
     "platform": "PS5",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "ubisoft",
-      "popular-aaa"
+      "Action",
+      "RPG",
+      "Stealth",
+      "Open World"
     ],
     "aliases": [
       "Assassin's Creed: Shadows"
@@ -2434,7 +2645,9 @@
     "platform": "PS5",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "popular-aaa"
+      "Action",
+      "Adventure",
+      "FPS"
     ],
     "aliases": [
       "Ghostwire Tokyo"
@@ -2454,7 +2667,10 @@
     "platform": "PS5",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "popular-aaa"
+      "Open World",
+      "Action",
+      "Shooter",
+      "Story"
     ],
     "aliases": [
       "GTA V",
@@ -2478,7 +2694,9 @@
     "platform": "PS5",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "popular-aaa"
+      "RPG",
+      "Action",
+      "Co-op"
     ],
     "aliases": [
       "The Lords of the Fallen"
@@ -2498,7 +2716,8 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "popular-aaa"
+      "Stealth",
+      "Action"
     ],
     "aliases": [
       "Hitman III"
@@ -2523,7 +2742,8 @@
     "platform": "PS5",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "popular-aaa"
+      "Stealth",
+      "Action"
     ],
     "aliases": [
       "Hitman III"
@@ -2548,7 +2768,8 @@
     "platform": "PS5",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "popular-aaa"
+      "Stealth",
+      "Action"
     ],
     "aliases": [
       "Hitman: World of Assassination"
@@ -2570,8 +2791,11 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "lego",
-      "popular-aaa"
+      "LEGO",
+      "Action",
+      "Adventure",
+      "Open World",
+      "Co-op"
     ],
     "aliases": [
       "Lego Star Wars The Skywalker Saga"
@@ -2593,8 +2817,11 @@
     "platform": "PS5",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "lego",
-      "popular-aaa"
+      "LEGO",
+      "Action",
+      "Adventure",
+      "Open World",
+      "Co-op"
     ],
     "aliases": [
       "Lego Star Wars The Skywalker Saga"
@@ -2616,8 +2843,10 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "lego",
-      "popular-aaa"
+      "LEGO",
+      "Action",
+      "Adventure",
+      "Co-op"
     ],
     "aliases": [
       "Lego Star Wars The Force Awakens"
@@ -2639,8 +2868,11 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "lego",
-      "popular-aaa"
+      "LEGO",
+      "Action",
+      "Adventure",
+      "Open World",
+      "Co-op"
     ],
     "aliases": [],
     "exclude_keywords": [
@@ -2662,8 +2894,11 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "lego",
-      "popular-aaa"
+      "LEGO",
+      "Action",
+      "Adventure",
+      "Open World",
+      "Co-op"
     ],
     "aliases": [],
     "exclude_keywords": [
@@ -2683,8 +2918,11 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "lego",
-      "popular-aaa"
+      "LEGO",
+      "Action",
+      "Adventure",
+      "Open World",
+      "Co-op"
     ],
     "aliases": [
       "LEGO Marvel Avengers"
@@ -2706,8 +2944,10 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "lego",
-      "popular-aaa"
+      "LEGO",
+      "Action",
+      "Adventure",
+      "Co-op"
     ],
     "aliases": [
       "LEGO Batman 3 Beyond Gotham"
@@ -2727,8 +2967,11 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "lego",
-      "popular-aaa"
+      "LEGO",
+      "Action",
+      "Adventure",
+      "Open World",
+      "Co-op"
     ],
     "aliases": [
       "LEGO DC Super Villains"
@@ -2748,8 +2991,10 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "lego",
-      "popular-aaa"
+      "LEGO",
+      "Adventure",
+      "Platformer",
+      "Co-op"
     ],
     "aliases": [],
     "exclude_keywords": [],
@@ -2767,8 +3012,11 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "lego",
-      "popular-aaa"
+      "LEGO",
+      "Action",
+      "Adventure",
+      "Open World",
+      "Co-op"
     ],
     "aliases": [
       "The Incredibles LEGO"
@@ -2788,8 +3036,11 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "lego",
-      "popular-aaa"
+      "LEGO",
+      "Action",
+      "Fighting",
+      "Platformer",
+      "Co-op"
     ],
     "aliases": [
       "The LEGO Ninjago Movie Video Game"
@@ -2809,8 +3060,10 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "lego",
-      "popular-aaa"
+      "LEGO",
+      "Adventure",
+      "Open World",
+      "Co-op"
     ],
     "aliases": [],
     "exclude_keywords": [],
@@ -2828,8 +3081,10 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "lego",
-      "popular-aaa"
+      "LEGO",
+      "Adventure",
+      "Open World",
+      "Co-op"
     ],
     "aliases": [],
     "exclude_keywords": [],
@@ -2847,8 +3102,10 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "lego",
-      "popular-aaa"
+      "LEGO",
+      "Adventure",
+      "Platformer",
+      "Co-op"
     ],
     "aliases": [
       "LEGO Movie Videogame"
@@ -2870,8 +3127,10 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "lego",
-      "popular-aaa"
+      "LEGO",
+      "Adventure",
+      "Platformer",
+      "Co-op"
     ],
     "aliases": [
       "LEGO Movie 2 Videogame"
@@ -2891,8 +3150,11 @@
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "lego",
-      "popular-aaa"
+      "LEGO",
+      "Action",
+      "Adventure",
+      "Open World",
+      "Co-op"
     ],
     "aliases": [],
     "exclude_keywords": [],
@@ -2910,9 +3172,10 @@
     "platform": "PS5",
     "category": "Popular Third-Party (AAA)",
     "tags": [
-      "lego",
-      "sony-first-party",
-      "popular-aaa"
+      "LEGO",
+      "Action",
+      "Adventure",
+      "Co-op"
     ],
     "aliases": [],
     "exclude_keywords": [],

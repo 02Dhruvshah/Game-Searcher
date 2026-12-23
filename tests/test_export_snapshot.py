@@ -134,6 +134,7 @@ def test_export_snapshot_schema_circuit_breaker_and_atl_preservation(tmp_path: P
 
     g0 = written["games"][0]
     assert g0["is_rare"] is True
+    assert g0["tags"] == ["rare"]
     assert g0["in_personal_wishlist"] is True
     assert g0["presets"] == ["Third-Party & Rare", "Rare Only"]
     assert g0["relevance_tier"] == 10
