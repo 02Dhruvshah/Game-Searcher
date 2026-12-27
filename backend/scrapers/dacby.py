@@ -153,7 +153,7 @@ class DacbyScraper(BaseScraper):
                                 currency=self.currency,
                                 price_inr=price_inr,
                                 in_stock=in_stock,
-                                stock_detail="In Stock (Schema)" if in_stock else "Out of Stock (Schema)",
+                                stock_detail="In Stock" if in_stock else "Out of Stock",
                                 url=str(offers.get("url") or prod_url),
                                 cover_url=str(cover) if cover else None,
                             )

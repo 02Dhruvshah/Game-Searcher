@@ -21,7 +21,7 @@ class CarousellSGScraper(BaseScraper):
     """
 
     store_id = "carousell_sg"
-    store_name = STORE_METADATA["carousell_sg"]["name"]
+    store_name = STORE_METADATA.get("carousell_sg", {}).get("name", "Carousell SG")
     region: Region = "SG"
     currency: Currency = "SGD"
     rate_limit_seconds = 3.0

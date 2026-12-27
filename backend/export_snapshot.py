@@ -4,6 +4,7 @@ import argparse
 import asyncio
 import json
 import logging
+import os
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
@@ -11,27 +12,45 @@ from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 if __package__ is None or __package__ == "":
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from backend.config import BASE_DIR, DATA_DIR, DB_PATH, MAX_VALID_PRICE_INR, PURCHASED_PATH, WISHLIST_PATH
+from backend.config import (
+    BASE_DIR,
+    DATA_DIR,
+    DB_PATH,
+    FALLBACK_FX_RATES,
+    MAX_VALID_PRICE_INR,
+    PURCHASED_PATH,
+    STORE_METADATA,
+    STORE_PREFS_PATH,
+    WISHLIST_PATH,
+)
 from backend.currency import CurrencyConverter
 from backend.db import PriceDatabase, utc_now_iso
-from backend.matcher import strip_accents
-from backend.models import ScrapedItem, WishlistEntry
+from backend.matcher import is_non_game_product, strip_accents
+from backend.models import PsnIndiaOffer, ScrapedItem, WishlistEntry
 from backend.scrapers import build_scrapers
 from backend.scrapers.base import BaseScraper, sort_items_availability_first
+from backend.scrapers.psn_india import probe_or_scrape_psn_entries
 
 DEFAULT_OUTPUT_PATH = BASE_DIR / "public" / "prices.json"
 
-# Reliable non-browser HTTP/JSON/SSR scrapers suitable for headless CI snapshots
+# Fallback list when data/store_prefs.json is absent
 RELIABLE_SNAPSHOT_STORES: Tuple[str, ...] = (
     "cex_in",
-    "cex_uk",
     "gameloot",
     "gamenation",
     "dacby",
     "hgworld",
-    "tradezone_sg",
     "consolegarage",
     "gex",
+    "cex_uk",
+    "rarewaves_uk",
+    "thegamecollection_uk",
+    "cashconverters_uk",
+    "cex_ie",
+    "tradezone_sg",
+    "toyorgame_sg",
+    "shopitree_sg",
+    "qisahn_sg",
 )
 
 COVER_PREFERENCE_ORDER: Tuple[str, ...] = (
@@ -40,11 +59,68 @@ COVER_PREFERENCE_ORDER: Tuple[str, ...] = (
     "gameloot",
     "dacby",
     "flipkart",
+    "thegamecollection_uk",
+    "rarewaves_uk",
+    "toyorgame_sg",
+    "shopitree_sg",
     "tradezone_sg",
     "amazon_in",
     "cex_uk",
+    "cex_ie",
     "cex_in",
 )
+
+
+def load_store_prefs(prefs_path: Path = STORE_PREFS_PATH) -> List[Dict[str, Any]]:
+    """Load supported store preferences ordered by data/store_prefs.json with safe fallback."""
+    by_id: Dict[str, Dict[str, Any]] = {}
+    ordered: List[Dict[str, Any]] = []
+    if prefs_path.exists():
+        try:
+            raw = json.loads(prefs_path.read_text(encoding="utf-8"))
+            rows = raw.get("stores") if isinstance(raw, dict) else (raw if isinstance(raw, list) else [])
+            for item in rows or []:
+                if not isinstance(item, dict):
+                    continue
+                sid = str(item.get("store_id") or "").strip()
+                if not sid or sid not in STORE_METADATA:
+                    continue
+                meta = STORE_METADATA[sid]
+                entry = {
+                    "store_id": sid,
+                    "name": str(item.get("name") or meta["name"]),
+                    "region": str(item.get("region") or meta["region"]),
+                    "currency": str(item.get("currency") or meta["currency"]),
+                    "conditions": list(item.get("conditions") or meta["conditions"]),
+                    "enabled_in_scrape": bool(item.get("enabled_in_scrape", True)),
+                    "enabled_in_ui": bool(item.get("enabled_in_ui", True)),
+                }
+                by_id[sid] = entry
+                ordered.append(entry)
+        except Exception:
+            ordered = []
+            by_id = {}
+
+    for sid, meta in STORE_METADATA.items():
+        if sid not in by_id:
+            entry = {
+                "store_id": sid,
+                "name": meta["name"],
+                "region": meta["region"],
+                "currency": meta["currency"],
+                "conditions": list(meta["conditions"]),
+                "enabled_in_scrape": sid in RELIABLE_SNAPSHOT_STORES,
+                "enabled_in_ui": True,
+            }
+            ordered.append(entry)
+    return ordered
+
+
+def load_enabled_snapshot_stores(prefs_path: Path = STORE_PREFS_PATH) -> Tuple[str, ...]:
+    """Return store_ids enabled for scheduled scraping in data/store_prefs.json."""
+    prefs = load_store_prefs(prefs_path)
+    enabled = tuple(p["store_id"] for p in prefs if p.get("enabled_in_scrape"))
+    return enabled or RELIABLE_SNAPSHOT_STORES
 
 BLOCKED_TRIP_THRESHOLD = 3
 
@@ -91,17 +167,32 @@ def _normalize_purchased_record(row: Dict[str, Any]) -> Dict[str, Any]:
     out["notes"] = str(row.get("notes") or "").strip()
     if row.get("estimated_value_inr") is not None:
         out["estimated_value_inr"] = round(float(row["estimated_value_inr"]), 2)
-    for opt_str in ("store", "purchased_at", "category", "cover_url"):
+    for opt_str in (
+        "store",
+        "purchased_at",
+        "category",
+        "cover_url",
+        "search_query",
+        "ps5_upgrade",
+        "ps5_upgrade_note",
+        "ps5_perf",
+        "psn_in_url",
+        "psn_concept_id",
+    ):
         val = row.get(opt_str)
         if val is not None and str(val).strip():
             out[opt_str] = str(val).strip()
     if row.get("year") is not None:
         out["year"] = int(row["year"])
+    if row.get("ps5_upgrade_price_inr") is not None:
+        out["ps5_upgrade_price_inr"] = int(row["ps5_upgrade_price_inr"])
+    if row.get("target_price_inr") is not None:
+        out["target_price_inr"] = float(row["target_price_inr"])
     if row.get("relevance_tier") is not None:
         out["relevance_tier"] = int(row["relevance_tier"])
     if row.get("in_personal_wishlist") is not None:
         out["in_personal_wishlist"] = bool(row["in_personal_wishlist"])
-    for opt_list in ("tags", "aliases", "exclude_keywords", "presets"):
+    for opt_list in ("tags", "aliases", "exclude_keywords", "presets", "ps5_features"):
         val = row.get(opt_list)
         if isinstance(val, list) and val:
             out[opt_list] = val
@@ -132,7 +223,9 @@ def load_purchased(
         try:
             for row in db.get_purchased():
                 norm = _normalize_purchased_record(row)
-                items_by_id[norm["id"]] = norm
+                existing_meta = items_by_id.get(norm["id"]) or {}
+                merged = {**existing_meta, **norm}
+                items_by_id[norm["id"]] = merged
         except Exception:
             pass
 
@@ -158,6 +251,39 @@ def load_previous_snapshot_atls(output_path: Path) -> Dict[str, Dict[str, Any]]:
         return {}
 
 
+def load_previous_psn_offers(output_path: Path) -> Dict[str, Dict[str, Any]]:
+    """Preserve prior digital_psn_in offers from an existing public/prices.json for anti-wipe."""
+    if not output_path.exists():
+        return {}
+    try:
+        data = json.loads(output_path.read_text(encoding="utf-8"))
+        out: Dict[str, Dict[str, Any]] = {}
+        for g in data.get("games") or []:
+            wid = g.get("id")
+            psn = g.get("digital_psn_in")
+            if wid and isinstance(psn, dict) and psn.get("url"):
+                out[str(wid)] = psn
+        return out
+    except Exception:
+        return {}
+
+
+def _compact_psn_offer(offer: PsnIndiaOffer) -> Dict[str, Any]:
+    out: Dict[str, Any] = {
+        "base_price_inr": round(float(offer.base_price_inr), 2) if offer.base_price_inr is not None else None,
+        "current_price_inr": round(float(offer.current_price_inr), 2) if offer.current_price_inr is not None else None,
+        "discount_pct": int(offer.discount_pct or 0),
+        "discount_end_iso": offer.discount_end_iso,
+        "ps_plus_included": bool(offer.ps_plus_included),
+        "edition_title": offer.edition_title,
+        "url": offer.url,
+        "fetched_at": offer.fetched_at,
+    }
+    if offer.stale:
+        out["stale"] = True
+    return out
+
+
 def load_previous_purchased_estimates(output_path: Path) -> Dict[str, float]:
     """Preserve matched online estimated_value_inr for purchased discs from an existing public/prices.json."""
     if not output_path.exists():
@@ -173,6 +299,39 @@ def load_previous_purchased_estimates(output_path: Path) -> Dict[str, float]:
         return out
     except Exception:
         return {}
+
+
+def load_previous_psn_offers(output_path: Path) -> Dict[str, Dict[str, Any]]:
+    """Preserve prior digital_psn_in offers from an existing public/prices.json for anti-wipe."""
+    if not output_path.exists():
+        return {}
+    try:
+        data = json.loads(output_path.read_text(encoding="utf-8"))
+        out: Dict[str, Dict[str, Any]] = {}
+        for g in data.get("games") or []:
+            wid = g.get("id")
+            psn = g.get("digital_psn_in")
+            if wid and isinstance(psn, dict) and psn.get("url"):
+                out[str(wid)] = psn
+        return out
+    except Exception:
+        return {}
+
+
+def _compact_psn_offer(offer: PsnIndiaOffer) -> Dict[str, Any]:
+    out: Dict[str, Any] = {
+        "base_price_inr": round(float(offer.base_price_inr), 2) if offer.base_price_inr is not None else None,
+        "current_price_inr": round(float(offer.current_price_inr), 2) if offer.current_price_inr is not None else None,
+        "discount_pct": int(offer.discount_pct or 0),
+        "discount_end_iso": offer.discount_end_iso,
+        "ps_plus_included": bool(offer.ps_plus_included),
+        "edition_title": offer.edition_title,
+        "url": offer.url,
+        "fetched_at": offer.fetched_at,
+    }
+    if offer.stale:
+        out["stale"] = True
+    return out
 
 
 def enrich_purchased_with_estimates(
@@ -245,8 +404,12 @@ def load_previous_snapshot_store_offers(
             if not (0 < pinr <= MAX_VALID_PRICE_INR):
                 continue
             try:
+                otitle = str(o.get("title") or g.get("title") or "")
+                ourl = str(o.get("url") or "")
+                if is_non_game_product(otitle, url=ourl):
+                    continue
                 item = ScrapedItem(
-                    title=str(o.get("title") or g.get("title") or ""),
+                    title=otitle,
                     platform="PS5" if o.get("platform") == "PS5" else "PS4",
                     condition="new" if o.get("condition") == "new" else "used",
                     region=str(o.get("region") or "IN"),  # type: ignore[arg-type]
@@ -257,7 +420,7 @@ def load_previous_snapshot_store_offers(
                     price_inr=pinr,
                     in_stock=bool(o.get("in_stock")),
                     stock_detail=str(o.get("stock_detail") or ""),
-                    url=str(o.get("url") or ""),
+                    url=ourl,
                     wishlist_id=wid,
                 )
             except Exception:
@@ -452,11 +615,16 @@ async def build_and_write_snapshot(
     skip_scrape: bool = False,
     limit: Optional[int] = None,
     only_ids: Optional[Sequence[str]] = None,
-    store_ids: Sequence[str] = RELIABLE_SNAPSHOT_STORES,
+    store_ids: Optional[Sequence[str]] = None,
     scrapers_override: Optional[List[BaseScraper]] = None,
+    enable_psn_india: Optional[bool] = None,
+    psn_offers_override: Optional[Dict[str, PsnIndiaOffer]] = None,
+    store_prefs_path: Path = STORE_PREFS_PATH,
 ) -> Dict[str, Any]:
     db = PriceDatabase(db_path=db_path)
     entries = load_wishlist(wishlist_path)
+    store_prefs = load_store_prefs(store_prefs_path)
+    active_store_ids = tuple(store_ids) if store_ids is not None else load_enabled_snapshot_stores(store_prefs_path)
     if only_ids:
         id_set = set(only_ids)
         scrape_targets = [e for e in entries if e.id in id_set]
@@ -470,6 +638,7 @@ async def build_and_write_snapshot(
     prev_atls = load_previous_snapshot_atls(output_path)
     prev_pur_est = load_previous_purchased_estimates(output_path)
     prev_store_offers, prev_store_counts = load_previous_snapshot_store_offers(output_path)
+    prev_psn_offers = load_previous_psn_offers(output_path)
     purchased_base = load_purchased(purchased_path=purchased_path, db=db)
 
     skipped_stores: List[str] = []
@@ -478,9 +647,35 @@ async def build_and_write_snapshot(
             entries=scrape_targets,
             db=db,
             fx_rates=fx_rates,
-            store_ids=store_ids,
+            store_ids=active_store_ids,
             scrapers_override=scrapers_override,
         )
+
+    psn_enabled = (
+        enable_psn_india
+        if enable_psn_india is not None
+        else os.environ.get("ENABLE_PSN_INDIA", "1").strip().lower() not in ("0", "false", "no")
+    )
+    psn_by_id: Dict[str, PsnIndiaOffer] = {}
+    if psn_offers_override is not None:
+        psn_by_id = dict(psn_offers_override)
+    elif not skip_scrape and psn_enabled and scrape_targets:
+        try:
+            psn_by_id, psn_meta = await probe_or_scrape_psn_entries(
+                scrape_targets,
+                prev_psn_by_id=prev_psn_offers,
+            )
+            if psn_meta.get("blocked"):
+                logging.warning("[WARN] PSN India scrape encountered blocks: %s", psn_meta)
+        except Exception as exc:
+            logging.warning("[WARN] PSN India scrape skipped after error: %s", exc)
+    # Preserve previously captured digital_psn_in on --skip-scrape or partial runs without wiping
+    for entry in entries:
+        if entry.id not in psn_by_id and entry.id in prev_psn_offers:
+            try:
+                psn_by_id[entry.id] = PsnIndiaOffer(**prev_psn_offers[entry.id])
+            except Exception:
+                pass
 
     valid_ids = [e.id for e in entries] + [p["id"] for p in purchased_base]
     db.purge_invalid_rows(valid_wishlist_ids=valid_ids)
@@ -518,7 +713,13 @@ async def build_and_write_snapshot(
                     stale_ids.add(id(prev_it))
                     db_items.append(prev_it)
 
-        all_items = sort_items_availability_first(db_items)
+        all_items = sort_items_availability_first(
+            [
+                it
+                for it in db_items
+                if not is_non_game_product(it.title, url=it.url)
+            ]
+        )
         in_stock_items = [it for it in all_items if it.in_stock]
         out_of_stock_items = [it for it in all_items if not it.in_stock]
         is_rare = "rare" in (entry.tags or [])
@@ -526,9 +727,10 @@ async def build_and_write_snapshot(
         if is_rare and "Rare Only" not in presets:
             presets.append("Rare Only")
 
-        best_india = _pick_best_offer(in_stock_items, region="IN", prefer_used=True)
-        best_uk = _pick_best_offer(in_stock_items, region="UK", prefer_used=True)
-        best_sg = _pick_best_offer(in_stock_items, region="SG", prefer_used=True)
+        best_india = _pick_best_offer(in_stock_items, region="IN", prefer_used=False)
+        best_uk = _pick_best_offer(in_stock_items, region="UK", prefer_used=False)
+        best_ie = _pick_best_offer(in_stock_items, region="IE", prefer_used=False)
+        best_sg = _pick_best_offer(in_stock_items, region="SG", prefer_used=False)
         cheapest_overall = _pick_best_offer(in_stock_items, region=None, prefer_used=False)
         atl = _resolve_best_atl(
             wishlist_id=entry.id,
@@ -552,6 +754,7 @@ async def build_and_write_snapshot(
             "cover_url": _pick_public_cover(entry, all_items),
             "best_india": _compact_offer(best_india, stale=(id(best_india) in stale_ids)) if best_india else None,
             "best_uk": _compact_offer(best_uk, stale=(id(best_uk) in stale_ids)) if best_uk else None,
+            "best_ie": _compact_offer(best_ie, stale=(id(best_ie) in stale_ids)) if best_ie else None,
             "best_sg": _compact_offer(best_sg, stale=(id(best_sg) in stale_ids)) if best_sg else None,
             "cheapest_overall": _compact_offer(cheapest_overall, stale=(id(cheapest_overall) in stale_ids)) if cheapest_overall else None,
             "all_time_low": atl,
@@ -563,8 +766,22 @@ async def build_and_write_snapshot(
             g_obj["search_query"] = entry.search_query
         if entry.ps5_upgrade:
             g_obj["ps5_upgrade"] = entry.ps5_upgrade
+        if entry.ps5_upgrade_price_inr is not None:
+            g_obj["ps5_upgrade_price_inr"] = int(entry.ps5_upgrade_price_inr)
+        if entry.ps5_upgrade_note:
+            g_obj["ps5_upgrade_note"] = entry.ps5_upgrade_note
+        if entry.ps5_perf:
+            g_obj["ps5_perf"] = entry.ps5_perf
+        if entry.ps5_features:
+            g_obj["ps5_features"] = list(entry.ps5_features)
+        if entry.psn_in_url:
+            g_obj["psn_in_url"] = entry.psn_in_url
+        if entry.psn_concept_id:
+            g_obj["psn_concept_id"] = entry.psn_concept_id
         if entry.target_price_inr is not None:
             g_obj["target_price_inr"] = round(float(entry.target_price_inr), 2)
+        if entry.id in psn_by_id:
+            g_obj["digital_psn_in"] = _compact_psn_offer(psn_by_id[entry.id])
         games_payload.append(g_obj)
 
     purchased_payload = enrich_purchased_with_estimates(
@@ -573,13 +790,28 @@ async def build_and_write_snapshot(
         prev_estimates=prev_pur_est,
     )
 
+    rounded_fx = {k: round(float(v), 4) for k, v in fx_rates.items()}
     snapshot: Dict[str, Any] = {
         "updated_at": now_iso,
-        "fx_rates": {k: round(float(v), 4) for k, v in fx_rates.items()},
+        "fx_rates": rounded_fx,
+        "fx": {
+            "GBP_INR": rounded_fx.get("GBP", FALLBACK_FX_RATES["GBP"]),
+            "EUR_INR": rounded_fx.get("EUR", FALLBACK_FX_RATES["EUR"]),
+            "SGD_INR": rounded_fx.get("SGD", FALLBACK_FX_RATES["SGD"]),
+        },
+        "store_prefs": store_prefs,
         "skipped_blocked_stores": skipped_stores,
         "games": games_payload,
         "purchased": purchased_payload,
     }
+    meta_sources_path = DATA_DIR / "metadata_sources.json"
+    if meta_sources_path.exists():
+        try:
+            ms = json.loads(meta_sources_path.read_text(encoding="utf-8"))
+            if ms.get("rawg_attribution"):
+                snapshot["rawg_attribution"] = True
+        except Exception:
+            pass
     if anti_wiped_stores:
         snapshot["stale_stores"] = sorted(anti_wiped_stores)
 

@@ -75,11 +75,26 @@ def test_wishlist_cleanup_lost_soul_aside_and_api_routes():
     assert "Last refreshed at:" in r_home.text
     assert "View / Edit List" in r_home.text
     assert "Quit App" in r_home.text
+    assert "PS4 Games" in r_home.text
+    assert "PS5 Games" in r_home.text
+    assert "Store Preferences" in r_home.text
+    assert "Click any game title or row to open details, compare stores, or mark it as purchased." in r_home.text
+    assert "New (Sealed)" not in r_home.text
+    assert 'id="tab-new"' not in r_home.text
     assert "Collection / Purchased" in r_home.text
     assert "image/svg+xml" in r_home.text
     assert "Search Snapshot" not in r_home.text
     assert 'id="profile-picker-btn"' in r_home.text
     assert "novalidate" in r_home.text
+
+    r_health = client.get("/api/health")
+    assert r_health.status_code == 200
+    assert "EUR" in r_health.json()["fx_rates"]
+    assert len(r_health.json()["store_prefs"]) == 19
+
+    r_prefs = client.get("/api/store-prefs")
+    assert r_prefs.status_code == 200
+    assert any(s["store_id"] == "cex_ie" and s["currency"] == "EUR" for s in r_prefs.json()["stores"])
 
     assert client.get("/styles.css").status_code == 200
     r_js = client.get("/app.js")
@@ -343,6 +358,7 @@ def test_duplicate_normalization_guard_and_repo_merge_safeguards():
     assert by_id["final-fantasy-xv-ps4"].title == "Final Fantasy XV: Royal Edition"
     assert 'id="pur-roulette-btn"' in client.get("/").text
     assert 'id="stats-card-dialog"' in client.get("/").text
+    assert 'id="store-prefs-section"' in client.get("/").text
 
     # Workflow timeout & target price API verification
     wf_text = (root / ".github" / "workflows" / "scrape_snapshot.yml").read_text(encoding="utf-8")

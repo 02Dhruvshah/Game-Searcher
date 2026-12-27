@@ -4,6 +4,8 @@ import re
 from typing import Dict, List, Optional, Sequence, Tuple
 from urllib.parse import quote_plus
 
+from bs4 import BeautifulSoup
+
 from ..config import STORE_METADATA
 from ..matcher import OUT_OF_STOCK_PHRASES, detect_platform, is_price_valid, matches_game, parse_price_number
 from ..models import Currency, Platform, Region, ScrapedItem, SearchPlatform
@@ -11,14 +13,18 @@ from .base import BaseScraper, BotBlockedError, PlaywrightPool, detect_bot_block
 
 
 class QisahnSGScraper(BaseScraper):
-    """Best-effort Singapore scraper for Qisahn (qisahn.com) via Playwright."""
+    """
+    Singapore scraper for Qisahn (qisahn.com).
+    Pre-filters search results via fast SSR HTTP HTML, then inspects matching product
+    pages via Playwright to verify Brand New vs Pre-Owned condition and ADD TO CART stock.
+    """
 
     store_id = "qisahn_sg"
     store_name = STORE_METADATA["qisahn_sg"]["name"]
     region: Region = "SG"
     currency: Currency = "SGD"
-    rate_limit_seconds = 1.5
-    timeout_seconds = 22.0
+    rate_limit_seconds = 1.0
+    timeout_seconds = 24.0
 
     async def _scrape(
         self,
@@ -31,43 +37,51 @@ class QisahnSGScraper(BaseScraper):
         search_url = f"https://www.qisahn.com/products?keywords={quote_plus(query)}"
         await self.throttle()
 
-        ctx = await PlaywrightPool.get_context()
-        page = await ctx.new_page()
-        items: List[ScrapedItem] = []
-
-        try:
-            resp = await page.goto(search_url, wait_until="domcontentloaded", timeout=20000)
-            await page.wait_for_timeout(2000)
-            status = resp.status if resp else 200
-            title_txt = await page.title()
-            body_html = await page.content()
-
-            blocked = detect_bot_block(status, body_html, title_txt)
+        candidates: List[Tuple[float, str, Platform]] = []
+        async with self.build_client() as client:
+            resp = await client.get(search_url)
+            blocked = detect_bot_block(resp.status_code, resp.text)
             if blocked:
                 raise BotBlockedError(blocked)
+            if resp.status_code != 200:
+                raise RuntimeError(f"Qisahn HTTP {resp.status_code}")
 
-            links = await page.locator("a[href*='/products/']").all()
-            seen_urls = set()
-            candidates = []
-
-            for a in links[:40]:
-                href = (await a.get_attribute("href") or "").strip()
-                if not href or "/products/" not in href or "keywords=" in href:
+            soup = BeautifulSoup(resp.text, "lxml")
+            card_texts: Dict[str, str] = {}
+            for a in soup.select("a[href*='/products/']"):
+                href = str(a.get("href") or "").split("?")[0].strip()
+                if not href or "/products/" not in href or "keywords=" in href or "warranty" in href.lower():
+                    continue
+                if "digital" in href.lower() or "code-in-a-box" in href.lower():
                     continue
                 prod_url = href if href.startswith("http") else f"https://www.qisahn.com{href}"
-                if prod_url in seen_urls:
-                    continue
+                txt = a.get_text(" | ", strip=True)
+                par = a.find_parent(["div", "li", "article"])
+                par_txt = par.get_text(" | ", strip=True) if par else txt
+                combined = par_txt if len(par_txt) > len(card_texts.get(prod_url, "")) else card_texts.get(prod_url, txt)
+                card_texts[prod_url] = combined
 
-                card_loc = a.locator("xpath=ancestor::*[self::div or self::li][1]")
-                card_txt = (await card_loc.inner_text()).strip() if await card_loc.count() else (await a.inner_text()).strip()
-                # Skip header nav / bundle console promo banners
-                if "playstation 4 pro" in card_txt.lower() and "bundle" in card_txt.lower():
+            for prod_url, card_txt in card_texts.items():
+                det = detect_platform(card_txt, default_platform=None)
+                if det == "OTHER":
                     continue
-                if "digital" in prod_url.lower() or "code-in-a-box" in prod_url.lower():
-                    continue
+                if platform == "ALL":
+                    if det not in ("PS4", "PS5"):
+                        continue
+                    item_plat: Platform = det  # type: ignore[assignment]
+                else:
+                    if det is not None and det != platform:
+                        continue
+                    item_plat = platform
 
+                # Card text typically reads: "Sony Playstation 5 | Title | Standard | $39.00"
+                parts = [p.strip() for p in card_txt.split("|") if p.strip()]
+                title_guess = next(
+                    (p for p in parts if not re.search(r"sony playstation|nintendo|xbox|^[$S]|^next month", p, re.I)),
+                    parts[0] if parts else prod_url.rsplit("/products/", 1)[-1].replace("-", " "),
+                )
                 ok, score = matches_game(
-                    candidate_title=card_txt.split("\n")[0] if "\n" in card_txt else card_txt,
+                    candidate_title=title_guess,
                     target_title=query,
                     target_platform=platform,
                     aliases=aliases,
@@ -76,7 +90,6 @@ class QisahnSGScraper(BaseScraper):
                     candidate_url=prod_url,
                 )
                 if not ok:
-                    # Also test slug text from URL
                     slug_title = prod_url.rsplit("/products/", 1)[-1].replace("-", " ")
                     ok, score = matches_game(
                         candidate_title=slug_title,
@@ -87,18 +100,23 @@ class QisahnSGScraper(BaseScraper):
                         candidate_context=card_txt,
                         candidate_url=prod_url,
                     )
-                if not ok:
-                    continue
+                if ok:
+                    candidates.append((score, prod_url, item_plat))
 
-                seen_urls.add(prod_url)
-                candidates.append((score, prod_url))
+        if not candidates:
+            return [], "Matched 0 Qisahn SG listing(s)"
 
-            candidates.sort(key=lambda x: -x[0])
-            for _score, prod_url in candidates[:3]:
+        candidates.sort(key=lambda x: -x[0])
+        ctx = await PlaywrightPool.get_context()
+        page = await ctx.new_page()
+        items: List[ScrapedItem] = []
+
+        try:
+            for _score, prod_url, item_plat in candidates[:2]:
                 try:
                     await self.throttle()
                     pr = await page.goto(prod_url, wait_until="domcontentloaded", timeout=18000)
-                    await page.wait_for_timeout(1500)
+                    await page.wait_for_timeout(1600)
                     if detect_bot_block(pr.status if pr else 200, await page.content(), await page.title()):
                         continue
 
@@ -107,12 +125,10 @@ class QisahnSGScraper(BaseScraper):
                     title = (await h1_loc.inner_text()).strip() if await h1_loc.count() else prod_url.rsplit("/", 1)[-1]
                     low_body = body_txt.lower()
 
-                    det = detect_platform(f"{title} {body_txt[:1500]}", default_platform=None)
-                    if det == "OTHER":
+                    det = detect_platform(f"{title} {body_txt[:1500]}", default_platform=item_plat)
+                    if det == "OTHER" or (platform != "ALL" and det is not None and det != platform):
                         continue
-                    if platform != "ALL" and det is not None and det != platform:
-                        continue
-                    item_plat: Platform = det if det in ("PS4", "PS5") else ("PS4" if platform == "ALL" else platform)  # type: ignore[assignment]
+                    final_plat: Platform = det if det in ("PS4", "PS5") else item_plat  # type: ignore[assignment]
 
                     m_price = re.search(r"S?\$\s*([\d,]+\.\d{2})", body_txt)
                     price_val = parse_price_number(m_price.group(1)) if m_price else None
@@ -141,7 +157,7 @@ class QisahnSGScraper(BaseScraper):
                     items.append(
                         ScrapedItem(
                             title=title,
-                            platform=item_plat,
+                            platform=final_plat,
                             condition="used" if is_used else "new",
                             region=self.region,
                             store=self.store_name,

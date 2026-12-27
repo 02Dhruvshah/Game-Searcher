@@ -68,26 +68,35 @@ const CANONICAL_GENRE_TAGS = [
   "Story",
 ];
 
-const BUNDLE_GROUPS = [
-  { id: "watch-dogs-duo", title: "Watch Dogs 1 + Watch Dogs 2 Regional Bundle", members: ["watch-dogs-ps4", "watch-dogs-2-ps4"] },
-  { id: "mgs-v-duo", title: "Metal Gear Solid V: Ground Zeroes + Phantom Pain", members: ["mgs-v-ground-zeroes-ps4", "mgs-v-the-phantom-pain-ps4"], alt: "mgs-v-definitive-experience-ps4" },
-  { id: "dishonored-arkane", title: "Arkane Dishonored + Prey Bundle", members: ["dishonored-definitive-edition-ps4", "dishonored-2-ps4", "dishonored-death-of-the-outsider-ps4", "prey-ps4"], alt: "dishonored-prey-arkane-collection-ps4" },
-  { id: "tomb-raider-trilogy", title: "Tomb Raider Survivor Trilogy (3 Discs)", members: ["tomb-raider-definitive-edition-ps4", "rise-of-the-tomb-raider-20-year-celebration-ps4", "shadow-of-the-tomb-raider-definitive-edition-ps4"] },
-  { id: "gravity-rush-duo", title: "Gravity Rush Remastered + Gravity Rush 2", members: ["gravity-rush-remastered-ps4", "gravity-rush-2-ps4"] },
-  { id: "tlou-duo", title: "The Last of Us Remastered + Part II", members: ["the-last-of-us-remastered-ps4", "the-last-of-us-part-ii-ps4"] },
-  { id: "uncharted-ps4-duo", title: "Uncharted 4 + Lost Legacy vs Legacy of Thieves", members: ["uncharted-4-a-thiefs-end-ps4", "uncharted-the-lost-legacy-ps4"], alt: "uncharted-legacy-of-thieves-collection-ps5" },
-  { id: "re-remake-trilogy", title: "Resident Evil 2 + 3 + 4 Bundle", members: ["resident-evil-2-ps4", "resident-evil-3-ps4", "resident-evil-4-ps4"] },
-  { id: "re-5-6-duo", title: "Resident Evil 5 + Resident Evil 6", members: ["resident-evil-5-ps4", "resident-evil-6-ps4"] },
-  { id: "plague-tale-duo", title: "A Plague Tale: Innocence + Requiem", members: ["a-plague-tale-innocence-ps4", "a-plague-tale-requiem-ps5"] },
-  { id: "ff7-duo", title: "Final Fantasy VII Remake + Rebirth", members: ["final-fantasy-vii-remake-ps4", "final-fantasy-vii-rebirth-ps5"] },
-  { id: "batman-arkham", title: "Batman: Return to Arkham vs Arkham Collection", members: ["batman-return-to-arkham-ps4"], alt: "batman-arkham-collection-ps4" },
-  { id: "kingdom-hearts-bundle", title: "Kingdom Hearts: Story So Far vs All-In-One", members: ["kingdom-hearts-the-story-so-far-ps4"], alt: "kingdom-hearts-all-in-one-package-ps4" },
+const BUNDLE_COMPARISON_GROUPS = [
+  { id: "batman-arkham-collection", bundleId: "batman-arkham-collection-ps4", memberIds: ["batman-return-to-arkham-ps4", "batman-arkham-knight-ps4"] },
+  { id: "mgs-v-definitive", bundleId: "mgs-v-definitive-experience-ps4", memberIds: ["mgs-v-ground-zeroes-ps4", "mgs-v-the-phantom-pain-ps4"] },
+  { id: "dishonored-arkane", bundleId: "dishonored-prey-arkane-collection-ps4", memberIds: ["dishonored-definitive-edition-ps4", "dishonored-2-ps4", "dishonored-death-of-the-outsider-ps4", "prey-ps4"] },
+  { id: "uncharted-legacy-thieves", bundleId: "uncharted-legacy-of-thieves-collection-ps5", memberIds: ["uncharted-4-a-thiefs-end-ps4", "uncharted-the-lost-legacy-ps4"] },
+  { id: "lego-marvel-collection", bundleId: "lego-marvel-collection-ps4", memberIds: ["lego-marvel-super-heroes-ps4", "lego-marvel-super-heroes-2-ps4", "lego-marvels-avengers-ps4"] },
+  { id: "kingdom-hearts-all-in-one", bundleId: "kingdom-hearts-all-in-one-package-ps4", memberIds: ["kingdom-hearts-the-story-so-far-ps4"] },
+  { id: "bioshock-collection", bundleId: "bioshock-the-collection-ps4", memberIds: ["bioshock-1-ps4", "bioshock-2-ps4", "bioshock-infinite-ps4"] },
+  { id: "metro-redux", bundleId: "metro-redux-ps4", memberIds: ["metro-2033-redux-ps4", "metro-last-light-redux-ps4"] },
+  { id: "dark-souls-trilogy", bundleId: "dark-souls-trilogy-ps4", memberIds: ["dark-souls-remastered-ps4", "dark-souls-ii-ps4", "dark-souls-iii-ps4"] },
+  { id: "nioh-collection", bundleId: "nioh-collection-ps5", memberIds: ["nioh-ps4", "nioh-2-ps4"] },
+  { id: "batman-return-to-arkham", bundleId: "batman-return-to-arkham-ps4", memberIds: ["batman-arkham-asylum-ps4", "batman-arkham-city-ps4"] },
+  { id: "heavy-rain-beyond", bundleId: "heavy-rain-beyond-two-souls-collection-ps4", memberIds: ["heavy-rain-ps4", "beyond-two-souls-ps4"] },
+  { id: "ezio-collection", bundleId: "assassins-creed-ezio-collection-ps4", memberIds: ["assassins-creed-ii-ps4", "assassins-creed-brotherhood-ps4", "assassins-creed-revelations-ps4"] },
+  { id: "borderlands-handsome", bundleId: "borderlands-the-handsome-collection-ps4", memberIds: ["borderlands-2-ps4", "borderlands-the-pre-sequel-ps4"] },
+  { id: "re-origins-collection", bundleId: "resident-evil-origins-collection-ps4", memberIds: ["resident-evil-0-ps4", "resident-evil-ps4"] },
+  { id: "dmc-hd-collection", bundleId: "devil-may-cry-hd-collection-ps4", memberIds: ["devil-may-cry-1-ps4", "devil-may-cry-2-ps4", "devil-may-cry-3-ps4"] },
+  { id: "mafia-trilogy", bundleId: "mafia-trilogy-ps4", memberIds: ["mafia-definitive-edition-ps4", "mafia-ii-definitive-edition-ps4", "mafia-iii-ps4"] },
+  { id: "crysis-trilogy", bundleId: "crysis-remastered-trilogy-ps4", memberIds: ["crysis-remastered-ps4", "crysis-2-remastered-ps4", "crysis-3-remastered-ps4"] },
+  { id: "lego-harry-potter-ps4", bundleId: "lego-harry-potter-collection-ps4", memberIds: ["lego-harry-potter-years-1-4-ps4", "lego-harry-potter-years-5-7-ps4"] },
+  { id: "uncharted-nathan-drake", bundleId: "uncharted-the-nathan-drake-collection-ps4", memberIds: ["uncharted-1-ps4", "uncharted-2-ps4", "uncharted-3-ps4"] },
+  { id: "bayonetta-vanquish", bundleId: "bayonetta-and-vanquish-ps4", memberIds: ["bayonetta-ps4", "vanquish-ps4"] },
 ];
 
 const state = {
   staticMode: false,
   snapshotUpdatedAt: null,
-  fxRates: { INR: 1, GBP: 108.5, SGD: 63.5 },
+  fxRates: { INR: 1, GBP: 108.5, EUR: 92.5, SGD: 63.5 },
+  storePrefs: [],
   baseWishlistRows: [],
   rawSnapshotGames: [],
   baseInsights: [],
@@ -146,6 +155,7 @@ function defaultUserConfig() {
     unpurchasedSeedIds: [],
     personalWishlistOverrides: {},
     targetPriceOverrides: {},
+    enabledStoreOverrides: null,
   };
 }
 
@@ -172,6 +182,14 @@ function sanitizePurchasedList(items) {
         ...(p.category ? { category: String(p.category) } : {}),
         ...(Array.isArray(p.tags) && p.tags.length ? { tags: p.tags } : {}),
         ...(p.cover_url ? { cover_url: String(p.cover_url) } : {}),
+        ...(p.ps5_upgrade ? { ps5_upgrade: String(p.ps5_upgrade) } : {}),
+        ...(p.ps5_upgrade_price_inr != null ? { ps5_upgrade_price_inr: Number(p.ps5_upgrade_price_inr) } : {}),
+        ...(p.ps5_upgrade_note ? { ps5_upgrade_note: String(p.ps5_upgrade_note) } : {}),
+        ...(p.ps5_perf ? { ps5_perf: String(p.ps5_perf) } : {}),
+        ...(Array.isArray(p.ps5_features) && p.ps5_features.length ? { ps5_features: p.ps5_features } : {}),
+        ...(p.psn_in_url ? { psn_in_url: String(p.psn_in_url) } : {}),
+        ...(p.psn_concept_id ? { psn_concept_id: String(p.psn_concept_id) } : {}),
+        ...(p.digital_psn_in ? { digital_psn_in: p.digital_psn_in } : {}),
       };
     });
 }
@@ -201,6 +219,13 @@ function sanitizeUserConfig(raw) {
       else if (Number.isFinite(Number(v)) && Number(v) > 0) tpOverrides[String(k)] = Number(v);
     }
   }
+  let enabledStoreOverrides = null;
+  if (raw.enabledStoreOverrides && typeof raw.enabledStoreOverrides === "object" && !Array.isArray(raw.enabledStoreOverrides)) {
+    enabledStoreOverrides = {};
+    for (const [k, v] of Object.entries(raw.enabledStoreOverrides)) {
+      if (typeof v === "boolean") enabledStoreOverrides[String(k)] = v;
+    }
+  }
   return {
     activePreset,
     defaultPreset,
@@ -214,6 +239,7 @@ function sanitizeUserConfig(raw) {
       : [],
     personalWishlistOverrides: pwOverrides,
     targetPriceOverrides: tpOverrides,
+    enabledStoreOverrides,
   };
 }
 
@@ -385,7 +411,53 @@ function renderPresetPillsBar() {
   }
 }
 
-const CURRENCY_SYMBOLS = { INR: "₹", GBP: "£", SGD: "S$" };
+const FALLBACK_STORE_PREFS = [
+  { store_id: "cex_in", name: "CeX India", region: "IN", currency: "INR", enabled_in_scrape: true, enabled_in_ui: true },
+  { store_id: "gameloot", name: "GameLoot", region: "IN", currency: "INR", enabled_in_scrape: true, enabled_in_ui: true },
+  { store_id: "gamenation", name: "GameNation", region: "IN", currency: "INR", enabled_in_scrape: true, enabled_in_ui: true },
+  { store_id: "dacby", name: "Dacby", region: "IN", currency: "INR", enabled_in_scrape: true, enabled_in_ui: true },
+  { store_id: "hgworld", name: "HGWorld", region: "IN", currency: "INR", enabled_in_scrape: true, enabled_in_ui: true },
+  { store_id: "consolegarage", name: "Console Garage", region: "IN", currency: "INR", enabled_in_scrape: true, enabled_in_ui: true },
+  { store_id: "gex", name: "GEX", region: "IN", currency: "INR", enabled_in_scrape: true, enabled_in_ui: true },
+  { store_id: "amazon_in", name: "Amazon.in", region: "IN", currency: "INR", enabled_in_scrape: false, enabled_in_ui: true },
+  { store_id: "flipkart", name: "Flipkart", region: "IN", currency: "INR", enabled_in_scrape: false, enabled_in_ui: true },
+  { store_id: "mx2games", name: "Mx2Games", region: "IN", currency: "INR", enabled_in_scrape: false, enabled_in_ui: true },
+  { store_id: "cex_uk", name: "CeX UK", region: "UK", currency: "GBP", enabled_in_scrape: true, enabled_in_ui: true },
+  { store_id: "rarewaves_uk", name: "Rarewaves", region: "UK", currency: "GBP", enabled_in_scrape: true, enabled_in_ui: true },
+  { store_id: "thegamecollection_uk", name: "The Game Collection", region: "UK", currency: "GBP", enabled_in_scrape: true, enabled_in_ui: true },
+  { store_id: "cashconverters_uk", name: "Cash Converters UK", region: "UK", currency: "GBP", enabled_in_scrape: true, enabled_in_ui: true },
+  { store_id: "cex_ie", name: "CeX Ireland", region: "IE", currency: "EUR", enabled_in_scrape: true, enabled_in_ui: true },
+  { store_id: "tradezone_sg", name: "Tradezone SG", region: "SG", currency: "SGD", enabled_in_scrape: true, enabled_in_ui: true },
+  { store_id: "toyorgame_sg", name: "Toy Or Game", region: "SG", currency: "SGD", enabled_in_scrape: true, enabled_in_ui: true },
+  { store_id: "shopitree_sg", name: "Shopitree", region: "SG", currency: "SGD", enabled_in_scrape: true, enabled_in_ui: true },
+  { store_id: "qisahn_sg", name: "Qisahn SG", region: "SG", currency: "SGD", enabled_in_scrape: true, enabled_in_ui: true },
+];
+
+function getEffectiveStorePrefs() {
+  const list = Array.isArray(state.storePrefs) && state.storePrefs.length ? state.storePrefs : FALLBACK_STORE_PREFS;
+  const cfg = state.userConfig || loadUserConfig();
+  const overrides = cfg.enabledStoreOverrides;
+  return list.map((s) => ({
+    ...s,
+    enabled_in_ui:
+      overrides && Object.hasOwn(overrides, s.store_id)
+        ? Boolean(overrides[s.store_id])
+        : s.enabled_in_ui !== false,
+  }));
+}
+
+function getEnabledStoreSet() {
+  const prefs = getEffectiveStorePrefs();
+  return new Set(prefs.filter((s) => s.enabled_in_ui !== false).map((s) => s.store_id));
+}
+
+function offerAllowedByPrefs(offer, enabledSet) {
+  if (!offer) return false;
+  if (!enabledSet || !offer.store_id) return true;
+  return enabledSet.has(offer.store_id);
+}
+
+const CURRENCY_SYMBOLS = { INR: "₹", GBP: "£", EUR: "€", SGD: "S$" };
 
 function announce(msg) {
   const el = document.getElementById("live-announcer");
@@ -546,7 +618,7 @@ async function ghReadJsonContent(path, token) {
   }
   const data = await resp.json();
   const parsed = JSON.parse(base64ToUtf8(data.content));
-  return { sha: data.sha, items: Array.isArray(parsed) ? parsed : [] };
+  return { sha: data.sha, items: parsed };
 }
 
 async function ghWriteJsonContent(path, sha, items, message, token) {
@@ -701,7 +773,15 @@ function renderPricePill(item, extraClass = "", options = {}) {
   const combined = formatCombinedPrice(item);
   const storeBadge = item.stock_detail && item.stock_detail.includes("In Store") ? " · Store" : "";
   const staleTag = item.stale ? " · Cached" : "";
-  const titleHint = `${item.title} — ${item.store} (${item.stock_detail})${item.stale ? " [Carried forward cached listing]" : ""}`;
+  const regionBadge =
+    options.showRegion && item.region
+      ? `<span class="region-mini-pill">${escapeHtml(item.region)}</span> `
+      : "";
+  const condUpper = String(item.condition || "used").toUpperCase();
+  const condBadge = options.showCondition
+    ? `<span class="cond-mini-pill ${condUpper === "NEW" ? "new" : "used"}">${escapeHtml(condUpper)}</span> `
+    : "";
+  const titleHint = `${item.title} — ${item.store} [${item.region}] (${condUpper}, ${formatCleanInStockDetail(item.stock_detail)})${item.stale ? " [Carried forward cached listing]" : ""}`;
   return `
     <a class="price-pill ${extraClass}"
        href="${escapeHtml(item.url)}"
@@ -709,7 +789,7 @@ function renderPricePill(item, extraClass = "", options = {}) {
        rel="noopener noreferrer"
        title="${escapeHtml(titleHint)}">
       <span class="price-pill-amount">${escapeHtml(combined)}</span>
-      <span class="price-pill-store">${escapeHtml(item.store)}${escapeHtml(storeBadge)}${escapeHtml(staleTag)}</span>
+      <span class="price-pill-store">${regionBadge}${condBadge}${escapeHtml(item.store)}${escapeHtml(storeBadge)}${escapeHtml(staleTag)}</span>
     </a>
   `;
 }
@@ -754,6 +834,9 @@ function isLocalEnvironment() {
 function formatCleanInStockDetail(detail) {
   const raw = String(detail || "").trim();
   if (!raw || /^in\s+stock$/i.test(raw)) return "Available";
+  if (/^in\s+stock\s*\(\s*schema\s*\)$/i.test(raw) || /^\(?\s*schema\s*\)?$/i.test(raw)) {
+    return "Available";
+  }
   if (/^in\s+store\b/i.test(raw)) return raw;
   const qtyCountMatch = raw.match(/^(\d+)\s+in\s+stock\b(.*)$/i);
   if (qtyCountMatch) {
@@ -762,13 +845,17 @@ function formatCleanInStockDetail(detail) {
   }
   const parenQty = raw.match(/^in\s+stock\s*\(([^)]+)\)$/i);
   if (parenQty) {
-    return parenQty[1].trim();
+    const inner = parenQty[1].trim();
+    return /^schema$/i.test(inner) ? "Available" : inner;
   }
   const onlineMatch = raw.match(/^in\s+stock\s+(online\b.*)$/i);
   if (onlineMatch) {
     return onlineMatch[1].trim();
   }
-  const stripped = raw.replace(/^in\s+stock[:\s-]*/i, "").trim();
+  const stripped = raw
+    .replace(/^in\s+stock[:\s-]*/i, "")
+    .replace(/\(?\bschema\b\)?/gi, "")
+    .trim();
   return stripped || "Available";
 }
 
@@ -838,176 +925,152 @@ function pickBestOffer(offers, region = null, condition = null, platform = null)
   return filtered[0];
 }
 
-function computeStaticInsights(games, rows) {
+function computeDynamicInsights(rows) {
   const byId = Object.fromEntries(rows.map((r) => [r.game.id, r]));
-  const rawById = Object.fromEntries(games.map((g) => [g.id, g]));
   const cards = [];
 
-  for (const grp of BUNDLE_GROUPS) {
-    const memberIds = grp.members.filter((id) => Boolean(byId[id]));
-    if (!memberIds.length) continue;
+  // 1. Bundle vs. Separate Comparison
+  for (const grp of BUNDLE_COMPARISON_GROUPS) {
+    const bundleRow = byId[grp.bundleId];
+    if (!bundleRow || !bundleRow.best_overall_any) continue;
+    const memberRows = grp.memberIds.map((id) => byId[id]);
+    if (!memberRows.length || memberRows.some((m) => !m || !m.best_overall_any)) continue;
 
-    const inAny = Object.fromEntries(memberIds.map((id) => [id, byId[id].best_in_used || pickBestOffer(rawById[id]?.in_stock_offers, "IN")]));
-    for (const [extRegion, curSym] of [["UK", "£"], ["SG", "S$"]]) {
-      const extKey = extRegion === "UK" ? "best_uk_used" : "best_sg_used";
-      const extItems = Object.fromEntries(memberIds.map((id) => [id, byId[id][extKey]]));
-      if (memberIds.length >= 2 && memberIds.every((id) => Boolean(extItems[id]))) {
-        const extLocalSum = memberIds.reduce((s, id) => s + Number(extItems[id].price_local), 0);
-        const extInrSum = memberIds.reduce((s, id) => s + Number(extItems[id].price_inr), 0);
-        const inComplete = memberIds.every((id) => Boolean(inAny[id]));
-        const inInrSum = inComplete ? memberIds.reduce((s, id) => s + Number(inAny[id].price_inr), 0) : null;
-        const partsStr = memberIds.map((id) => `${byId[id].game.title} (${formatLocal(extItems[id].price_local, extItems[id].currency)})`).join(" + ");
-        const localDisp = `${curSym}${extLocalSum.toFixed(2).replace(/\.00$/, "")}`;
-        const extStore = extItems[memberIds[0]].store;
+    const bundleOffer = bundleRow.best_overall_any;
+    const bundlePrice = Number(bundleOffer.price_inr);
+    const indivSum = memberRows.reduce((s, m) => s + Number(m.best_overall_any.price_inr), 0);
 
-        if (inInrSum !== null && inInrSum - extInrSum >= 250) {
-          const savings = Math.round(inInrSum - extInrSum);
-          cards.push({
-            id: `bundle-${grp.id}-${extRegion.toLowerCase()}`,
-            type: "regional_bundle",
-            badge: `${extRegion} Bundle Savings`,
-            priority: 100 + Math.min(Math.floor(savings / 100), 50),
-            title: `${grp.title} — Save ₹${savings.toLocaleString("en-IN")} in ${extRegion}`,
-            summary: `${partsStr} = ${localDisp} (≈₹${Math.round(extInrSum).toLocaleString("en-IN")}) at ${extStore} vs ₹${Math.round(inInrSum).toLocaleString("en-IN")} in India.`,
-            links: memberIds.map((id) => ({
-              label: `${byId[id].game.title} (${formatLocal(extItems[id].price_local, extItems[id].currency)})`,
-              url: extItems[id].url,
-              store: extItems[id].store,
-            })),
-          });
-        } else if (!inComplete) {
-          const missing = memberIds.filter((id) => !inAny[id]).map((id) => byId[id].game.title);
-          cards.push({
-            id: `bundle-avail-${grp.id}-${extRegion.toLowerCase()}`,
-            type: "regional_bundle",
-            badge: `In Stock in ${extRegion}`,
-            priority: 85,
-            title: `${grp.title} — Full Set Available in ${extRegion}`,
-            summary: `${partsStr} = ${localDisp} (≈₹${Math.round(extInrSum).toLocaleString("en-IN")}) in ${extRegion}. In India, ${missing.join(", ")} currently out of stock.`,
-            links: memberIds.map((id) => ({
-              label: `${byId[id].game.title} (${formatLocal(extItems[id].price_local, extItems[id].currency)})`,
-              url: extItems[id].url,
-              store: extItems[id].store,
-            })),
-          });
-        }
-      }
-    }
-
-    if (grp.alt && byId[grp.alt] && memberIds.length >= 2) {
-      const altBest = byId[grp.alt].best_overall_any;
-      const indivBest = memberIds.map((id) => byId[id].best_overall_any);
-      if (altBest && indivBest.every(Boolean)) {
-        const indivSum = indivBest.reduce((s, it) => s + Number(it.price_inr), 0);
-        if (altBest.price_inr + 150 < indivSum) {
-          const diff = Math.round(indivSum - altBest.price_inr);
-          cards.push({
-            id: `collection-deal-${grp.alt}`,
-            type: "collection_deal",
-            badge: "Bundle Pack Smarter",
-            priority: 90,
-            title: `Buy ${byId[grp.alt].game.title} Instead of Separate Discs`,
-            summary: `${byId[grp.alt].game.title} is ${formatCombinedPrice(altBest)} at ${altBest.store}, saving ₹${diff.toLocaleString("en-IN")} vs ₹${Math.round(indivSum).toLocaleString("en-IN")} for the separate discs.`,
-            links: [{ label: `${byId[grp.alt].game.title} (${formatInr(altBest.price_inr)})`, url: altBest.url, store: altBest.store }],
-          });
-        }
-      }
+    if (bundlePrice + 50 < indivSum) {
+      const savings = Math.round(indivSum - bundlePrice);
+      cards.push({
+        id: `bundle-vs-sep-${grp.id}`,
+        type: "bundle_vs_separate",
+        badge: `Bundle Saves ₹${savings.toLocaleString("en-IN")}`,
+        priority: 102 + Math.min(Math.floor(savings / 200), 15),
+        title: `${bundleRow.game.title} Beats Buying Separately`,
+        summary: `Bundle at ${bundleOffer.store} [${bundleOffer.region}] is ${formatCombinedPrice(bundleOffer)} vs ₹${Math.round(indivSum).toLocaleString("en-IN")} combined for separate discs — saves ₹${savings.toLocaleString("en-IN")}.`,
+        links: [{ label: `Bundle: ${bundleOffer.store} (${formatInr(bundleOffer.price_inr)})`, url: bundleOffer.url, store: bundleOffer.store }],
+      });
+    } else if (indivSum + 50 < bundlePrice) {
+      const savings = Math.round(bundlePrice - indivSum);
+      cards.push({
+        id: `bundle-vs-sep-${grp.id}`,
+        type: "bundle_vs_separate",
+        badge: `Separate Discs Save ₹${savings.toLocaleString("en-IN")}`,
+        priority: 98 + Math.min(Math.floor(savings / 200), 15),
+        title: `Separate Discs Beat ${bundleRow.game.title}`,
+        summary: `Buying separate discs totals ₹${Math.round(indivSum).toLocaleString("en-IN")} vs ${formatCombinedPrice(bundleOffer)} for the bundle at ${bundleOffer.store} [${bundleOffer.region}] — separate saves ₹${savings.toLocaleString("en-IN")}.`,
+        links: memberRows.map((m) => ({
+          label: `${m.game.title} (${formatInr(m.best_overall_any.price_inr)})`,
+          url: m.best_overall_any.url,
+          store: m.best_overall_any.store,
+        })),
+      });
     }
   }
 
   for (const row of rows) {
     const g = row.game;
-    if (!row.best_overall_used && row.best_new) {
+    const bestIn = row.best_india || row.best_in_used;
+    const bestUk = row.best_uk_any || row.best_uk_used;
+    const bestOverall = row.best_overall_any;
+
+    // 2. Cheaper in India than UK
+    if (bestIn && bestUk && Number(bestIn.price_inr) < Number(bestUk.price_inr)) {
+      const savings = Math.round(Number(bestUk.price_inr) - Number(bestIn.price_inr));
+      const pct = Math.round(((Number(bestUk.price_inr) - Number(bestIn.price_inr)) / Number(bestUk.price_inr)) * 100);
       cards.push({
-        id: `used-oos-new-${g.id}`,
-        type: "used_oos_new_only",
-        badge: "Used OOS — New Only",
-        priority: 82,
-        title: `${g.title} (${g.platform}) — Pre-Owned Sold Out Everywhere`,
-        summary: `All tracked pre-owned stores are out of stock, but New (Sealed) is in stock at ${row.best_new.store} for ${formatCombinedPrice(row.best_new)}.`,
-        links: [{ label: `Buy New (${formatInr(row.best_new.price_inr)})`, url: row.best_new.url, store: row.best_new.store }],
-      });
-    } else if (row.best_used_in && row.best_new && row.best_new.price_inr <= row.best_used_in.price_inr + 100) {
-      const diff = Math.round(row.best_used_in.price_inr - row.best_new.price_inr);
-      const tail = diff > 0 ? `₹${diff.toLocaleString("en-IN")} cheaper than used!` : "almost the exact same price as used!";
-      cards.push({
-        id: `new-beats-used-${g.id}`,
-        type: "new_beats_used",
-        badge: "Buy New Smarter",
-        priority: 88,
-        title: `${g.title} (${g.platform}) — Sealed Beats Pre-Owned`,
-        summary: `New (Sealed) at ${row.best_new.store} is ${formatInr(row.best_new.price_inr)} vs cheapest IN used ${formatInr(row.best_used_in.price_inr)} (${row.best_used_in.store}) — ${tail}`,
+        id: `cheaper-in-india-${g.id}`,
+        type: "cheaper_in_india",
+        badge: `Cheaper in IN · Save ₹${savings.toLocaleString("en-IN")}`,
+        priority: 95 + Math.min(Math.floor(pct / 5), 15),
+        title: `${g.title} (${g.platform}) — Cheaper in India than UK`,
+        summary: `${bestIn.store} (${String(bestIn.condition || "used").toUpperCase()}) is ${formatInr(bestIn.price_inr)} vs UK best ${formatCombinedPrice(bestUk)} at ${bestUk.store} — ${pct}% cheaper locally!`,
         links: [
-          { label: `New: ${row.best_new.store} (${formatInr(row.best_new.price_inr)})`, url: row.best_new.url, store: row.best_new.store },
-          { label: `Used: ${row.best_used_in.store} (${formatInr(row.best_used_in.price_inr)})`, url: row.best_used_in.url, store: row.best_used_in.store },
+          { label: `India: ${bestIn.store} (${formatInr(bestIn.price_inr)})`, url: bestIn.url, store: bestIn.store },
+          { label: `UK: ${bestUk.store} (${formatLocal(bestUk.price_local, bestUk.currency)})`, url: bestUk.url, store: bestUk.store },
         ],
       });
     }
 
-    if (row.best_overall_any && row.all_time_low && Number(row.all_time_low.price_inr) > 0) {
+    // 3. Target Hit (BUY)
+    const targetPrice = getEffectiveTargetPrice(g);
+    if (targetPrice != null && bestIn && Number(bestIn.price_inr) <= targetPrice) {
+      cards.push({
+        id: `target-hit-${g.id}`,
+        type: "target_hit",
+        badge: `BUY Target Hit · ≤ ${formatInr(targetPrice)}`,
+        priority: 105,
+        title: `${g.title} (${g.platform}) Hit Target — ${formatInr(bestIn.price_inr)}`,
+        summary: `Available at ${bestIn.store} (${String(bestIn.condition || "used").toUpperCase()}) for ${formatInr(bestIn.price_inr)}, at or below your ${formatInr(targetPrice)} target.`,
+        links: [{ label: `Buy at ${bestIn.store} (${formatInr(bestIn.price_inr)})`, url: bestIn.url, store: bestIn.store }],
+      });
+    }
+
+    // 4. Near / At All-Time Low
+    if (bestOverall && row.all_time_low && Number(row.all_time_low.price_inr) > 0) {
       const atlVal = Number(row.all_time_low.price_inr);
-      if (row.best_overall_any.price_inr <= atlVal + 1) {
+      if (bestOverall.price_inr <= atlVal + 1) {
         cards.push({
           id: `atl-${g.id}`,
           type: "all_time_low",
           badge: "All-Time Low · 0% vs ATL",
-          priority: 75 + ((g.tags || []).includes("rare") ? 10 : 0),
-          title: `${g.title} (${g.platform}) at All-Time Low — ${formatInr(row.best_overall_any.price_inr)}`,
-          summary: `Matches 100% All-Time Low (+0% vs ATL) at ${row.best_overall_any.store} [${row.best_overall_any.region}] (${formatCombinedPrice(row.best_overall_any)}).`,
-          links: [{ label: `${row.best_overall_any.store} (${formatInr(row.best_overall_any.price_inr)})`, url: row.best_overall_any.url, store: row.best_overall_any.store }],
+          priority: 78 + ((g.tags || []).includes("rare") ? 8 : 0),
+          title: `${g.title} (${g.platform}) at All-Time Low — ${formatInr(bestOverall.price_inr)}`,
+          summary: `Matches All-Time Low (+0% vs ATL) at ${bestOverall.store} [${bestOverall.region}] (${formatCombinedPrice(bestOverall)}).`,
+          links: [{ label: `${bestOverall.store} (${formatInr(bestOverall.price_inr)})`, url: bestOverall.url, store: bestOverall.store }],
         });
-      } else if (row.best_in_used && row.best_in_used.price_inr <= atlVal * 1.1) {
-        const inPct = Math.max(0, Math.round(((row.best_in_used.price_inr - atlVal) / atlVal) * 100));
+      } else if (bestIn && bestIn.price_inr <= atlVal * 1.1) {
+        const inPct = Math.max(0, Math.round(((bestIn.price_inr - atlVal) / atlVal) * 100));
         cards.push({
           id: `atl-${g.id}`,
           type: "all_time_low",
           badge: `Near ATL · +${inPct}% vs ATL`,
-          priority: 70 + ((g.tags || []).includes("rare") ? 10 : 0),
-          title: `${g.title} (${g.platform}) Within ${inPct}% of ATL — ${formatInr(row.best_in_used.price_inr)}`,
-          summary: `Best India price ${formatInr(row.best_in_used.price_inr)} (${row.best_in_used.store}) is only +${inPct}% above its ${formatInr(atlVal)} All-Time Low.`,
-          links: [{ label: `${row.best_in_used.store} (${formatInr(row.best_in_used.price_inr)})`, url: row.best_in_used.url, store: row.best_in_used.store }],
+          priority: 72 + ((g.tags || []).includes("rare") ? 8 : 0),
+          title: `${g.title} (${g.platform}) Within ${inPct}% of ATL — ${formatInr(bestIn.price_inr)}`,
+          summary: `Best India price ${formatInr(bestIn.price_inr)} (${bestIn.store}) is only +${inPct}% above its ${formatInr(atlVal)} All-Time Low.`,
+          links: [{ label: `${bestIn.store} (${formatInr(bestIn.price_inr)})`, url: bestIn.url, store: bestIn.store }],
         });
       }
     }
 
-    const bestInAny = row.best_in_used || pickBestOffer(rawById[g.id]?.in_stock_offers, "IN");
-    if (bestInAny && bestInAny.price_inr > 0) {
-      const extPick = pickBestOffer(
-        [row.best_uk_used, row.best_sg_used, pickBestOffer(rawById[g.id]?.in_stock_offers, "UK"), pickBestOffer(rawById[g.id]?.in_stock_offers, "SG")].filter(Boolean)
-      );
-      if (extPick && extPick.price_inr < bestInAny.price_inr * 0.5) {
-        const pctOff = Math.round(((bestInAny.price_inr - extPick.price_inr) / bestInAny.price_inr) * 100);
-        const sav = Math.round(bestInAny.price_inr - extPick.price_inr);
+    // 5. Rare Discs In Stock (India first, then UK / IE / SG)
+    if ((g.tags || []).includes("rare")) {
+      const rarePick = bestIn || bestOverall;
+      if (rarePick) {
+        const isIn = rarePick.region === "IN";
         cards.push({
-          id: `import-arbitrage-${g.id}`,
-          type: "import_arbitrage",
-          badge: `Import Arbitrage · ${pctOff}% Cheaper`,
-          priority: 95 + Math.min(Math.floor(pctOff / 10), 10),
-          title: `${g.title} (${g.platform}) — ${pctOff}% Cheaper in ${extPick.region}`,
-          summary: `${formatCombinedPrice(extPick)} at ${extPick.store} [${extPick.region}] vs ${formatInr(bestInAny.price_inr)} at ${bestInAny.store} [IN] — save ₹${sav.toLocaleString("en-IN")}!`,
-          links: [
-            { label: `Import: ${extPick.store} (${formatLocal(extPick.price_local, extPick.currency)})`, url: extPick.url, store: extPick.store },
-            { label: `India: ${bestInAny.store} (${formatInr(bestInAny.price_inr)})`, url: bestInAny.url, store: bestInAny.store },
-          ],
+          id: `rare-${g.id}`,
+          type: "rare_in_stock",
+          badge: isIn ? "Rare Disc In Stock (IN)" : `Rare Disc In Stock (${rarePick.region})`,
+          priority: isIn ? 90 : 80,
+          title: `${g.title} (${g.platform}) Available — ${formatCombinedPrice(rarePick)}`,
+          summary: `Hard-to-find disc is in stock at ${rarePick.store} [${rarePick.region}] (${String(rarePick.condition || "used").toUpperCase()}, ${formatCleanInStockDetail(rarePick.stock_detail)}).`,
+          links: [{ label: `Grab at ${rarePick.store} (${formatCombinedPrice(rarePick)})`, url: rarePick.url, store: rarePick.store }],
         });
       }
-    }
-
-    if ((g.tags || []).includes("rare") && row.best_overall_any) {
-      cards.push({
-        id: `rare-${g.id}`,
-        type: "rare_in_stock",
-        badge: "Rare Disc In Stock",
-        priority: 84,
-        title: `${g.title} (${g.platform}) Available — ${formatCombinedPrice(row.best_overall_any)}`,
-        summary: `Hard-to-find disc is in stock at ${row.best_overall_any.store} (${row.best_overall_any.region}) — ${row.best_overall_any.stock_detail}.`,
-        links: [{ label: `Grab at ${row.best_overall_any.store}`, url: row.best_overall_any.url, store: row.best_overall_any.store }],
-      });
     }
   }
 
-  cards.sort((a, b) => b.priority - a.priority || a.title.localeCompare(b.title));
-  return cards.slice(0, 40);
+  const byType = new Map();
+  for (const c of cards) {
+    if (!byType.has(c.type)) byType.set(c.type, []);
+    byType.get(c.type).push(c);
+  }
+  const quotas = {
+    target_hit: 10,
+    bundle_vs_separate: 10,
+    cheaper_in_india: 12,
+    rare_in_stock: 10,
+    all_time_low: 10,
+  };
+  const selected = [];
+  for (const [ctype, arr] of byType.entries()) {
+    arr.sort((a, b) => b.priority - a.priority || a.title.localeCompare(b.title));
+    selected.push(...arr.slice(0, quotas[ctype] || 10));
+  }
+  selected.sort((a, b) => b.priority - a.priority || a.title.localeCompare(b.title));
+  return selected.slice(0, 48);
 }
 
 const SNAPSHOT_IDB_NAME = "discvault_cache_db";
@@ -1069,9 +1132,18 @@ async function idbSetSnapshot(record) {
 function applyStaticSnapshotPayload(snapshot) {
   syncSnapshotTimestamp(snapshot.updated_at);
   applyStaticModeUI(snapshot.updated_at);
-  if (snapshot.fx_rates) {
-    state.fxRates = snapshot.fx_rates;
+  if (snapshot.fx_rates || snapshot.fx) {
+    const mergedFx = { ...(snapshot.fx_rates || {}) };
+    if (snapshot.fx) {
+      if (snapshot.fx.GBP_INR != null) mergedFx.GBP = Number(snapshot.fx.GBP_INR);
+      if (snapshot.fx.EUR_INR != null) mergedFx.EUR = Number(snapshot.fx.EUR_INR);
+      if (snapshot.fx.SGD_INR != null) mergedFx.SGD = Number(snapshot.fx.SGD_INR);
+    }
+    state.fxRates = mergedFx;
     renderFxBadge();
+  }
+  if (Array.isArray(snapshot.store_prefs) && snapshot.store_prefs.length) {
+    state.storePrefs = snapshot.store_prefs;
   }
 
   const offersMap = {};
@@ -1081,12 +1153,14 @@ function applyStaticSnapshotPayload(snapshot) {
     const outOfStockOffers = g.out_of_stock_offers || allOffers.filter((o) => !o.in_stock);
     offersMap[g.id] = { in_stock: inStockOffers, out_of_stock: outOfStockOffers };
 
-    const bestInUsed = pickBestOffer(inStockOffers, "IN", "used") || (g.best_india && g.best_india.condition === "used" ? g.best_india : null);
-    const bestUkUsed = pickBestOffer(inStockOffers, "UK", "used") || (g.best_uk && g.best_uk.condition === "used" ? g.best_uk : null);
-    const bestSgUsed = pickBestOffer(inStockOffers, "SG", "used") || (g.best_sg && g.best_sg.condition === "used" ? g.best_sg : null);
+    const bestInAny = pickBestOffer(inStockOffers, "IN") || g.best_india || null;
+    const bestInUsed = pickBestOffer(inStockOffers, "IN", "used") || (bestInAny && bestInAny.condition === "used" ? bestInAny : null);
+    const bestUkAny = pickBestOffer(inStockOffers, "UK") || g.best_uk || null;
+    const bestIeAny = pickBestOffer(inStockOffers, "IE") || g.best_ie || null;
+    const bestSgAny = pickBestOffer(inStockOffers, "SG") || g.best_sg || null;
     const bestOverallUsed = pickBestOffer(inStockOffers, null, "used");
-    const bestNew = pickBestOffer(inStockOffers, null, "new");
-    const bestOverallAny = g.cheapest_overall || pickBestOffer(inStockOffers);
+    const bestNew = pickBestOffer(inStockOffers, "IN", "new") || pickBestOffer(inStockOffers, null, "new");
+    const bestOverallAny = pickBestOffer(inStockOffers) || g.cheapest_overall || null;
 
     const sanitizeStaticCover = (url) => {
       if (!url) return null;
@@ -1114,21 +1188,34 @@ function applyStaticSnapshotPayload(snapshot) {
         year: g.year || null,
         search_query: g.search_query || null,
         ps5_upgrade: g.ps5_upgrade || "",
+        ps5_upgrade_price_inr: g.ps5_upgrade_price_inr != null ? Number(g.ps5_upgrade_price_inr) : null,
+        ps5_upgrade_note: g.ps5_upgrade_note || "",
+        ps5_perf: g.ps5_perf || "",
+        ps5_features: Array.isArray(g.ps5_features) ? g.ps5_features : [],
+        psn_in_url: g.psn_in_url || "",
+        psn_concept_id: g.psn_concept_id || "",
         target_price_inr: g.target_price_inr != null ? Number(g.target_price_inr) : null,
       },
+      best_india: bestInAny,
       best_in_used: bestInUsed,
       best_used_in: bestInUsed,
-      best_uk_used: bestUkUsed,
-      best_sg_used: bestSgUsed,
+      best_uk_used: bestUkAny,
+      best_uk_any: bestUkAny,
+      best_ie_any: bestIeAny,
+      best_sg_used: bestSgAny,
+      best_sg_any: bestSgAny,
       best_overall_used: bestOverallUsed,
       best_new: bestNew,
       best_overall_any: bestOverallAny,
       all_time_low: g.all_time_low,
+      digital_psn_in: g.digital_psn_in || null,
+      in_stock_offers: inStockOffers,
+      out_of_stock_offers: outOfStockOffers,
       in_stock_count: inStockOffers.length,
       oos_count: outOfStockOffers.length,
       total_listings: inStockOffers.length + outOfStockOffers.length,
       last_scraped: snapshot.updated_at,
-      has_new_deal: Boolean(bestNew && (!bestInUsed || bestNew.price_inr <= bestInUsed.price_inr + 100)),
+      has_new_deal: Boolean(bestNew && (!bestInAny || bestNew.price_inr <= bestInAny.price_inr + 100)),
     };
   });
 
@@ -1137,6 +1224,9 @@ function applyStaticSnapshotPayload(snapshot) {
   state.baseWishlistRows = rows;
   state.serverPurchased = snapshot.purchased || [];
   state.baseInsights = [];
+
+  const rawgEl = document.getElementById("rawg-attribution");
+  if (rawgEl) rawgEl.hidden = !Boolean(snapshot.rawg_attribution);
 
   recomputeAndRenderViews();
 }
@@ -1192,15 +1282,92 @@ async function fetchStaticSnapshot() {
   applyStaticSnapshotPayload(snapshot);
 }
 
+function applyStoreFilterToRow(row, enabledSet) {
+  const bucket = state.staticOffersById[row.game.id];
+  const rawIn = Array.isArray(row.in_stock_offers)
+    ? row.in_stock_offers
+    : bucket
+    ? bucket.in_stock || []
+    : [];
+  const rawOos = Array.isArray(row.out_of_stock_offers)
+    ? row.out_of_stock_offers
+    : bucket
+    ? bucket.out_of_stock || []
+    : [];
+
+  if (!rawIn.length && !rawOos.length) {
+    const bestIn = offerAllowedByPrefs(row.best_india || row.best_in_used, enabledSet)
+      ? row.best_india || row.best_in_used
+      : null;
+    const bestUk = offerAllowedByPrefs(row.best_uk_any || row.best_uk_used, enabledSet)
+      ? row.best_uk_any || row.best_uk_used
+      : null;
+    const bestIe = offerAllowedByPrefs(row.best_ie_any || row.best_ie_used, enabledSet)
+      ? row.best_ie_any || row.best_ie_used
+      : null;
+    const bestSg = offerAllowedByPrefs(row.best_sg_any || row.best_sg_used, enabledSet)
+      ? row.best_sg_any || row.best_sg_used
+      : null;
+    const candidates = [bestIn, bestUk, bestIe, bestSg, row.best_overall_any, row.best_new]
+      .filter((x) => offerAllowedByPrefs(x, enabledSet))
+      .sort((a, b) => Number(a.price_inr) - Number(b.price_inr));
+    const bestAll = candidates[0] || null;
+    const bestNew = offerAllowedByPrefs(row.best_new, enabledSet) ? row.best_new : null;
+    return {
+      ...row,
+      best_india: bestIn,
+      best_in_used: bestIn,
+      best_uk_any: bestUk,
+      best_ie_any: bestIe,
+      best_sg_any: bestSg,
+      best_overall_any: bestAll,
+      best_new: bestNew,
+    };
+  }
+
+  const filtIn = rawIn.filter((o) => offerAllowedByPrefs(o, enabledSet));
+  const filtOos = rawOos.filter((o) => offerAllowedByPrefs(o, enabledSet));
+  const bestIn = pickBestOffer(filtIn, "IN");
+  const bestInUsed = pickBestOffer(filtIn, "IN", "used");
+  const bestUk = pickBestOffer(filtIn, "UK");
+  const bestIe = pickBestOffer(filtIn, "IE");
+  const bestSg = pickBestOffer(filtIn, "SG");
+  const bestAll = pickBestOffer(filtIn);
+  const bestUsedAll = pickBestOffer(filtIn, null, "used");
+  const bestNew = pickBestOffer(filtIn, "IN", "new") || pickBestOffer(filtIn, null, "new");
+
+  return {
+    ...row,
+    best_india: bestIn,
+    best_in_used: bestInUsed || bestIn,
+    best_used_in: bestInUsed || bestIn,
+    best_uk_used: bestUk,
+    best_uk_any: bestUk,
+    best_ie_any: bestIe,
+    best_sg_used: bestSg,
+    best_sg_any: bestSg,
+    best_overall_used: bestUsedAll,
+    best_overall_any: bestAll,
+    best_new: bestNew,
+    in_stock_count: filtIn.length,
+    oos_count: filtOos.length,
+    total_listings: rawIn.length + rawOos.length,
+    has_new_deal: Boolean(bestNew && (!bestIn || bestNew.price_inr <= bestIn.price_inr + 100)),
+  };
+}
+
 function recomputeAndRenderViews() {
   const cfg = state.userConfig || loadUserConfig();
+  const enabledStores = getEnabledStoreSet();
   const purchasedList = getActivePurchasedList();
   const purchasedIds = new Set(purchasedList.map((p) => p.id));
 
   // If a previously repo-seeded owned item was moved back to wishlist temporarily in static mode
   // and does not already exist in baseWishlistRows, synthesize a clean wishlist row so it shows up.
   const baseById = new Map(state.baseWishlistRows.map((r) => [r.game.id, r]));
-  const unownedRows = state.baseWishlistRows.filter((r) => !purchasedIds.has(r.game.id));
+  const unownedRows = state.baseWishlistRows
+    .filter((r) => !purchasedIds.has(r.game.id))
+    .map((r) => applyStoreFilterToRow(r, enabledStores));
 
   if (state.staticMode) {
     for (const pid of cfg.unpurchasedSeedIds || []) {
@@ -1220,10 +1387,14 @@ function recomputeAndRenderViews() {
               cover_url: seedItem.cover_url || null,
               year: seedItem.year || null,
             },
+            best_india: null,
             best_in_used: null,
             best_used_in: null,
             best_uk_used: null,
+            best_uk_any: null,
+            best_ie_any: null,
             best_sg_used: null,
+            best_sg_any: null,
             best_overall_used: null,
             best_new: null,
             best_overall_any: null,
@@ -1241,26 +1412,12 @@ function recomputeAndRenderViews() {
 
   state.allUnownedWishlistRows = unownedRows;
   const visibleRows = unownedRows.filter((r) => matchesActivePreset(r.game));
-  const visibleIdSet = new Set(visibleRows.map((r) => r.game.id));
 
   state.wishlistRows = visibleRows;
   state.purchased = purchasedList;
   buildSearchAndFilterIndexes(unownedRows, purchasedList);
 
-  if (state.staticMode) {
-    state.insights = computeStaticInsights(state.rawSnapshotGames, visibleRows);
-  } else {
-    state.insights = (state.baseInsights || []).filter((card) => {
-      const cid = String(card.id || "");
-      for (const prefix of ["used-oos-new-", "new-beats-used-", "atl-", "rare-", "import-arbitrage-"]) {
-        if (cid.startsWith(prefix)) {
-          const wid = cid.slice(prefix.length);
-          return visibleIdSet.has(wid);
-        }
-      }
-      return true;
-    });
-  }
+  state.insights = computeDynamicInsights(visibleRows);
 
   renderProfileHeaderChip();
   renderPresetPillsBar();
@@ -1290,6 +1447,9 @@ async function loadHealth() {
       state.fxRates = data.fx_rates;
       renderFxBadge();
     }
+    if (Array.isArray(data.store_prefs) && data.store_prefs.length) {
+      state.storePrefs = data.store_prefs;
+    }
     renderStoreHealth(data.store_health || [], data.stores || {});
     return true;
   } catch (err) {
@@ -1300,8 +1460,9 @@ async function loadHealth() {
 
 function renderFxBadge() {
   const gbp = Number(state.fxRates.GBP || 108.5).toFixed(2);
+  const eur = Number(state.fxRates.EUR || 92.5).toFixed(2);
   const sgd = Number(state.fxRates.SGD || 63.5).toFixed(2);
-  const text = `FX: £1 = ₹${gbp} · S$1 = ₹${sgd}`;
+  const text = `FX: £1 = ₹${gbp} · €1 = ₹${eur} · S$1 = ₹${sgd}`;
   const badge = document.getElementById("fx-badge");
   if (badge) badge.textContent = text;
   const profileBadge = document.getElementById("profile-fx-badge");
@@ -1339,12 +1500,27 @@ async function loadWishlistAndInsights() {
     state.fxRates = wishData.fx_rates;
     renderFxBadge();
   }
+  const rawgEl = document.getElementById("rawg-attribution");
+  if (rawgEl) rawgEl.hidden = !Boolean(wishData.rawg_attribution);
   const staticScrapeLink = document.getElementById("static-scrape-link");
   if (staticScrapeLink) staticScrapeLink.hidden = true;
   const localScrapeBtn = document.getElementById("scrape-all-btn");
   if (localScrapeBtn) localScrapeBtn.hidden = false;
 
+  if (Array.isArray(wishData.store_prefs) && wishData.store_prefs.length) {
+    state.storePrefs = wishData.store_prefs;
+  }
   state.baseWishlistRows = wishData.items || [];
+  const offersMap = {};
+  for (const row of state.baseWishlistRows) {
+    if (row && row.game && row.game.id) {
+      offersMap[row.game.id] = {
+        in_stock: row.in_stock_offers || [],
+        out_of_stock: row.out_of_stock_offers || [],
+      };
+    }
+  }
+  state.staticOffersById = offersMap;
   state.baseInsights = insightData.cards || [];
   state.serverPurchased = purchasedData.items || [];
 
@@ -1420,7 +1596,8 @@ function buildSearchAndFilterIndexes(unownedRows, purchasedList) {
   for (const row of unownedRows) {
     const g = row.game;
     const genreTags = getDisplayGenreTags(g);
-    const inBest = row.best_in_used || row.best_used_in;
+    const inBest = row.best_india || row.best_in_used || row.best_used_in;
+    const bestUk = row.best_uk_any || row.best_uk_used;
     const atl = row.all_time_low;
     let isNearAtl = false;
     let atlDeltaPct = null;
@@ -1433,25 +1610,15 @@ function buildSearchAndFilterIndexes(unownedRows, purchasedList) {
       }
     }
 
-    let arbInfo = null;
-    if (inBest && Number(inBest.price_inr) > 0) {
-      const extCandidates = [row.best_uk_used, row.best_sg_used].filter(
-        (x) => x && Number(x.price_inr) < Number(inBest.price_inr) * 0.5
-      );
-      if (extCandidates.length) {
-        extCandidates.sort((a, b) => Number(a.price_inr) - Number(b.price_inr));
-        const extBest = extCandidates[0];
-        const pctOff = Math.round(
-          ((Number(inBest.price_inr) - Number(extBest.price_inr)) / Number(inBest.price_inr)) * 100
-        );
-        arbInfo = {
-          pctOff,
-          region: extBest.region,
-          extPrice: formatCombinedPrice(extBest),
-          inPrice: formatInr(inBest.price_inr),
-          store: extBest.store,
-        };
-      }
+    let cheaperInInfo = null;
+    if (inBest && bestUk && Number(inBest.price_inr) > 0 && Number(inBest.price_inr) < Number(bestUk.price_inr)) {
+      const diffInr = Math.round(Number(bestUk.price_inr) - Number(inBest.price_inr));
+      cheaperInInfo = {
+        diffInr,
+        inPrice: formatInr(inBest.price_inr),
+        ukPrice: formatCombinedPrice(bestUk),
+        ukStore: bestUk.store,
+      };
     }
 
     const targetPrice = getEffectiveTargetPrice(g);
@@ -1464,7 +1631,7 @@ function buildSearchAndFilterIndexes(unownedRows, purchasedList) {
       tagSet: new Set(genreTags),
       isNearAtl,
       atlDeltaPct,
-      arbInfo,
+      cheaperInInfo,
       targetPrice,
       targetHit,
       inBestInr: inBest ? Number(inBest.price_inr) : null,
@@ -1508,7 +1675,7 @@ function buildSearchAndFilterIndexes(unownedRows, purchasedList) {
 function isNearAtlRow(row) {
   const cached = state.searchIndexById.get(row?.game?.id);
   if (cached) return cached.isNearAtl;
-  const inBest = row?.best_in_used || row?.best_used_in;
+  const inBest = row?.best_india || row?.best_in_used || row?.best_used_in;
   const atl = row?.all_time_low;
   if (!inBest || !atl) return false;
   const inPrice = Number(inBest.price_inr);
@@ -1529,8 +1696,8 @@ function filterRow(row) {
 }
 
 function rowBestPriceInr(row) {
-  if (row.best_overall_used) return Number(row.best_overall_used.price_inr);
   if (row.best_overall_any) return Number(row.best_overall_any.price_inr);
+  if (row.best_overall_used) return Number(row.best_overall_used.price_inr);
   return Infinity;
 }
 
@@ -1593,20 +1760,98 @@ function buildThumbHtml(game) {
   `;
 }
 
+function buildUpgradeBadgeHtml(g) {
+  if (!g || g.platform !== "PS4") return "";
+  if (g.ps5_upgrade === "free") {
+    const tip = g.ps5_upgrade_note || "PS4 disc includes free PS5 upgrade";
+    return `<span class="tag-chip upgrade-badge free" title="${escapeHtml(tip)}">Free PS5</span>`;
+  }
+  if (g.ps5_upgrade === "paid") {
+    const fee =
+      g.ps5_upgrade_price_inr != null && Number(g.ps5_upgrade_price_inr) > 0
+        ? ` · ₹${Math.round(Number(g.ps5_upgrade_price_inr)).toLocaleString("en-IN")}`
+        : "";
+    const tip = g.ps5_upgrade_note || "PS4 disc supports paid PS5 upgrade";
+    return `<span class="tag-chip upgrade-badge paid" title="${escapeHtml(tip)}">Paid PS5${escapeHtml(fee)}</span>`;
+  }
+  if (g.ps5_upgrade === "none") {
+    const tip = g.ps5_upgrade_note || "No native PS5 version or upgrade path";
+    return `<span class="tag-chip upgrade-badge none" title="${escapeHtml(tip)}">No PS5</span>`;
+  }
+  return "";
+}
+
+function buildPerfBadgeHtml(g) {
+  if (!g || g.platform !== "PS4") return "";
+  const feats = Array.isArray(g.ps5_features) && g.ps5_features.length ? g.ps5_features.join(" · ") : "";
+  const makeTip = (base) => (feats ? `${base}: ${feats}` : base);
+  if (g.ps5_perf === "bc_60") {
+    return `<span class="tag-chip perf-badge bc60" title="${escapeHtml(makeTip("Runs at 60 FPS on PS5 via backwards compatibility"))}">BC 60</span>`;
+  }
+  if (g.ps5_perf === "bc_30") {
+    return `<span class="tag-chip perf-badge bc30" title="${escapeHtml(makeTip("Runs at 30 FPS on PS5 via backwards compatibility"))}">BC 30</span>`;
+  }
+  if (g.ps5_perf === "ps5_issues") {
+    return `<span class="tag-chip perf-badge issues" title="${escapeHtml(makeTip("Reported backwards-compatibility issues on PS5"))}">PS5 Issues</span>`;
+  }
+  return "";
+}
+
+function buildPsnInlineHtml(row) {
+  const psn = row && row.digital_psn_in;
+  if (!psn || (psn.current_price_inr == null && !psn.ps_plus_included)) return "";
+  const g = row.game || {};
+  const currVal = psn.current_price_inr != null ? Number(psn.current_price_inr) : null;
+  const baseVal = psn.base_price_inr != null ? Number(psn.base_price_inr) : null;
+  const hasSale = baseVal != null && currVal != null && baseVal > currVal;
+  const mrpHtml = hasSale
+    ? `<del class="psn-mrp"><span class="visually-hidden">MRP </span>${escapeHtml(formatInr(baseVal))}</del>`
+    : "";
+  const currHtml =
+    currVal != null
+      ? `<span class="psn-curr">${currVal === 0 ? "Free" : escapeHtml(formatInr(currVal))}</span>`
+      : "";
+  const discHtml =
+    Number(psn.discount_pct) > 0 ? `<span class="psn-disc">-${Math.round(Number(psn.discount_pct))}%</span>` : "";
+  const plusHtml = psn.ps_plus_included ? `<span class="psn-plus-tag">PS Plus</span>` : "";
+
+  const tipParts = [`PlayStation Store India${psn.edition_title ? ` — ${psn.edition_title}` : ""}`];
+  if (currVal != null) tipParts.push(`Price: ${currVal === 0 ? "Free" : formatInr(currVal)}`);
+  if (hasSale) tipParts.push(`MRP: ${formatInr(baseVal)} (-${Math.round(Number(psn.discount_pct || 0))}%)`);
+  if (psn.ps_plus_included) tipParts.push("Included with PS Plus");
+  if (psn.stale) tipParts.push("Cached snapshot");
+  const tipStr = tipParts.join(" · ");
+
+  const targetUrl = psn.url || g.psn_in_url || "";
+  const pillHtml = targetUrl
+    ? `<a href="${escapeHtml(targetUrl)}" target="_blank" rel="noopener noreferrer" class="psn-in-pill" title="${escapeHtml(tipStr)}"><span>PSN IN:</span>${mrpHtml}${currHtml}${discHtml}${plusHtml}</a>`
+    : `<span class="psn-in-pill" title="${escapeHtml(tipStr)}"><span>PSN IN:</span>${mrpHtml}${currHtml}${discHtml}${plusHtml}</span>`;
+
+  const bestInUsed = row.best_in_used || row.best_used_in;
+  const digitalCheaper =
+    currVal != null &&
+    bestInUsed &&
+    Number.isFinite(Number(bestInUsed.price_inr)) &&
+    currVal < Number(bestInUsed.price_inr);
+  const cheaperBadge = digitalCheaper
+    ? `<span class="tag-chip digital-cheaper-badge" title="${escapeHtml(`Digital PSN India (${formatInr(currVal)}) is cheaper than best physical IN used (${formatInr(bestInUsed.price_inr)})`)}">Digital Cheaper</span>`
+    : "";
+  return `${pillHtml}${cheaperBadge}`;
+}
+
 function buildGameCellHtml(row) {
   const g = row.game;
   const cfg = state.userConfig || loadUserConfig();
   const prefSet = new Set(cfg.preferredTags || []);
   const rowIdx = state.searchIndexById.get(g.id);
   const rareTag = (g.tags || []).includes("rare") ? `<span class="tag-chip rare">★ Rare</span>` : "";
-  const arbInfo = rowIdx ? rowIdx.arbInfo : null;
-  const arbBadge = arbInfo
-    ? `<span class="tag-chip arb-badge" title="${escapeHtml(`Import Arbitrage: ${arbInfo.pctOff}% cheaper in ${arbInfo.region} (${arbInfo.extPrice} at ${arbInfo.store}) vs ${arbInfo.inPrice} in India`)}">-${arbInfo.pctOff}% ${escapeHtml(arbInfo.region)}</span>`
+  const cheaperInInfo = rowIdx ? rowIdx.cheaperInInfo : null;
+  const cheaperInBadge = cheaperInInfo
+    ? `<span class="tag-chip cheaper-in-badge" title="${escapeHtml(`Cheaper in India than UK by ₹${cheaperInInfo.diffInr.toLocaleString("en-IN")} (${cheaperInInfo.inPrice} IN vs ${cheaperInInfo.ukPrice} at ${cheaperInInfo.ukStore})`)}">Cheaper in IN</span>`
     : "";
-  const upgBadge =
-    g.platform === "PS4" && (g.ps5_upgrade === "free" || g.ps5_upgrade === "paid")
-      ? `<span class="tag-chip upgrade-badge ${g.ps5_upgrade}" title="${g.ps5_upgrade === "free" ? "PS4 disc includes free PS5 upgrade" : "PS4 disc supports paid PS5 upgrade"}">${g.ps5_upgrade === "free" ? "Free PS5" : "Paid PS5"}</span>`
-      : "";
+  const upgBadge = buildUpgradeBadgeHtml(g);
+  const perfBadge = buildPerfBadgeHtml(g);
+  const psnHtml = buildPsnInlineHtml(row);
   const buyBadge =
     rowIdx && rowIdx.targetHit
       ? `<span class="tag-chip buy-target-badge" title="${escapeHtml(`Target price hit: Best India ₹${Math.round(rowIdx.inBestInr)} ≤ Target ₹${Math.round(rowIdx.targetPrice)}`)}">BUY ≤ ₹${Math.round(rowIdx.targetPrice).toLocaleString("en-IN")}</span>`
@@ -1636,8 +1881,10 @@ function buildGameCellHtml(row) {
           <span class="tag-chip ${catCls}">${escapeHtml(g.category)}</span>
           ${rareTag}
           ${upgBadge}
+          ${perfBadge}
+          ${psnHtml}
           ${buyBadge}
-          ${arbBadge}
+          ${cheaperInBadge}
           ${genreHtml}
           <span>${countTxt}</span>
         </div>
@@ -1762,107 +2009,35 @@ function renderChunkedTable(tbody, items, renderFn, colCount, emptyHtml) {
   }
 }
 
-function buildActionsCell(gameId) {
-  const scrapeBtn = state.staticMode
-    ? ""
-    : `<button type="button" class="btn btn-xs btn-accent" data-scrape-id="${escapeHtml(gameId)}" title="Scrape now">↻</button>`;
-  return `
-    <div class="row-actions">
-      ${scrapeBtn}
-      <button type="button" class="btn btn-xs btn-ghost" data-detail-id="${escapeHtml(gameId)}" title="All offers & history">Details</button>
-    </div>
-  `;
-}
-
-function buildPreOwnedTableRows(tbody, rows) {
+function buildCatalogTableRows(tbody, rows) {
   const sorted = sortWishlistRows(rows.filter(filterRow));
   renderChunkedTable(
     tbody,
     sorted,
     (row) => {
       const g = row.game;
-      const inVal = row.best_in_used ? row.best_in_used.price_inr : 999999999;
-      const ukVal = row.best_uk_used ? row.best_uk_used.price_inr : 999999999;
-      const sgVal = row.best_sg_used ? row.best_sg_used.price_inr : 999999999;
-      const ovVal = row.best_overall_used ? row.best_overall_used.price_inr : 999999999;
+      const bestIn = row.best_india || row.best_in_used || null;
+      const bestAll = row.best_overall_any || row.best_overall_used || null;
+      const bestNew = row.best_new || null;
+      const inVal = bestIn ? bestIn.price_inr : 999999999;
+      const ovVal = bestAll ? bestAll.price_inr : 999999999;
       const atlVal = row.all_time_low ? row.all_time_low.price_inr : 999999999;
+      const newVal = bestNew ? bestNew.price_inr : 999999999;
       const isPending = Number(row.total_listings || 0) === 0;
+      const showNewRegion = Boolean(bestNew && bestNew.region && bestNew.region !== "IN");
 
       return `
-        <tr data-id="${escapeHtml(g.id)}">
+        <tr data-id="${escapeHtml(g.id)}" data-row-detail-id="${escapeHtml(g.id)}">
           <td data-value="${escapeHtml(g.title)}">${buildGameCellHtml(row)}</td>
-          <td data-value="${inVal}">${renderPricePill(row.best_in_used, "", { pendingScrape: isPending })}</td>
-          <td data-value="${ukVal}">${renderPricePill(row.best_uk_used, "", { pendingScrape: isPending })}</td>
-          <td data-value="${sgVal}">${renderPricePill(row.best_sg_used, "", { pendingScrape: isPending })}</td>
-          <td data-value="${ovVal}">${renderPricePill(row.best_overall_used, "best-overall", { pendingScrape: isPending })}</td>
-          <td data-value="${atlVal}">${renderAtlCell(row.all_time_low, row)}</td>
-          <td>${buildActionsCell(g.id)}</td>
+          <td data-label="Best India" data-value="${inVal}">${renderPricePill(bestIn, "", { pendingScrape: isPending, showCondition: true })}</td>
+          <td data-label="Cheapest Overall" data-value="${ovVal}">${renderPricePill(bestAll, "best-overall", { pendingScrape: isPending, showRegion: true, showCondition: true })}</td>
+          <td data-label="All-Time Low" data-value="${atlVal}">${renderAtlCell(row.all_time_low, row)}</td>
+          <td data-label="New" data-value="${newVal}">${renderPricePill(bestNew, row.has_new_deal ? "new-deal" : "", { pendingScrape: isPending, showRegion: showNewRegion, showCondition: true })}</td>
         </tr>
       `;
     },
-    7,
-    `<tr><td colspan="7" class="muted">No matching games.</td></tr>`
-  );
-}
-
-function buildNewVsUsedRows(tbody, rows) {
-  const filtered = rows.filter(filterRow).filter((r) => r.best_new || r.best_overall_used || r.total_listings === 0);
-  const ordered = [...filtered].sort((a, b) => {
-    const aScore = a.best_new ? (a.has_new_deal ? 0 : 1) : 2;
-    const bScore = b.best_new ? (b.has_new_deal ? 0 : 1) : 2;
-    if (aScore !== bScore) return aScore - bScore;
-    const ap = a.best_new ? a.best_new.price_inr : 999999999;
-    const bp = b.best_new ? b.best_new.price_inr : 999999999;
-    return ap - bp;
-  });
-
-  renderChunkedTable(
-    tbody,
-    ordered,
-    (row) => {
-      const g = row.game;
-      const isPending = Number(row.total_listings || 0) === 0;
-      const newVal = row.best_new ? row.best_new.price_inr : 999999999;
-      const usedVal = row.best_overall_used ? row.best_overall_used.price_inr : 999999999;
-      let verdictHtml = isPending
-        ? `<span class="pending-scrape-badge">Pending Scrape</span>`
-        : `<span class="verdict-pill used-better">Not Scraped Yet</span>`;
-      let verdictSort = "z";
-
-      if (row.best_new && !row.best_overall_used) {
-        verdictHtml = `<span class="verdict-pill used-oos">★ Used OOS — New Only</span>`;
-        verdictSort = "0-used-oos";
-      } else if (row.best_new && row.best_overall_used) {
-        const diff = Math.round(row.best_overall_used.price_inr - row.best_new.price_inr);
-        if (diff > 0) {
-          verdictHtml = `<span class="verdict-pill new-better">✓ Buy New (Save ₹${diff.toLocaleString("en-IN")})</span>`;
-          verdictSort = "1-new-cheaper";
-        } else if (diff >= -150) {
-          verdictHtml = `<span class="verdict-pill new-better">✓ Sealed Nearly Same (+₹${Math.abs(diff)})</span>`;
-          verdictSort = "2-new-close";
-        } else {
-          verdictHtml = `<span class="verdict-pill used-better">Used Cheaper by ₹${Math.abs(diff).toLocaleString("en-IN")}</span>`;
-          verdictSort = "3-used-cheaper";
-        }
-      } else if (row.best_overall_used) {
-        verdictHtml = `<span class="verdict-pill used-better">New OOS / Used Available</span>`;
-        verdictSort = "4-new-oos";
-      }
-
-      const platCls = g.platform === "PS5" ? "plat-ps5" : "plat-ps4";
-      return `
-        <tr data-id="${escapeHtml(g.id)}">
-          <td data-value="${escapeHtml(g.title)}">${buildGameCellHtml(row)}</td>
-          <td data-value="${escapeHtml(g.platform)}"><span class="tag-chip ${platCls}">${escapeHtml(g.platform)}</span></td>
-          <td data-value="${newVal}">${renderPricePill(row.best_new, row.has_new_deal ? "new-deal" : "", { pendingScrape: isPending })}</td>
-          <td data-value="${usedVal}">${renderPricePill(row.best_overall_used, "", { pendingScrape: isPending })}</td>
-          <td data-value="${verdictSort}">${verdictHtml}</td>
-          <td>${buildActionsCell(g.id)}</td>
-        </tr>
-      `;
-    },
-    6,
-    `<tr><td colspan="6" class="muted">No matching games found.</td></tr>`
+    5,
+    `<tr><td colspan="5" class="muted">No matching games.</td></tr>`
   );
 }
 
@@ -1977,27 +2152,22 @@ function renderPurchasedTable() {
         ? `<span class="pur-note-preview">${escapeHtml(p.notes)}</span>`
         : "";
       return `
-        <tr data-id="${escapeHtml(p.id)}">
+        <tr data-id="${escapeHtml(p.id)}" data-row-detail-id="${escapeHtml(p.id)}">
           <td data-value="${escapeHtml(p.title)}">
             <button type="button" class="game-title-btn" data-detail-id="${escapeHtml(p.id)}">
               ${escapeHtml(p.title)}
             </button>
             ${noteHtml}
           </td>
-          <td data-value="${escapeHtml(p.platform)}"><span class="tag-chip ${platCls}">${escapeHtml(p.platform)}</span></td>
-          <td data-value="${paidSort}" class="mono">${escapeHtml(paidStr)}</td>
-          <td data-value="${estSort}" class="mono">${escapeHtml(estStr)}</td>
-          <td data-value="${escapeHtml(stMeta.label)}"><span class="tag-chip ${stMeta.cls}">${escapeHtml(stMeta.label)}</span></td>
-          <td>
-            <div class="row-actions">
-              <button type="button" class="btn btn-xs btn-ghost" data-detail-id="${escapeHtml(p.id)}" title="Edit status, notes & value">Details</button>
-            </div>
-          </td>
+          <td data-label="Platform" data-value="${escapeHtml(p.platform)}"><span class="tag-chip ${platCls}">${escapeHtml(p.platform)}</span></td>
+          <td data-label="Paid" data-value="${paidSort}" class="mono">${escapeHtml(paidStr)}</td>
+          <td data-label="Est. Value" data-value="${estSort}" class="mono">${escapeHtml(estStr)}</td>
+          <td data-label="Disc Status" data-value="${escapeHtml(stMeta.label)}"><span class="tag-chip ${stMeta.cls}">${escapeHtml(stMeta.label)}</span></td>
         </tr>
       `;
     },
-    6,
-    `<tr><td colspan="6" class="muted">No owned discs match the active filter.</td></tr>`
+    5,
+    `<tr><td colspan="5" class="muted">No owned discs match the active filter.</td></tr>`
   );
 }
 
@@ -2248,12 +2418,10 @@ function renderAllTables() {
   const ps5Rows = state.wishlistRows.filter((r) => r.game.platform === "PS5");
   document.getElementById("badge-ps4").textContent = String(ps4Rows.length);
   document.getElementById("badge-ps5").textContent = String(ps5Rows.length);
-  document.getElementById("badge-new").textContent = String(state.wishlistRows.length);
   document.getElementById("badge-insights").textContent = String(state.insights.length);
 
-  buildPreOwnedTableRows(document.getElementById("tbody-ps4"), ps4Rows);
-  buildPreOwnedTableRows(document.getElementById("tbody-ps5"), ps5Rows);
-  buildNewVsUsedRows(document.getElementById("tbody-new"), state.wishlistRows);
+  buildCatalogTableRows(document.getElementById("tbody-ps4"), ps4Rows);
+  buildCatalogTableRows(document.getElementById("tbody-ps5"), ps5Rows);
   renderPurchasedTable();
 }
 
@@ -2266,7 +2434,7 @@ function renderInsights() {
       <div class="insight-card">
         <span class="insight-badge">Waiting for Data</span>
         <h3>No Insights Computed Yet</h3>
-        <p>Run "Scrape All" or Quick Search games across IN / UK / SG to automatically detect regional bundle savings, all-time lows, and New-vs-Used steals.</p>
+        <p>Run "Refresh Now" or Quick Search games across IN / UK / IE / SG to automatically surface Cheaper in India deals, bundle comparisons, rare in-stock discs, and target hits.</p>
       </div>
     `;
     return;
@@ -2463,10 +2631,11 @@ async function handleQuickSearch(event) {
       best_overall: pickBestOffer(matchedOffers),
       best_ps4: pickBestOffer(matchedOffers, null, null, "PS4"),
       best_ps5: pickBestOffer(matchedOffers, null, null, "PS5"),
-      best_in: pickBestOffer(matchedOffers, "IN", "used") || pickBestOffer(matchedOffers, "IN"),
-      best_uk: pickBestOffer(matchedOffers, "UK", "used") || pickBestOffer(matchedOffers, "UK"),
-      best_sg: pickBestOffer(matchedOffers, "SG", "used") || pickBestOffer(matchedOffers, "SG"),
-      best_new: pickBestOffer(matchedOffers, null, "new"),
+      best_in: pickBestOffer(matchedOffers, "IN"),
+      best_uk: pickBestOffer(matchedOffers, "UK"),
+      best_ie: pickBestOffer(matchedOffers, "IE"),
+      best_sg: pickBestOffer(matchedOffers, "SG"),
+      best_new: pickBestOffer(matchedOffers, "IN", "new") || pickBestOffer(matchedOffers, null, "new"),
       in_stock_items: matchedOffers,
       out_of_stock_items: [],
       store_statuses: [],
@@ -2481,7 +2650,7 @@ async function handleQuickSearch(event) {
   meta.textContent = `Live-scraping all regional stores (PS4 & PS5) for "${q}"…`;
   document.getElementById("quick-best-grid").innerHTML = "";
   document.getElementById("quick-store-badges").innerHTML = "";
-  document.getElementById("quick-instock-body").innerHTML = `<tr><td colspan="6" class="muted">Querying CeX IN/UK, GameLoot, GameNation, Dacby, HGWorld, Console Garage, GEX, Tradezone SG, Qisahn SG, Carousell SG, Amazon.in, Flipkart, Mx2Games…</td></tr>`;
+  document.getElementById("quick-instock-body").innerHTML = `<tr><td colspan="6" class="muted">Querying CeX IN/UK/IE, GameLoot, GameNation, Dacby, HGWorld, Console Garage, GEX, Rarewaves, The Game Collection, Cash Converters UK, Tradezone SG, Toy Or Game, Shopitree, Qisahn SG, Amazon.in, Flipkart, Mx2Games…</td></tr>`;
 
   try {
     const res = await apiJson(`/api/search?q=${encodeURIComponent(q)}&platform=ALL`);
@@ -2578,6 +2747,7 @@ function renderQuickSearchResults(res) {
     { label: "Best PS5 (In Stock)", item: res.best_ps5, cls: "" },
     { label: "Best India (In Stock)", item: res.best_in, cls: "" },
     { label: "Best UK (In Stock)", item: res.best_uk, cls: "" },
+    { label: "Best Ireland (In Stock)", item: res.best_ie, cls: "" },
     { label: "Best SG (In Stock)", item: res.best_sg, cls: "" },
     { label: "Best New / Sealed", item: res.best_new, cls: "" },
   ];
@@ -3457,6 +3627,13 @@ async function openGameDetail(wishlistId) {
           tags: pur.tags || [],
           year: pur.year || null,
           cover_url: pur.cover_url || null,
+          ps5_upgrade: pur.ps5_upgrade || "",
+          ps5_upgrade_price_inr: pur.ps5_upgrade_price_inr != null ? Number(pur.ps5_upgrade_price_inr) : null,
+          ps5_upgrade_note: pur.ps5_upgrade_note || "",
+          ps5_perf: pur.ps5_perf || "",
+          ps5_features: Array.isArray(pur.ps5_features) ? pur.ps5_features : [],
+          psn_in_url: pur.psn_in_url || "",
+          psn_concept_id: pur.psn_concept_id || "",
         }
       : null;
 
@@ -3472,12 +3649,89 @@ async function openGameDetail(wishlistId) {
       in_stock: staticBucket.in_stock || [],
       out_of_stock: staticBucket.out_of_stock || [],
       all_time_low: row ? row.all_time_low : null,
+      digital_psn_in: (row && row.digital_psn_in) || (pur && pur.digital_psn_in) || null,
       history: [],
     };
   }
 
   const g = data.game;
+  const enabledStores = getEnabledStoreSet();
+  const visibleInStock = (data.in_stock || []).filter((o) => offerAllowedByPrefs(o, enabledStores));
+  const visibleOutStock = (data.out_of_stock || []).filter((o) => offerAllowedByPrefs(o, enabledStores));
+  data = { ...data, in_stock: visibleInStock, out_of_stock: visibleOutStock };
+
   const purchaseRecord = state.purchased.find((p) => p.id === g.id) || null;
+  const detailUpgBadge = buildUpgradeBadgeHtml(g);
+  const detailPerfBadge = buildPerfBadgeHtml(g);
+  const detailFeatText =
+    Array.isArray(g.ps5_features) && g.ps5_features.length
+      ? `<span class="muted" style="font-size:0.78rem">${escapeHtml(g.ps5_features.join(" · "))}</span>`
+      : "";
+  const detailUpgradeNote = g.ps5_upgrade_note
+    ? `<span class="muted" style="font-size:0.78rem">${escapeHtml(g.ps5_upgrade_note)}</span>`
+    : "";
+  const detailCompatHtml =
+    detailUpgBadge || detailPerfBadge || detailFeatText || detailUpgradeNote
+      ? `<div class="detail-compat-strip">${detailUpgBadge}${detailPerfBadge}${detailFeatText}${detailUpgradeNote}</div>`
+      : "";
+
+  const psn = data.digital_psn_in || null;
+  let detailPsnBarHtml = "";
+  if (psn && (psn.current_price_inr != null || psn.ps_plus_included)) {
+    const currVal = psn.current_price_inr != null ? Number(psn.current_price_inr) : null;
+    const baseVal = psn.base_price_inr != null ? Number(psn.base_price_inr) : null;
+    const hasSale = baseVal != null && currVal != null && baseVal > currVal;
+    const mrpHtml = hasSale
+      ? `<del class="psn-mrp" style="font-size:0.84rem"><span class="visually-hidden">MRP </span>${escapeHtml(formatInr(baseVal))}</del>`
+      : "";
+    const currHtml =
+      currVal != null
+        ? `<strong style="font-family:var(--font-mono);color:#fff">${currVal === 0 ? "Free" : escapeHtml(formatInr(currVal))}</strong>`
+        : "";
+    const discHtml =
+      Number(psn.discount_pct) > 0
+        ? `<span class="psn-disc">-${Math.round(Number(psn.discount_pct))}%</span>`
+        : "";
+    const plusHtml = psn.ps_plus_included ? `<span class="psn-plus-tag">PS Plus Included</span>` : "";
+    let endsHtml = "";
+    if (psn.discount_end_iso) {
+      try {
+        const dt = new Date(psn.discount_end_iso);
+        if (!Number.isNaN(dt.getTime())) {
+          endsHtml = `<span class="muted" style="font-size:0.78rem">Sale ends ${escapeHtml(dt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }))}</span>`;
+        }
+      } catch {
+        // ignore unparseable date
+      }
+    }
+    const staleHtml = psn.stale ? `<span class="muted" style="font-size:0.75rem">(cached)</span>` : "";
+    const bestPhysicalIn = (data.in_stock || []).find((o) => o.region === "IN" && o.condition === "used") || null;
+    const digitalCheaperBadge =
+      currVal != null && bestPhysicalIn && Number.isFinite(Number(bestPhysicalIn.price_inr)) && currVal < Number(bestPhysicalIn.price_inr)
+        ? `<span class="tag-chip digital-cheaper-badge">Digital Cheaper than Used IN</span>`
+        : "";
+    const psnStoreUrl = psn.url || g.psn_in_url || "";
+    const psnLinkHtml = psnStoreUrl
+      ? `<a href="${escapeHtml(psnStoreUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-compact">Open PS Store IN ↗</a>`
+      : "";
+    detailPsnBarHtml = `
+      <div id="detail-psn-bar" class="detail-psn-card">
+        <div class="detail-psn-main">
+          <div class="detail-psn-title-row">
+            <strong>Digital (PSN India)</strong>
+            ${psn.edition_title ? `<span class="muted" style="font-size:0.8rem">${escapeHtml(psn.edition_title)}</span>` : ""}
+            ${plusHtml}
+            ${digitalCheaperBadge}
+            ${staleHtml}
+          </div>
+          <div class="detail-psn-price-row">
+            ${mrpHtml}${currHtml}${discHtml}${endsHtml}
+          </div>
+        </div>
+        ${psnLinkHtml}
+      </div>
+    `;
+  }
   const isPurchased = Boolean(purchaseRecord);
   state.activeDetailContext = { game: g, data, isPurchased, purchaseRecord };
   if (copyBtn) copyBtn.hidden = false;
@@ -3586,30 +3840,64 @@ async function openGameDetail(wishlistId) {
       </div>
     `;
 
-  const inStockRows = data.in_stock.length
-    ? data.in_stock
-        .map(
-          (it) => `
+  const inOffersIndia = visibleInStock.filter((it) => it.region === "IN");
+  const inOffersUk = visibleInStock.filter((it) => it.region === "UK");
+  const inOffersIe = visibleInStock.filter((it) => it.region === "IE");
+  const inOffersSg = visibleInStock.filter((it) => it.region === "SG");
+
+  const renderDetailOfferRows = (offers, emptyMsg) =>
+    offers.length
+      ? offers
+          .map(
+            (it) => `
           <tr>
             <td>${escapeHtml(it.title)}</td>
-            <td><strong>${escapeHtml(it.store)}</strong> (${escapeHtml(it.region)})</td>
-            <td>${escapeHtml(it.condition.toUpperCase())}</td>
+            <td><strong>${escapeHtml(it.store)}</strong> <span class="region-mini-pill">${escapeHtml(it.region)}</span></td>
+            <td><span class="cond-mini-pill ${String(it.condition).toLowerCase() === "new" ? "new" : "used"}">${escapeHtml(String(it.condition).toUpperCase())}</span></td>
             <td><span class="stock-badge in">${escapeHtml(formatCleanInStockDetail(it.stock_detail))}</span></td>
-            <td>${renderPricePill(it)}</td>
+            <td>${renderPricePill(it, "", { showCondition: false })}</td>
           </tr>
         `
-        )
-        .join("")
-    : `<tr><td colspan="5" class="muted">No in-stock listings found in this snapshot.</td></tr>`;
+          )
+          .join("")
+      : `<tr><td colspan="5" class="muted">${escapeHtml(emptyMsg)}</td></tr>`;
 
-  const oosRows = (data.out_of_stock || [])
+  const outsideGroupsHtml = [
+    { label: "UK", code: "UK", items: inOffersUk },
+    { label: "Ireland", code: "IE", items: inOffersIe },
+    { label: "Singapore", code: "SG", items: inOffersSg },
+  ]
+    .filter((grp) => grp.items.length > 0)
+    .map(
+      (grp) => `
+      <div class="detail-region-subsection">
+        <h4 class="detail-region-heading">${escapeHtml(grp.label)} <span class="region-mini-pill">${escapeHtml(grp.code)}</span> (${grp.items.length})</h4>
+        <div tabindex="0" role="region" aria-label="${escapeHtml(`${grp.label} in-stock offers`)}" class="table-wrapper">
+          <table class="data-table">
+            <thead><tr><th>Title</th><th>Store</th><th>Cond</th><th>Stock</th><th>Price</th></tr></thead>
+            <tbody>${renderDetailOfferRows(grp.items, `No in-stock offers in ${grp.label}.`)}</tbody>
+          </table>
+        </div>
+      </div>
+    `
+    )
+    .join("");
+
+  const outsideCount = inOffersUk.length + inOffersIe.length + inOffersSg.length;
+
+  const cleanOosDetail = (d) =>
+    String(d || "Out of Stock")
+      .replace(/\(?\bschema\b\)?/gi, "")
+      .trim() || "Out of Stock";
+
+  const oosRows = visibleOutStock
     .map(
       (it) => `
       <tr>
         <td>${escapeHtml(it.title)}</td>
-        <td>${escapeHtml(it.store)} (${escapeHtml(it.region)})</td>
-        <td>${escapeHtml(it.condition.toUpperCase())}</td>
-        <td><span class="stock-badge out">✕ ${escapeHtml(it.stock_detail)}</span></td>
+        <td>${escapeHtml(it.store)} <span class="region-mini-pill">${escapeHtml(it.region)}</span></td>
+        <td>${escapeHtml(String(it.condition).toUpperCase())}</td>
+        <td><span class="stock-badge out">✕ ${escapeHtml(cleanOosDetail(it.stock_detail))}</span></td>
         <td><a href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer" class="oos-badge">${escapeHtml(formatCombinedPrice(it))} ↗</a></td>
       </tr>
     `
@@ -3633,7 +3921,7 @@ async function openGameDetail(wishlistId) {
 
   const oosSection = `
     <details class="oos-collapse">
-      <summary>Out-of-Stock Offers (${(data.out_of_stock || []).length})</summary>
+      <summary>Out-of-Stock Offers (${visibleOutStock.length})</summary>
       <div tabindex="0" role="region" aria-label="Out-of-stock offers" class="table-wrapper">
         <table class="data-table data-table-muted">
           <thead><tr><th>Title</th><th>Store</th><th>Cond</th><th>Stock</th><th>Price</th></tr></thead>
@@ -3659,14 +3947,18 @@ async function openGameDetail(wishlistId) {
 
   bodyEl.innerHTML = `
     ${purchaseBarHtml}
+    ${detailCompatHtml}
     <div class="meta-chip" style="align-self:flex-start">All-Time Low (In Stock): ${escapeHtml(atlStr)}</div>
-    <h3 style="margin:0">In-Stock Offers (${data.in_stock.length})</h3>
-    <div tabindex="0" role="region" aria-label="In-stock offers" class="table-wrapper">
+    ${detailPsnBarHtml}
+    <h3 style="margin:0">India Stores (In Stock) (${inOffersIndia.length})</h3>
+    <div tabindex="0" role="region" aria-label="India in-stock offers" class="table-wrapper">
       <table class="data-table">
         <thead><tr><th>Title</th><th>Store</th><th>Cond</th><th>Stock</th><th>Price</th></tr></thead>
-        <tbody>${inStockRows}</tbody>
+        <tbody>${renderDetailOfferRows(inOffersIndia, "No enabled India stores have this in stock right now.")}</tbody>
       </table>
     </div>
+    <h3 style="margin:0.35rem 0 0">Outside India (In Stock) (${outsideCount})</h3>
+    ${outsideGroupsHtml || `<p class="muted" style="margin:0;font-size:0.84rem">No enabled UK, Ireland, or Singapore stores have this in stock right now.</p>`}
     ${oosSection}
     ${historySection}
   `;
@@ -3813,6 +4105,114 @@ function renderProfileModal() {
 
   const openWlMgrBtn = document.getElementById("profile-open-wl-mgr-btn");
   if (openWlMgrBtn) openWlMgrBtn.hidden = state.staticMode;
+
+  renderStorePreferencesUI();
+}
+
+const REGION_LABELS = {
+  IN: "India (IN)",
+  UK: "United Kingdom (UK)",
+  IE: "Ireland (IE)",
+  SG: "Singapore (SG)",
+};
+
+function renderStorePreferencesUI() {
+  const container = document.getElementById("store-prefs-regions");
+  if (!container) return;
+  const prefs = getEffectiveStorePrefs();
+  const byRegion = { IN: [], UK: [], IE: [], SG: [] };
+  for (const s of prefs) {
+    if (byRegion[s.region]) byRegion[s.region].push(s);
+  }
+
+  container.innerHTML = Object.entries(byRegion)
+    .filter(([, stores]) => stores.length > 0)
+    .map(([region, stores]) => {
+      const checkedCount = stores.filter((s) => s.enabled_in_ui !== false).length;
+      const allOn = checkedCount === stores.length;
+      const rowsHtml = stores
+        .map(
+          (s) => `
+          <label class="store-pref-item">
+            <input type="checkbox" class="store-pref-cb" data-store-id="${escapeHtml(s.store_id)}" data-region="${escapeHtml(region)}" ${s.enabled_in_ui !== false ? "checked" : ""}>
+            <span>${escapeHtml(s.name)}</span>
+          </label>
+        `
+        )
+        .join("");
+      return `
+        <div class="store-pref-group">
+          <div class="store-pref-group-hdr">
+            <label class="store-pref-item" style="font-weight:700;color:#bae6fd">
+              <input type="checkbox" class="store-region-cb" data-region="${escapeHtml(region)}" ${allOn ? "checked" : ""}>
+              <span>${escapeHtml(REGION_LABELS[region] || region)}</span>
+            </label>
+            <span class="muted" style="font-size:0.72rem">${checkedCount}/${stores.length}</span>
+          </div>
+          <div class="store-pref-list">${rowsHtml}</div>
+        </div>
+      `;
+    })
+    .join("");
+
+  container.querySelectorAll(".store-region-cb").forEach((regCb) => {
+    const reg = regCb.dataset.region;
+    const regStores = byRegion[reg] || [];
+    const on = regStores.filter((s) => s.enabled_in_ui !== false).length;
+    regCb.indeterminate = on > 0 && on < regStores.length;
+  });
+}
+
+async function persistStorePreferencesMap(nextMap) {
+  const cfg = state.userConfig || loadUserConfig();
+  cfg.enabledStoreOverrides = nextMap;
+  saveUserConfig();
+  recomputeAndRenderViews();
+
+  if (!state.staticMode) {
+    try {
+      await apiJson("/api/store-prefs", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enabled_in_ui: nextMap || {} }),
+      });
+    } catch {
+      // keep local browser choice even if offline
+    }
+    return;
+  }
+
+  const pat = getGhPat();
+  if (pat && nextMap) {
+    enqueueGitHubSync(async () => {
+      try {
+        await ghMutateJsonFile(
+          "data/store_prefs.json",
+          (doc) => {
+            if (!doc || typeof doc !== "object" || !Array.isArray(doc.stores)) {
+              return { changed: false, items: doc };
+            }
+            let changed = false;
+            const updatedStores = doc.stores.map((s) => {
+              if (!s || !s.store_id || !Object.hasOwn(nextMap, s.store_id)) return s;
+              const nextVal = Boolean(nextMap[s.store_id]);
+              if (Boolean(s.enabled_in_ui) !== nextVal || Boolean(s.enabled_in_scrape) !== nextVal) {
+                changed = true;
+                return { ...s, enabled_in_ui: nextVal, enabled_in_scrape: nextVal };
+              }
+              return s;
+            });
+            return { changed, items: { ...doc, stores: updatedStores } };
+          },
+          "Update store_prefs.json from DiscVault web",
+          pat
+        );
+        showToast("Synced store preferences to GitHub", "success", 3200);
+      } catch (err) {
+        showToast(`GitHub sync failed: ${err.message}`, "error", 5500);
+      }
+    });
+  }
 }
 
 function renderPersonalWishlistModal() {
@@ -4275,8 +4675,8 @@ function wireEvents() {
       inp?.select();
     } else if (e.key === "a" || e.key === "A") {
       document.getElementById("near-atl-btn")?.click();
-    } else if (e.key >= "1" && e.key <= "5") {
-      const ids = ["tab-ps4", "tab-ps5", "tab-new", "tab-insights", "tab-purchased"];
+    } else if (e.key >= "1" && e.key <= "4") {
+      const ids = ["tab-ps4", "tab-ps5", "tab-insights", "tab-purchased"];
       state.activateTabById?.(ids[Number(e.key) - 1], false);
     } else if (e.key === "?") {
       e.preventDefault();
@@ -4403,10 +4803,56 @@ function wireEvents() {
     announce(`Filtered by ${cfg.activePreset === "all" ? "All Catalog" : cfg.activePreset}`);
   });
 
+  document.getElementById("store-prefs-regions")?.addEventListener("change", (e) => {
+    const prefs = getEffectiveStorePrefs();
+    const map = Object.fromEntries(prefs.map((s) => [s.store_id, s.enabled_in_ui !== false]));
+    const regCb = e.target.closest(".store-region-cb");
+    const storeCb = e.target.closest(".store-pref-cb");
+    if (regCb) {
+      const reg = regCb.dataset.region;
+      const checked = Boolean(regCb.checked);
+      for (const s of prefs) {
+        if (s.region === reg) map[s.store_id] = checked;
+      }
+    } else if (storeCb) {
+      map[storeCb.dataset.storeId] = Boolean(storeCb.checked);
+    } else {
+      return;
+    }
+    persistStorePreferencesMap(map);
+  });
+
+  document.getElementById("reset-store-prefs-btn")?.addEventListener("click", async () => {
+    const cfg = state.userConfig || loadUserConfig();
+    cfg.enabledStoreOverrides = null;
+    saveUserConfig();
+    const basePrefs = (Array.isArray(state.storePrefs) && state.storePrefs.length ? state.storePrefs : FALLBACK_STORE_PREFS);
+    const resetMap = Object.fromEntries(basePrefs.map((s) => [s.store_id, true]));
+    state.storePrefs = basePrefs.map((s) => ({ ...s, enabled_in_ui: true }));
+    recomputeAndRenderViews();
+    if (!state.staticMode) {
+      try {
+        await apiJson("/api/store-prefs", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ enabled_in_ui: resetMap }),
+        });
+      } catch {
+        // ignore offline
+      }
+    }
+    showToast("Reset store preferences to defaults", "info", 3000);
+  });
+
   document.addEventListener("click", async (e) => {
     const detailBtn = e.target.closest("[data-detail-id]");
     if (detailBtn) {
       openGameDetail(detailBtn.dataset.detailId);
+      return;
+    }
+    const rowDetailTr = e.target.closest("tr[data-row-detail-id]");
+    if (rowDetailTr && !e.target.closest("a, button, input, select, label")) {
+      openGameDetail(rowDetailTr.dataset.rowDetailId);
       return;
     }
     const scrapeBtn = e.target.closest("[data-scrape-id]");

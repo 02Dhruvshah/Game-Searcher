@@ -8,12 +8,18 @@
     "price_paid_raw": "₹750",
     "disc_status": "complete",
     "notes": "",
+    "ps5_perf": "bc_60",
     "tags": [
       "Action",
       "RPG",
       "Stealth",
       "Open World"
-    ]
+    ],
+    "ps5_features": [
+      "60 FPS",
+      "HDR"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0001-CUSA09303_00-GAME000000000000"
   },
   {
     "id": "assassins-creed-syndicate-ps4",
@@ -24,11 +30,17 @@
     "price_paid_raw": "₹750",
     "disc_status": "complete",
     "notes": "",
+    "ps5_perf": "ps5_issues",
     "tags": [
       "Action",
       "Stealth",
       "Open World"
-    ]
+    ],
+    "ps5_features": [
+      "30 FPS",
+      "PS5 Issues"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0001-CUSA02376_00-HCR0030000000000"
   },
   {
     "id": "assassins-creed-ezio-collection-ps4",
@@ -39,12 +51,17 @@
     "price_paid_raw": "₹1,000",
     "disc_status": "complete",
     "notes": "",
+    "ps5_perf": "bc_30",
     "tags": [
       "Action",
       "Adventure",
       "Stealth",
       "Open World"
-    ]
+    ],
+    "ps5_features": [
+      "Locked 30 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0001-CUSA04893_00-ACLEGACYHD000000"
   },
   {
     "id": "bayonetta-and-vanquish-ps4",
@@ -58,7 +75,8 @@
     "tags": [
       "Action",
       "Shooter"
-    ]
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0177-CUSA16163_00-BAYOVANQUISH10TH"
   },
   {
     "id": "bloodborne-ps4",
@@ -69,11 +87,18 @@
     "price_paid_raw": "₹1,100",
     "disc_status": "complete",
     "notes": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 version)",
+    "ps5_perf": "bc_30",
     "tags": [
       "RPG",
       "Action",
       "Horror"
-    ]
+    ],
+    "ps5_features": [
+      "30 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA03173_00-BLOODBORNE0000EU"
   },
   {
     "id": "cyberpunk-2077-ps4",
@@ -84,13 +109,24 @@
     "price_paid_raw": "₹1,200",
     "disc_status": "complete",
     "notes": "",
+    "ps5_upgrade": "free",
+    "ps5_upgrade_note": "Free PS5 next-gen digital upgrade via disc",
+    "ps5_perf": "bc_60",
+    "ps5_upgrade_price_inr": 0,
     "tags": [
       "RPG",
       "Open World",
       "FPS",
       "Action",
       "Story"
-    ]
+    ],
+    "ps5_features": [
+      "60 FPS",
+      "HDR",
+      "DualSense",
+      "Ray tracing"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP4497-CUSA16579_00-0000000000000001"
   },
   {
     "id": "detroit-become-human-ps4",
@@ -105,6 +141,9 @@
     "purchased_at": "2026-12-27",
     "category": "Sony First-Party",
     "cover_url": "https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_44",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
+    "ps5_perf": "bc_30",
     "year": 2018,
     "relevance_tier": 1,
     "in_personal_wishlist": true,
@@ -117,7 +156,12 @@
     ],
     "presets": [
       "Sony First-Party"
-    ]
+    ],
+    "ps5_features": [
+      "30 FPS",
+      "HDR"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA09417_00-DETROIT000000001"
   },
   {
     "id": "driveclub-ps4",
@@ -128,8 +172,14 @@
     "price_paid_raw": "₹750",
     "disc_status": "complete",
     "notes": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
+    "ps5_perf": "bc_30",
     "tags": [
       "Racing"
+    ],
+    "ps5_features": [
+      "Locked 30 FPS"
     ]
   },
   {
@@ -141,12 +191,21 @@
     "price_paid_raw": "₹750",
     "disc_status": "complete",
     "notes": "",
+    "ps5_upgrade": "free",
+    "ps5_upgrade_note": "Free PS5 next-gen update via disc",
+    "ps5_perf": "ps5_issues",
+    "ps5_upgrade_price_inr": 0,
     "tags": [
       "RPG",
       "Open World",
       "FPS",
       "Shooter"
-    ]
+    ],
+    "ps5_features": [
+      "Locked 30 FPS",
+      "PS5 Issues"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1003-PPSA09017_00-FALLOUT4FULLGAME"
   },
   {
     "id": "far-cry-4-ps4",
@@ -163,7 +222,8 @@
       "Open World",
       "Action",
       "Co-op"
-    ]
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0001-CUSA00462_00-FC4GAMEPS4000001"
   },
   {
     "id": "far-cry-5-ps4",
@@ -174,13 +234,20 @@
     "price_paid_raw": "₹750",
     "disc_status": "complete",
     "notes": "",
+    "ps5_perf": "ps5_issues",
     "tags": [
       "FPS",
       "Shooter",
       "Open World",
       "Action",
       "Co-op"
-    ]
+    ],
+    "ps5_features": [
+      "Locked 30 FPS",
+      "HDR",
+      "PS5 Issues"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0001-CUSA05847_00-FARCRY5GAME00000"
   },
   {
     "id": "far-cry-6-ps4",
@@ -191,13 +258,17 @@
     "price_paid_raw": "₹800",
     "disc_status": "complete",
     "notes": "",
+    "ps5_upgrade": "free",
+    "ps5_upgrade_note": "Free PS5 digital upgrade via disc",
+    "ps5_upgrade_price_inr": 0,
     "tags": [
       "FPS",
       "Shooter",
       "Open World",
       "Action",
       "Co-op"
-    ]
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0001-PPSA01870_00-FC6EDGOTY0000000"
   },
   {
     "id": "get-even-ps4",
@@ -208,11 +279,17 @@
     "price_paid_raw": "₹800",
     "disc_status": "complete",
     "notes": "",
+    "ps5_perf": "bc_30",
     "tags": [
       "Horror",
       "FPS",
       "Story"
-    ]
+    ],
+    "ps5_features": [
+      "30 FPS",
+      "Native 4K"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0700-CUSA03415_00-GETEVENGAME00001"
   },
   {
     "id": "god-of-war-iii-remastered-ps4",
@@ -227,6 +304,7 @@
     "purchased_at": "2026-12-27",
     "category": "Sony First-Party",
     "cover_url": "https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_76",
+    "ps5_perf": "bc_60",
     "year": 2015,
     "relevance_tier": 1,
     "in_personal_wishlist": true,
@@ -241,7 +319,12 @@
     ],
     "presets": [
       "Sony First-Party"
-    ]
+    ],
+    "ps5_features": [
+      "Locked 60 FPS",
+      "HDR"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA01715_00-0000GODOFWAR3PS4"
   },
   {
     "id": "grand-theft-auto-v-ps4",
@@ -256,6 +339,7 @@
     "purchased_at": "2026-12-27",
     "category": "Popular Third-Party (AAA)",
     "cover_url": "https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_1182",
+    "ps5_perf": "bc_30",
     "year": 2014,
     "relevance_tier": 1,
     "in_personal_wishlist": true,
@@ -275,7 +359,14 @@
     ],
     "presets": [
       "Popular Third-Party (AAA)"
-    ]
+    ],
+    "ps5_features": [
+      "Locked 30 FPS",
+      "HDR",
+      "DualSense",
+      "Ray tracing"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1004-PPSA01721_00-GTAVCROSSGENBUND"
   },
   {
     "id": "infamous-second-son-ps4",
@@ -286,10 +377,18 @@
     "price_paid_raw": "₹600",
     "disc_status": "complete",
     "notes": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_note": "60 FPS PS5 BC on PS4 disc (no native PS5 SKU)",
+    "ps5_perf": "bc_60",
     "tags": [
       "Action",
       "Open World"
-    ]
+    ],
+    "ps5_features": [
+      "Locked 60 FPS",
+      "HDR"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA00004_00-SECONDSONSHIP000"
   },
   {
     "id": "knack-ps4",
@@ -300,11 +399,19 @@
     "price_paid_raw": "₹800",
     "disc_status": "complete",
     "notes": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
+    "ps5_perf": "ps5_issues",
     "tags": [
       "Action",
       "Platformer",
       "Co-op"
-    ]
+    ],
+    "ps5_features": [
+      "60 FPS",
+      "PS5 Issues"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA00006_00-KNACK00000000000"
   },
   {
     "id": "marvels-spider-man-ps4",
@@ -320,7 +427,8 @@
       "Adventure",
       "Open World",
       "Story"
-    ]
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA11993_00-000000000MSMGOTY"
   },
   {
     "id": "ratchet-and-clank-ps4",
@@ -331,11 +439,17 @@
     "price_paid_raw": "₹600",
     "disc_status": "complete",
     "notes": "",
+    "ps5_perf": "bc_60",
     "tags": [
       "Platformer",
       "Shooter",
       "Action"
-    ]
+    ],
+    "ps5_features": [
+      "60 FPS",
+      "HDR"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA01073_00-RCPS400000000000"
   },
   {
     "id": "red-dead-redemption-ii-ps4",
@@ -346,12 +460,20 @@
     "price_paid_raw": "₹1,200",
     "disc_status": "faulty_play_disc",
     "notes": "Play disc not detecting; data disc works. Cannot resell as complete.",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
+    "ps5_perf": "bc_30",
     "tags": [
       "Open World",
       "Action",
       "Shooter",
       "Story"
-    ]
+    ],
+    "ps5_features": [
+      "Locked 30 FPS",
+      "HDR"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1004-CUSA08519_00-REDEMPTIONFULL02"
   },
   {
     "id": "resident-evil-7-biohazard-ps4",
@@ -362,12 +484,16 @@
     "price_paid_raw": "₹800",
     "disc_status": "complete",
     "notes": "",
+    "ps5_upgrade": "free",
+    "ps5_upgrade_note": "Free PS5 next-gen upgrade via disc",
+    "ps5_upgrade_price_inr": 0,
     "tags": [
       "Horror",
       "FPS",
       "Action",
       "Story"
-    ]
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0102-PPSA04401_00-BH70000000000001"
   },
   {
     "id": "shadow-of-the-colossus-ps4",
@@ -378,10 +504,21 @@
     "price_paid_raw": "₹600",
     "disc_status": "complete",
     "notes": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
+    "ps5_perf": "ps5_issues",
     "tags": [
       "Action",
       "Adventure"
-    ]
+    ],
+    "ps5_features": [
+      "Locked 30 FPS",
+      "Locked 60 FPS",
+      "Native 4K",
+      "HDR",
+      "PS5 Issues"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA08809_00-SOTC0000000000EU"
   },
   {
     "id": "the-last-guardian-ps4",
@@ -392,11 +529,21 @@
     "price_paid_raw": "₹600",
     "disc_status": "complete",
     "notes": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
+    "ps5_perf": "bc_60",
     "tags": [
       "Adventure",
       "Story",
       "Platformer"
-    ]
+    ],
+    "ps5_features": [
+      "Locked 30 FPS",
+      "Locked 60 FPS",
+      "HDR",
+      "Unpatch Available"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA03745_00-LASTGUARDIANEU00"
   },
   {
     "id": "the-last-of-us-part-ii-ps4",
@@ -411,7 +558,11 @@
     "purchased_at": "2026-12-27",
     "category": "Sony First-Party",
     "cover_url": "https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_147",
+    "ps5_upgrade": "paid",
+    "ps5_upgrade_note": "Paid PS5 Remastered upgrade (₹500)",
+    "ps5_perf": "bc_60",
     "year": 2020,
+    "ps5_upgrade_price_inr": 500,
     "relevance_tier": 1,
     "in_personal_wishlist": true,
     "tags": [
@@ -429,7 +580,12 @@
     ],
     "presets": [
       "Sony First-Party"
-    ]
+    ],
+    "ps5_features": [
+      "Locked 60 FPS",
+      "HDR"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA10249_00-THELASTOFUSPART2"
   },
   {
     "id": "the-order-1886-ps4",
@@ -440,11 +596,18 @@
     "price_paid_raw": "₹800",
     "disc_status": "complete",
     "notes": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
+    "ps5_perf": "bc_30",
     "tags": [
       "Shooter",
       "Action",
       "Story"
-    ]
+    ],
+    "ps5_features": [
+      "Locked 30 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA00076_00-TO1886GAME000000"
   },
   {
     "id": "the-outer-worlds-ps4",
@@ -455,11 +618,16 @@
     "price_paid_raw": "₹800",
     "disc_status": "complete",
     "notes": "",
+    "ps5_perf": "bc_60",
     "tags": [
       "RPG",
       "FPS",
       "Story"
-    ]
+    ],
+    "ps5_features": [
+      "60 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP4829-CUSA13689_00-THEOUTERWORLDS01"
   },
   {
     "id": "the-witcher-3-wild-hunt-ps4",
@@ -470,12 +638,21 @@
     "price_paid_raw": "₹600",
     "disc_status": "complete",
     "notes": "PS4 disc stored in custom PS5 remaster cover (free PS5 upgrade).",
+    "ps5_upgrade": "free",
+    "ps5_upgrade_note": "Free PS5 Complete Edition next-gen update via disc",
+    "ps5_perf": "bc_30",
+    "ps5_upgrade_price_inr": 0,
     "tags": [
       "RPG",
       "Open World",
       "Action",
       "Story"
-    ]
+    ],
+    "ps5_features": [
+      "Locked 30 FPS",
+      "HDR"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP4497-PPSA04021_00-0000000000GOTY11"
   },
   {
     "id": "uncharted-the-nathan-drake-collection-ps4",
@@ -486,11 +663,15 @@
     "price_paid_raw": "£8",
     "disc_status": "complete",
     "notes": "",
+    "ps5_perf": "bc_60",
     "tags": [
       "Action",
       "Adventure",
       "Shooter",
       "Story"
+    ],
+    "ps5_features": [
+      "Locked 60 FPS"
     ]
   },
   {
@@ -502,11 +683,15 @@
     "price_paid_raw": "₹800",
     "disc_status": "complete",
     "notes": "",
+    "ps5_upgrade": "free",
+    "ps5_upgrade_note": "Free PS5 digital upgrade via disc",
+    "ps5_upgrade_price_inr": 0,
     "tags": [
       "Open World",
       "Action",
       "Stealth"
-    ]
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0001-PPSA01488_00-WDLDLX0000000000"
   },
   {
     "id": "assassins-creed-black-flag-resynced-ps5",
@@ -521,6 +706,7 @@
     "purchased_at": "2026-12-27",
     "category": "Popular Third-Party (AAA)",
     "cover_url": "https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_5313",
+    "ps5_perf": "native_ps5",
     "year": 2026,
     "relevance_tier": 4,
     "in_personal_wishlist": true,
@@ -538,7 +724,8 @@
     ],
     "presets": [
       "Popular Third-Party (AAA)"
-    ]
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0001-PPSA28183_00-GAME000000000000"
   },
   {
     "id": "avatar-frontiers-of-pandora-ps5",
@@ -549,6 +736,7 @@
     "price_paid_raw": "₹800",
     "disc_status": "complete",
     "notes": "",
+    "ps5_perf": "native_ps5",
     "tags": [
       "FPS",
       "Action",
@@ -565,12 +753,14 @@
     "price_paid_raw": "₹800",
     "disc_status": "complete",
     "notes": "",
+    "ps5_perf": "native_ps5",
     "tags": [
       "Action",
       "Adventure",
       "Fighting",
       "Story"
-    ]
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0177-PPSA02740_00-JUDGMENTRYUGAENG"
   },
   {
     "id": "star-wars-jedi-survivor-ps5",
@@ -581,10 +771,12 @@
     "price_paid_raw": "£12",
     "disc_status": "complete",
     "notes": "",
+    "ps5_perf": "native_ps5",
     "tags": [
       "Action",
       "Adventure"
-    ]
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0006-PPSA07784_00-APPLEJACKGAME000"
   },
   {
     "id": "the-callisto-protocol-ps5",
@@ -595,10 +787,12 @@
     "price_paid_raw": "₹800",
     "disc_status": "complete",
     "notes": "",
+    "ps5_perf": "native_ps5",
     "tags": [
       "Horror",
       "Action",
       "Shooter"
-    ]
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP5262-PPSA03352_00-9436657797426872"
   }
 ]

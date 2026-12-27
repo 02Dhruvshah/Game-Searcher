@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "stores": [
+    {
+      "store_id": "cex_in",
+      "name": "CeX India",
+      "region": "IN",
+      "currency": "INR",
+      "conditions": [
+        "used"
+      ],
+      "enabled_in_scrape": true,
+      "enabled_in_ui": true
+    },
+    {
+      "store_id": "gameloot",
+      "name": "GameLoot",
+      "region": "IN",
+      "currency": "INR",
+      "conditions": [
+        "used",
+        "new"
+      ],
+      "enabled_in_scrape": true,
+      "enabled_in_ui": true
+    },
+    {
+      "store_id": "gamenation",
+      "name": "GameNation",
+      "region": "IN",
+      "currency": "INR",
+      "conditions": [
+        "used",
+        "new"
+      ],
+      "enabled_in_scrape": true,
+      "enabled_in_ui": true
+    },
+    {
+      "store_id": "dacby",
+      "name": "Dacby",
+      "region": "IN",
+      "currency": "INR",
+      "conditions": [
+        "used"
+      ],
+      "enabled_in_scrape": true,
+      "enabled_in_ui": true
+    },
+    {
+      "store_id": "hgworld",
+      "name": "HGWorld",
+      "region": "IN",
+      "currency": "INR",
+      "conditions": [
+        "used",
+        "new"
+      ],
+      "enabled_in_scrape": true,
+      "enabled_in_ui": true
+    },
+    {
+      "store_id": "consolegarage",
+      "name": "Console Garage",
+      "region": "IN",
+      "currency": "INR",
+      "conditions": [
+        "used",
+        "new"
+      ],
+      "enabled_in_scrape": true,
+      "enabled_in_ui": true
+    },
+    {
+      "store_id": "gex",
+      "name": "GEX",
+      "region": "IN",
+      "currency": "INR",
+      "conditions": [
+        "used",
+        "new"
+      ],
+      "enabled_in_scrape": true,
+      "enabled_in_ui": true
+    },
+    {
+      "store_id": "amazon_in",
+      "name": "Amazon.in",
+      "region": "IN",
+      "currency": "INR",
+      "conditions": [
+        "new"
+      ],
+      "enabled_in_scrape": false,
+      "enabled_in_ui": true
+    },
+    {
+      "store_id": "flipkart",
+      "name": "Flipkart",
+      "region": "IN",
+      "currency": "INR",
+      "conditions": [
+        "new"
+      ],
+      "enabled_in_scrape": false,
+      "enabled_in_ui": true
+    },
+    {
+      "store_id": "mx2games",
+      "name": "Mx2Games",
+      "region": "IN",
+      "currency": "INR",
+      "conditions": [
+        "new"
+      ],
+      "enabled_in_scrape": false,
+      "enabled_in_ui": true
+    },
+    {
+      "store_id": "cex_uk",
+      "name": "CeX UK",
+      "region": "UK",
+      "currency": "GBP",
+      "conditions": [
+        "used"
+      ],
+      "enabled_in_scrape": true,
+      "enabled_in_ui": true
+    },
+    {
+      "store_id": "rarewaves_uk",
+      "name": "Rarewaves",
+      "region": "UK",
+      "currency": "GBP",
+      "conditions": [
+        "new"
+      ],
+      "enabled_in_scrape": true,
+      "enabled_in_ui": true
+    },
+    {
+      "store_id": "thegamecollection_uk",
+      "name": "The Game Collection",
+      "region": "UK",
+      "currency": "GBP",
+      "conditions": [
+        "used",
+        "new"
+      ],
+      "enabled_in_scrape": true,
+      "enabled_in_ui": true
+    },
+    {
+      "store_id": "cashconverters_uk",
+      "name": "Cash Converters UK",
+      "region": "UK",
+      "currency": "GBP",
+      "conditions": [
+        "used"
+      ],
+      "enabled_in_scrape": true,
+      "enabled_in_ui": true
+    },
+    {
+      "store_id": "cex_ie",
+      "name": "CeX Ireland",
+      "region": "IE",
+      "currency": "EUR",
+      "conditions": [
+        "used"
+      ],
+      "enabled_in_scrape": true,
+      "enabled_in_ui": true
+    },
+    {
+      "store_id": "tradezone_sg",
+      "name": "Tradezone SG",
+      "region": "SG",
+      "currency": "SGD",
+      "conditions": [
+        "used",
+        "new"
+      ],
+      "enabled_in_scrape": true,
+      "enabled_in_ui": true
+    },
+    {
+      "store_id": "toyorgame_sg",
+      "name": "Toy Or Game",
+      "region": "SG",
+      "currency": "SGD",
+      "conditions": [
+        "used",
+        "new"
+      ],
+      "enabled_in_scrape": true,
+      "enabled_in_ui": true
+    },
+    {
+      "store_id": "shopitree_sg",
+      "name": "Shopitree",
+      "region": "SG",
+      "currency": "SGD",
+      "conditions": [
+        "used",
+        "new"
+      ],
+      "enabled_in_scrape": true,
+      "enabled_in_ui": true
+    },
+    {
+      "store_id": "qisahn_sg",
+      "name": "Qisahn SG",
+      "region": "SG",
+      "currency": "SGD",
+      "conditions": [
+        "used",
+        "new"
+      ],
+      "enabled_in_scrape": true,
+      "enabled_in_ui": true
+    }
+  ]
+}

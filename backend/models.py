@@ -6,10 +6,23 @@ from pydantic import BaseModel, Field
 Platform = Literal["PS4", "PS5"]
 SearchPlatform = Literal["PS4", "PS5", "ALL"]
 Condition = Literal["used", "new"]
-Region = Literal["IN", "UK", "SG"]
-Currency = Literal["INR", "GBP", "SGD"]
+Region = Literal["IN", "UK", "IE", "SG"]
+Currency = Literal["INR", "GBP", "EUR", "SGD"]
 DiscStatus = Literal["complete", "play_disc_only", "data_disc_only", "faulty_play_disc"]
-UpgradeType = Literal["", "free", "paid"]
+UpgradeType = Literal["", "free", "paid", "none"]
+PerfType = Literal["", "bc_60", "bc_30", "native_ps5", "ps5_issues", "unverified"]
+
+
+class PsnIndiaOffer(BaseModel):
+    base_price_inr: Optional[float] = None
+    current_price_inr: Optional[float] = None
+    discount_pct: int = 0
+    discount_end_iso: Optional[str] = None
+    ps_plus_included: bool = False
+    edition_title: str = ""
+    url: str
+    fetched_at: str
+    stale: bool = False
 
 
 class ScrapedItem(BaseModel):
@@ -56,6 +69,12 @@ class WishlistEntry(BaseModel):
     relevance_tier: int = 10
     search_query: Optional[str] = None
     ps5_upgrade: UpgradeType = ""
+    ps5_upgrade_price_inr: Optional[int] = None
+    ps5_upgrade_note: str = ""
+    ps5_perf: PerfType = ""
+    ps5_features: List[str] = Field(default_factory=list)
+    psn_in_url: Optional[str] = None
+    psn_concept_id: Optional[str] = None
     target_price_inr: Optional[float] = None
 
 
@@ -73,6 +92,12 @@ class WishlistCreateRequest(BaseModel):
     relevance_tier: int = 10
     search_query: Optional[str] = None
     ps5_upgrade: UpgradeType = ""
+    ps5_upgrade_price_inr: Optional[int] = None
+    ps5_upgrade_note: str = ""
+    ps5_perf: PerfType = ""
+    ps5_features: List[str] = Field(default_factory=list)
+    psn_in_url: Optional[str] = None
+    psn_concept_id: Optional[str] = None
     target_price_inr: Optional[float] = None
     force: bool = False
 
@@ -120,6 +145,7 @@ class QuickSearchResponse(BaseModel):
     fx_rates: dict[str, float]
     best_in: Optional[ScrapedItem] = None
     best_uk: Optional[ScrapedItem] = None
+    best_ie: Optional[ScrapedItem] = None
     best_sg: Optional[ScrapedItem] = None
     best_overall: Optional[ScrapedItem] = None
     best_ps4: Optional[ScrapedItem] = None

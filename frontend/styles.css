@@ -430,6 +430,12 @@ body {
   justify-content: space-between;
 }
 
+.page-footer a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
 .scrape-progress-row {
   display: flex;
   justify-content: space-between;
@@ -965,8 +971,12 @@ progress#scrape-progress-bar {
   contain-intrinsic-size: auto 64px;
 }
 
+.data-table tbody tr[data-row-detail-id] {
+  cursor: pointer;
+}
+
 .data-table tbody tr:hover {
-  background: rgba(30, 43, 66, 0.52);
+  background: rgba(30, 43, 66, 0.56);
 }
 
 .table-chunk-sentinel-row td {
@@ -1103,10 +1113,110 @@ progress#scrape-progress-bar {
   color: #6ee7b7;
 }
 
-.tag-chip.arb-badge {
-  background: rgba(245, 158, 11, 0.2);
-  border-color: rgba(251, 191, 36, 0.58);
-  color: #fde68a;
+.tag-chip.cheaper-in-badge {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(52, 211, 153, 0.56);
+  color: #6ee7b7;
+}
+
+.cond-mini-pill {
+  display: inline-block;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  padding: 0.04rem 0.28rem;
+  border-radius: 0.24rem;
+  border: 1px solid rgba(148, 163, 184, 0.36);
+  background: rgba(148, 163, 184, 0.14);
+  color: #cbd5e1;
+  vertical-align: middle;
+}
+
+.cond-mini-pill.new {
+  border-color: rgba(192, 132, 252, 0.55);
+  background: rgba(168, 85, 247, 0.22);
+  color: #e9d5ff;
+}
+
+.region-mini-pill {
+  display: inline-block;
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 0.04rem 0.28rem;
+  border-radius: 0.24rem;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(0, 112, 209, 0.22);
+  color: #bae6fd;
+  vertical-align: middle;
+}
+
+.store-prefs-regions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+  gap: 0.55rem;
+}
+
+.store-pref-group {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: rgba(17, 24, 39, 0.72);
+  padding: 0.55rem 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.store-pref-group-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding-block-end: 0.3rem;
+  border-block-end: 1px solid rgba(40, 54, 80, 0.65);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #bae6fd;
+}
+
+.store-pref-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.store-pref-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.store-pref-item:has(input:checked) {
+  color: var(--text);
+}
+
+.detail-region-heading {
+  margin: 0.35rem 0 0.25rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #bae6fd;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.footer-meta-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.85rem;
+}
+
+.footer-hint {
+  margin: 0;
+  font-size: 0.78rem;
 }
 
 .tag-chip.upgrade-badge.free {
@@ -1116,9 +1226,127 @@ progress#scrape-progress-bar {
 }
 
 .tag-chip.upgrade-badge.paid {
-  background: rgba(56, 189, 248, 0.16);
-  border-color: rgba(96, 165, 250, 0.55);
-  color: #bae6fd;
+  background: rgba(245, 158, 11, 0.18);
+  border-color: rgba(251, 191, 36, 0.58);
+  color: #fde68a;
+}
+
+.tag-chip.upgrade-badge.none {
+  background: rgba(148, 163, 184, 0.1);
+  border-color: rgba(148, 163, 184, 0.34);
+  color: var(--text-muted);
+}
+
+.tag-chip.perf-badge.bc60 {
+  background: rgba(34, 211, 238, 0.14);
+  border-color: rgba(34, 211, 238, 0.5);
+  color: #a5f3fc;
+}
+
+.tag-chip.perf-badge.bc30 {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(251, 191, 36, 0.42);
+  color: #fcd34d;
+}
+
+.tag-chip.perf-badge.issues {
+  background: var(--bad-bg);
+  border-color: var(--bad-border);
+  color: #fca5a5;
+}
+
+.psn-in-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  padding: 0.08rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid rgba(59, 130, 246, 0.45);
+  background: rgba(37, 99, 235, 0.15);
+  color: #dbeafe;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+a.psn-in-pill:hover {
+  background: rgba(37, 99, 235, 0.28);
+  border-color: rgba(96, 165, 250, 0.75);
+}
+
+.psn-mrp {
+  color: var(--text-muted);
+  text-decoration: line-through;
+  font-size: 0.68rem;
+}
+
+.psn-curr {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.psn-disc {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #6ee7b7;
+}
+
+.psn-plus-tag {
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 0.03rem 0.3rem;
+  border-radius: 0.28rem;
+  background: rgba(250, 204, 21, 0.18);
+  border: 1px solid rgba(250, 204, 21, 0.52);
+  color: #fef08a;
+}
+
+.tag-chip.digital-cheaper-badge {
+  background: rgba(52, 211, 153, 0.2);
+  border-color: rgba(52, 211, 153, 0.62);
+  color: #6ee7b7;
+  font-weight: 700;
+}
+
+.detail-psn-card {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius);
+  border: 1px solid rgba(59, 130, 246, 0.48);
+  background: linear-gradient(135deg, rgba(0, 112, 209, 0.18), rgba(15, 23, 42, 0.92));
+}
+
+.detail-psn-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.24rem;
+}
+
+.detail-psn-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.detail-psn-price-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem;
+  font-size: 0.92rem;
+}
+
+.detail-compat-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
 }
 
 .tag-chip.buy-target-badge {
@@ -1341,17 +1569,18 @@ progress#scrape-progress-bar {
   background: rgba(56, 189, 248, 0.14);
 }
 
-.insight-card[data-type="new_beats_used"] .insight-badge,
-.insight-card[data-type="all_time_low"] .insight-badge {
+.insight-card[data-type="cheaper_in_india"] .insight-badge,
+.insight-card[data-type="all_time_low"] .insight-badge,
+.insight-card[data-type="target_hit"] .insight-badge {
   border-color: var(--good-border);
   color: var(--good);
   background: var(--good-bg);
 }
 
-.insight-card[data-type="used_oos_new_only"] .insight-badge {
-  border-color: var(--warn-border);
-  color: var(--warn);
-  background: var(--warn-bg);
+.insight-card[data-type="bundle_vs_separate"] .insight-badge {
+  border-color: rgba(251, 191, 36, 0.58);
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.18);
 }
 
 .insight-card[data-type="rare_in_stock"] .insight-badge {
@@ -1831,6 +2060,15 @@ dialog.modal-profile {
     border: 0;
     padding: 0.3rem 0.2rem;
   }
+  .data-table td[data-label]::before {
+    content: attr(data-label) ": ";
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-inline-end: 0.4rem;
+    vertical-align: middle;
+  }
 }
 
 /* Collection / Purchased 3-Card Summary & Status Badges */
@@ -2196,12 +2434,6 @@ dialog.modal-profile {
   border: 1px solid var(--border-strong);
   background: #080c14;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-}
-
-.insight-card[data-type="import_arbitrage"] .insight-badge {
-  background: rgba(245, 158, 11, 0.22);
-  border-color: rgba(251, 191, 36, 0.6);
-  color: #fde68a;
 }
 
 .insight-card[data-type="all_time_low"] .insight-badge {

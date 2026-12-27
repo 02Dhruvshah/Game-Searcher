@@ -227,13 +227,10 @@
       <div class="tabs-header">
         <div class="tablist" role="tablist" aria-label="Game Tracker Views">
           <button type="button" role="tab" id="tab-ps4" aria-selected="true" tabindex="0">
-            PS4 Pre-Owned <span id="badge-ps4" class="tab-count">0</span>
+            PS4 Games <span id="badge-ps4" class="tab-count">0</span>
           </button>
           <button type="button" role="tab" id="tab-ps5" aria-selected="false" tabindex="-1">
-            PS5 Pre-Owned <span id="badge-ps5" class="tab-count">0</span>
-          </button>
-          <button type="button" role="tab" id="tab-new" aria-selected="false" tabindex="-1">
-            New (Sealed) <span id="badge-new" class="tab-count">0</span>
+            PS5 Games <span id="badge-ps5" class="tab-count">0</span>
           </button>
           <button type="button" role="tab" id="tab-insights" aria-selected="false" tabindex="-1">
             Smart Insights <span id="badge-insights" class="tab-count">0</span>
@@ -299,21 +296,19 @@
         </div>
       </div>
 
-      <!-- Tab 1: PS4 Pre-Owned -->
+      <!-- Tab 1: PS4 Games -->
       <div id="panel-ps4" role="tabpanel" aria-labelledby="tab-ps4" class="tabpanel">
         <div class="panel-card">
           <div tabindex="0" role="region" aria-labelledby="ps4-caption" class="table-wrapper">
             <table id="table-ps4" class="data-table">
-              <caption id="ps4-caption" class="visually-hidden">PS4 Pre-Owned Wishlist Prices</caption>
+              <caption id="ps4-caption" class="visually-hidden">PS4 Games Prices</caption>
               <thead>
                 <tr>
                   <th scope="col" data-type="text"><button type="button" class="sort-btn" data-table="ps4" aria-description="Sortable">Game</button></th>
-                  <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="ps4" aria-description="Sortable">Best India (In Stock)</button></th>
-                  <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="ps4" aria-description="Sortable">Best UK (In Stock)</button></th>
-                  <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="ps4" aria-description="Sortable">Best SG (In Stock)</button></th>
+                  <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="ps4" aria-description="Sortable">Best India</button></th>
                   <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="ps4" aria-description="Sortable">Cheapest Overall</button></th>
                   <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="ps4" aria-description="Sortable">All-Time Low</button></th>
-                  <th scope="col">Actions</th>
+                  <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="ps4" aria-description="Sortable">New</button></th>
                 </tr>
               </thead>
               <tbody id="tbody-ps4"></tbody>
@@ -322,21 +317,19 @@
         </div>
       </div>
 
-      <!-- Tab 2: PS5 Pre-Owned -->
+      <!-- Tab 2: PS5 Games -->
       <div id="panel-ps5" role="tabpanel" aria-labelledby="tab-ps5" class="tabpanel" hidden="until-found">
         <div class="panel-card">
           <div tabindex="0" role="region" aria-labelledby="ps5-caption" class="table-wrapper">
             <table id="table-ps5" class="data-table">
-              <caption id="ps5-caption" class="visually-hidden">PS5 Pre-Owned Wishlist Prices</caption>
+              <caption id="ps5-caption" class="visually-hidden">PS5 Games Prices</caption>
               <thead>
                 <tr>
                   <th scope="col" data-type="text"><button type="button" class="sort-btn" data-table="ps5" aria-description="Sortable">Game</button></th>
-                  <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="ps5" aria-description="Sortable">Best India (In Stock)</button></th>
-                  <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="ps5" aria-description="Sortable">Best UK (In Stock)</button></th>
-                  <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="ps5" aria-description="Sortable">Best SG (In Stock)</button></th>
+                  <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="ps5" aria-description="Sortable">Best India</button></th>
                   <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="ps5" aria-description="Sortable">Cheapest Overall</button></th>
                   <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="ps5" aria-description="Sortable">All-Time Low</button></th>
-                  <th scope="col">Actions</th>
+                  <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="ps5" aria-description="Sortable">New</button></th>
                 </tr>
               </thead>
               <tbody id="tbody-ps5"></tbody>
@@ -345,32 +338,10 @@
         </div>
       </div>
 
-      <!-- Tab 3: New (Sealed) vs Pre-Owned -->
-      <div id="panel-new" role="tabpanel" aria-labelledby="tab-new" class="tabpanel" hidden="until-found">
-        <div class="panel-card">
-          <div tabindex="0" role="region" aria-labelledby="new-caption" class="table-wrapper">
-            <table id="table-new" class="data-table">
-              <caption id="new-caption" class="visually-hidden">New Sealed vs Cheapest Used In-Stock Prices</caption>
-              <thead>
-                <tr>
-                  <th scope="col" data-type="text"><button type="button" class="sort-btn" data-table="new" aria-description="Sortable">Game</button></th>
-                  <th scope="col" data-type="text"><button type="button" class="sort-btn" data-table="new" aria-description="Sortable">Platform</button></th>
-                  <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="new" aria-description="Sortable">Best New (Sealed)</button></th>
-                  <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="new" aria-description="Sortable">Cheapest Used (In Stock)</button></th>
-                  <th scope="col" data-type="text"><button type="button" class="sort-btn" data-table="new" aria-description="Sortable">Smart Verdict</button></th>
-                  <th scope="col">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="tbody-new"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tab 4: Smart Insights -->
+      <!-- Tab 3: Smart Insights -->
       <div id="panel-insights" role="tabpanel" aria-labelledby="tab-insights" class="tabpanel" hidden="until-found">
         <div class="insights-toolbar">
-          <p class="muted">Automated bundle savings across UK/SG vs India, historical all-time lows, rare disc alerts, and New-vs-Used steals.</p>
+          <p class="muted">Automated India-vs-UK deals, bundle vs. separate disc comparisons, rare discs in stock, historical All-Time Lows, and target BUY alerts.</p>
           <button type="button" id="refresh-insights-btn" class="btn btn-secondary">Refresh Insights</button>
         </div>
         <div id="insights-grid" class="insights-grid"></div>
@@ -448,7 +419,6 @@
                   <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="purchased" aria-description="Sortable">Paid</button></th>
                   <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="purchased" aria-description="Sortable">Est. Value</button></th>
                   <th scope="col" data-type="text"><button type="button" class="sort-btn" data-table="purchased" aria-description="Sortable">Disc Status</button></th>
-                  <th scope="col">Actions</th>
                 </tr>
               </thead>
               <tbody id="tbody-purchased"></tbody>
@@ -562,9 +532,18 @@
             <span><kbd>/</kbd> Focus search</span>
             <span><kbd>Esc</kbd> Close dialog</span>
             <span><kbd>A</kbd> Toggle Near ATL</span>
-            <span><kbd>1</kbd>–<kbd>5</kbd> Switch tabs</span>
+            <span><kbd>1</kbd>–<kbd>4</kbd> Switch tabs</span>
           </div>
         </div>
+      </section>
+
+      <section id="store-prefs-section" class="wl-add-box" aria-labelledby="store-prefs-heading">
+        <div class="wl-list-header">
+          <h3 id="store-prefs-heading" class="wl-section-title">Store Preferences</h3>
+          <button type="button" id="reset-store-prefs-btn" class="btn btn-xs btn-ghost">Reset to Defaults</button>
+        </div>
+        <p class="muted" style="font-size: 0.78rem; margin: 0;">Toggle which stores contribute prices across the main table, Smart Insights, and Game Details.</p>
+        <div id="store-prefs-regions" class="store-prefs-regions"></div>
       </section>
 
       <section class="wl-list-box" aria-labelledby="profile-sync-heading">
@@ -731,7 +710,11 @@
 
   <footer class="page-footer">
     <div class="page-footer-inner">
-      <div id="fx-badge" class="meta-chip">FX: Loading rates…</div>
+      <div class="footer-meta-cluster">
+        <div id="fx-badge" class="meta-chip">FX: Loading rates…</div>
+        <span id="rawg-attribution" class="meta-chip" hidden>Genre metadata via <a href="https://rawg.io/" target="_blank" rel="noopener noreferrer">RAWG</a></span>
+        <p class="footer-hint muted">Click any game title or row to open details, compare stores, or mark it as purchased.</p>
+      </div>
       <div id="store-health-strip" class="store-health-strip" aria-label="Store scraper status"></div>
     </div>
   </footer>

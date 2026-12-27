@@ -8,11 +8,13 @@ DATA_DIR = BASE_DIR / "data"
 FRONTEND_DIR = BASE_DIR / "frontend"
 WISHLIST_PATH = DATA_DIR / "wishlist.json"
 PURCHASED_PATH = DATA_DIR / "purchased.json"
+STORE_PREFS_PATH = DATA_DIR / "store_prefs.json"
 DB_PATH = DATA_DIR / "prices.db"
 
 FALLBACK_FX_RATES: Dict[str, float] = {
     "INR": 1.0,
     "GBP": 108.50,
+    "EUR": 92.50,
     "SGD": 63.50,
 }
 
@@ -88,12 +90,33 @@ STORE_METADATA: Dict[str, Dict[str, Any]] = {
         "conditions": ["used"],
         "base_url": "https://uk.webuy.com",
     },
-    "carousell_sg": {
-        "name": "Carousell SG",
-        "region": "SG",
-        "currency": "SGD",
+    "rarewaves_uk": {
+        "name": "Rarewaves",
+        "region": "UK",
+        "currency": "GBP",
+        "conditions": ["new"],
+        "base_url": "https://www.rarewaves.com",
+    },
+    "thegamecollection_uk": {
+        "name": "The Game Collection",
+        "region": "UK",
+        "currency": "GBP",
+        "conditions": ["used", "new"],
+        "base_url": "https://www.thegamecollection.net",
+    },
+    "cashconverters_uk": {
+        "name": "Cash Converters UK",
+        "region": "UK",
+        "currency": "GBP",
         "conditions": ["used"],
-        "base_url": "https://www.carousell.sg",
+        "base_url": "https://www.cashconverters.co.uk",
+    },
+    "cex_ie": {
+        "name": "CeX Ireland",
+        "region": "IE",
+        "currency": "EUR",
+        "conditions": ["used"],
+        "base_url": "https://ie.webuy.com",
     },
     "tradezone_sg": {
         "name": "Tradezone SG",
@@ -101,6 +124,20 @@ STORE_METADATA: Dict[str, Dict[str, Any]] = {
         "currency": "SGD",
         "conditions": ["used", "new"],
         "base_url": "https://tradezone.sg",
+    },
+    "toyorgame_sg": {
+        "name": "Toy Or Game",
+        "region": "SG",
+        "currency": "SGD",
+        "conditions": ["used", "new"],
+        "base_url": "https://toyorgame.com.sg",
+    },
+    "shopitree_sg": {
+        "name": "Shopitree",
+        "region": "SG",
+        "currency": "SGD",
+        "conditions": ["used", "new"],
+        "base_url": "https://www.shopitree.com",
     },
     "qisahn_sg": {
         "name": "Qisahn SG",

@@ -127,7 +127,7 @@ class BaseCeXScraper(BaseScraper):
                     elif not self.require_online_stock and store_flag and store_count > 0:
                         in_stock = True
                         sample_stores = ", ".join(stores_list[:2])
-                        stock_detail = f"In Store ({store_count} IN stores: {sample_stores})"
+                        stock_detail = f"In Store ({store_count} {self.region} stores: {sample_stores})"
                     elif store_flag and store_count > 0:
                         in_stock = False
                         stock_detail = f"Out of Stock Online (Store pickup only: {store_count} stores)"
@@ -176,5 +176,16 @@ class CeXUKScraper(BaseCeXScraper):
     currency: Currency = "GBP"
     algolia_index = "prod_cex_uk"
     base_web_url = "https://uk.webuy.com"
+    require_online_stock = True
+    rate_limit_seconds = 0.25
+
+
+class CeXIrelandScraper(BaseCeXScraper):
+    store_id = "cex_ie"
+    store_name = STORE_METADATA["cex_ie"]["name"]
+    region: Region = "IE"
+    currency: Currency = "EUR"
+    algolia_index = "prod_cex_ie"
+    base_web_url = "https://ie.webuy.com"
     require_online_stock = True
     rate_limit_seconds = 0.25

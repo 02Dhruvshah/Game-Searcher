@@ -4,8 +4,8 @@ from typing import Dict, List, Optional, Sequence, Type
 
 from .amazon_in import AmazonInScraper
 from .base import BaseScraper
-from .carousell import CarousellSGScraper
-from .cex import CeXIndiaScraper, CeXUKScraper
+from .cashconverters_uk import CashConvertersUKScraper
+from .cex import CeXIndiaScraper, CeXIrelandScraper, CeXUKScraper
 from .consolegarage import ConsoleGarageScraper
 from .dacby import DacbyScraper
 from .flipkart import FlipkartScraper
@@ -15,6 +15,12 @@ from .gex import GEXScraper
 from .hgworld import HGWorldScraper
 from .mx2games import Mx2GamesScraper
 from .qisahn import QisahnSGScraper
+from .shopify_base import (
+    RarewavesUKScraper,
+    ShopitreeSGScraper,
+    TheGameCollectionUKScraper,
+    ToyOrGameSGScraper,
+)
 from .tradezone import TradezoneSGScraper
 
 SCRAPER_CLASSES: Dict[str, Type[BaseScraper]] = {
@@ -26,8 +32,13 @@ SCRAPER_CLASSES: Dict[str, Type[BaseScraper]] = {
     "consolegarage": ConsoleGarageScraper,
     "gex": GEXScraper,
     "cex_uk": CeXUKScraper,
-    "carousell_sg": CarousellSGScraper,
+    "rarewaves_uk": RarewavesUKScraper,
+    "thegamecollection_uk": TheGameCollectionUKScraper,
+    "cashconverters_uk": CashConvertersUKScraper,
+    "cex_ie": CeXIrelandScraper,
     "tradezone_sg": TradezoneSGScraper,
+    "toyorgame_sg": ToyOrGameSGScraper,
+    "shopitree_sg": ShopitreeSGScraper,
     "qisahn_sg": QisahnSGScraper,
     "amazon_in": AmazonInScraper,
     "flipkart": FlipkartScraper,
@@ -47,15 +58,20 @@ __all__ = [
     "build_scrapers",
     "CeXIndiaScraper",
     "CeXUKScraper",
+    "CeXIrelandScraper",
     "GameLootScraper",
     "GameNationScraper",
     "DacbyScraper",
     "HGWorldScraper",
     "ConsoleGarageScraper",
     "GEXScraper",
+    "RarewavesUKScraper",
+    "TheGameCollectionUKScraper",
+    "CashConvertersUKScraper",
     "TradezoneSGScraper",
+    "ToyOrGameSGScraper",
+    "ShopitreeSGScraper",
     "QisahnSGScraper",
-    "CarousellSGScraper",
     "AmazonInScraper",
     "FlipkartScraper",
     "Mx2GamesScraper",

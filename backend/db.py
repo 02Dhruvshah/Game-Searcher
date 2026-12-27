@@ -334,6 +334,12 @@ class PriceDatabase:
                        OR url LIKE '%gaming-desktop-pc%'
                        OR url LIKE '%desktop-pc%'
                        OR url LIKE '%limited-edition-ps4%'
+                       OR lower(title) LIKE '%buy back%'
+                       OR lower(title) LIKE '%buyback%'
+                       OR lower(title) LIKE '%(sell)%'
+                       OR lower(title) LIKE '%sell to us%'
+                       OR lower(title) LIKE '%trade-in%'
+                       OR lower(title) LIKE '%trade in%'
                        OR (store_id IN ('amazon_in', 'flipkart') AND (
                               price_inr < 250
                            OR lower(title) LIKE '%book%'

@@ -313,6 +313,8 @@ def is_non_game_product(title: str, url: str = "", category: str = "", check_dvd
         kw_clean = kw.strip()
         if re.search(rf"\b{re.escape(kw_clean)}\b", low):
             return True
+    if re.search(r"\b(?:buy\s*back|buyback|sell\s+to\s+us|trade[\s-]*in)\b|\(\s*sell\s*\)", low):
+        return True
     if check_dvd and re.search(r"\bdvd\b", low):
         return True
     if "(no game)" in low or re.search(r"(?:^|\W)no\s+game(?:\W|$)", low):

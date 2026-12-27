@@ -21,7 +21,16 @@
     ],
     "relevance_tier": 28,
     "search_query": null,
-    "ps5_upgrade": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "Locked 60 FPS",
+      "HDR"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA07670_00-KNACK20000000000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -46,7 +55,16 @@
     ],
     "relevance_tier": 4,
     "search_query": null,
-    "ps5_upgrade": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "Locked 60 FPS",
+      "HDR"
+    ],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -69,7 +87,15 @@
     ],
     "relevance_tier": 26,
     "search_query": null,
-    "ps5_upgrade": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "Locked 60 FPS"
+    ],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -95,7 +121,15 @@
     ],
     "relevance_tier": 30,
     "search_query": null,
-    "ps5_upgrade": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "Locked 60 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA01113_00-GRAVITYRUSHHDEU1",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -121,7 +155,15 @@
     ],
     "relevance_tier": 30,
     "search_query": null,
-    "ps5_upgrade": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
+    "ps5_perf": "bc_30",
+    "ps5_features": [
+      "Locked 30 FPS"
+    ],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -143,7 +185,15 @@
     ],
     "relevance_tier": 30,
     "search_query": null,
-    "ps5_upgrade": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "Locked 60 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA12982_00-MEDIEVILHD000001",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -166,7 +216,15 @@
     ],
     "relevance_tier": 30,
     "search_query": null,
-    "ps5_upgrade": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
+    "ps5_perf": "bc_30",
+    "ps5_features": [
+      "Locked 30 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA11875_00-CONCRETEGENIE000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -188,7 +246,15 @@
     ],
     "relevance_tier": 30,
     "search_query": null,
-    "ps5_upgrade": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "Locked 60 FPS"
+    ],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -213,7 +279,16 @@
     ],
     "relevance_tier": 30,
     "search_query": null,
-    "ps5_upgrade": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "60 FPS",
+      "Locked 60 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA04301_00-DREAMS0000000000",
+    "psn_concept_id": "10019666",
     "target_price_inr": null
   },
   {
@@ -235,7 +310,17 @@
     ],
     "relevance_tier": 30,
     "search_query": null,
-    "ps5_upgrade": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "Locked 60 FPS",
+      "Native 4K",
+      "HDR"
+    ],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -259,7 +344,16 @@
     ],
     "relevance_tier": 4,
     "search_query": null,
-    "ps5_upgrade": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "Locked 60 FPS",
+      "HDR"
+    ],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -283,6 +377,12 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "paid",
+    "ps5_upgrade_price_inr": 1000,
+    "ps5_upgrade_note": "Paid PS5 Standard Edition upgrade (₹1,000)",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -309,6 +409,16 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "paid",
+    "ps5_upgrade_price_inr": 2497,
+    "ps5_upgrade_note": "Paid PS5 Director's Cut upgrade from base PS4 (₹2,497)",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "60 FPS",
+      "HDR",
+      "DualSense"
+    ],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -337,6 +447,16 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "paid",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "Paid PS5 upgrade available on PlayStation Store",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "60 FPS",
+      "HDR",
+      "DualSense"
+    ],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -365,6 +485,15 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "paid",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "Paid PS5 Remastered upgrade available on PlayStation Store",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "60 FPS",
+      "HDR"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA10211_00-HRZCE00000000000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -395,6 +524,15 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "paid",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "Paid PS5 Remastered upgrade available on PlayStation Store",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "60 FPS",
+      "HDR"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA10211_00-HRZCE00000000000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -422,6 +560,12 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-PPSA13427_00-HORIZONREMASTER1",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -448,6 +592,12 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "free",
+    "ps5_upgrade_price_inr": 0,
+    "ps5_upgrade_note": "Free PS5 digital upgrade via disc",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA24705_00-FORBIDDENWESTPS4",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -478,6 +628,18 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "60 FPS",
+      "Locked 30 FPS",
+      "Locked 60 FPS",
+      "Native 4K",
+      "HDR"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA00556_00-THELASTOFUS00000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -509,6 +671,12 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -536,6 +704,12 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA10249_00-THELASTOFUSPART2",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -567,6 +741,17 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "paid",
+    "ps5_upgrade_price_inr": 500,
+    "ps5_upgrade_note": "Paid Legacy of Thieves PS5 upgrade (₹500)",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "Locked 30 FPS",
+      "Locked 60 FPS",
+      "HDR",
+      "DualSense"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA00917_00-U4UTLLBUNDLE0000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -597,6 +782,17 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "paid",
+    "ps5_upgrade_price_inr": 500,
+    "ps5_upgrade_note": "Paid Legacy of Thieves PS5 upgrade (₹500)",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "Locked 30 FPS",
+      "Locked 60 FPS",
+      "HDR",
+      "DualSense"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA00917_00-U4UTLLBUNDLE0000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -625,6 +821,12 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-PPSA05684_00-UNCHARTED4R00000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -656,7 +858,17 @@
     ],
     "relevance_tier": 1,
     "search_query": null,
-    "ps5_upgrade": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "60 FPS PS5 BC patch on PS4 disc (no native PS5 SKU)",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "Locked 60 FPS",
+      "Locked 30 FPS",
+      "HDR"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA07410_00-0000000GODOFWARN",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -683,6 +895,12 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "paid",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "Paid PS5 Standard upgrade available on PlayStation Store",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA34386_00-GOWRAGNAROK00000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -709,6 +927,15 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "paid",
+    "ps5_upgrade_price_inr": 500,
+    "ps5_upgrade_note": "Paid PS5 Remastered upgrade (₹500)",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "60 FPS",
+      "HDR"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA09175_00-DAYSGONECOMPLETE",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -737,6 +964,16 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "paid",
+    "ps5_upgrade_price_inr": 500,
+    "ps5_upgrade_note": "Paid PS5 Director's Cut upgrade (₹500)",
+    "ps5_perf": "bc_30",
+    "ps5_features": [
+      "Locked 30 FPS",
+      "HDR",
+      "DualSense"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA12605_00-DEATHSTRAND00001",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -766,6 +1003,12 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-PPSA01968_00-DEATHSTRANDINGEU",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -796,6 +1039,12 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "free",
+    "ps5_upgrade_price_inr": 0,
+    "ps5_upgrade_note": "Free PS5 digital upgrade via disc",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-PPSA01417_00-MARVELSSMMDDE000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -825,6 +1074,12 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-PPSA08338_00-MARVELSPIDERMAN2",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -847,6 +1102,12 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-PPSA01285_00-RETURNALGAME0001",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -872,6 +1133,12 @@
     "relevance_tier": 4,
     "search_query": null,
     "ps5_upgrade": "free",
+    "ps5_upgrade_price_inr": 0,
+    "ps5_upgrade_note": "Free PS5 digital upgrade via disc",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-PPSA01288_00-SACKBOYADVENTURE",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -896,6 +1163,12 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-PPSA21567_00-0000000000000000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -922,6 +1195,12 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -947,6 +1226,12 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-PPSA01474_00-RATCHETCLANKRIFT",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -972,6 +1257,15 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "ps5_issues",
+    "ps5_features": [
+      "60 FPS",
+      "PS5 Issues"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA00194_00-UNTILDAWN0000001",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -999,7 +1293,13 @@
     ],
     "relevance_tier": 4,
     "search_query": "Heavy Rain Beyond Two Souls",
-    "ps5_upgrade": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1027,6 +1327,12 @@
     "relevance_tier": 5,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1055,7 +1361,15 @@
     ],
     "relevance_tier": 5,
     "search_query": null,
-    "ps5_upgrade": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
+    "ps5_perf": "bc_30",
+    "ps5_features": [
+      "Locked 30 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1003-CUSA02230_00-DISHONOREDGAMEUK",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1082,7 +1396,15 @@
     ],
     "relevance_tier": 5,
     "search_query": null,
-    "ps5_upgrade": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
+    "ps5_perf": "bc_30",
+    "ps5_features": [
+      "30 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1003-CUSA03604_00-DISHONOREDTWOPS4",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1109,7 +1431,15 @@
     ],
     "relevance_tier": 5,
     "search_query": null,
-    "ps5_upgrade": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
+    "ps5_perf": "bc_30",
+    "ps5_features": [
+      "Locked 30 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1003-CUSA08781_00-BLKHRT0000000000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1134,7 +1464,16 @@
     ],
     "relevance_tier": 5,
     "search_query": null,
-    "ps5_upgrade": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
+    "ps5_perf": "ps5_issues",
+    "ps5_features": [
+      "Locked 30 FPS",
+      "PS5 Issues"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1003-CUSA06559_00-PREYPS4FULLGAME1",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1163,7 +1502,13 @@
     ],
     "relevance_tier": 5,
     "search_query": null,
-    "ps5_upgrade": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1018-CUSA04607_00-RETURNTOARKHAM00",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1192,7 +1537,13 @@
     ],
     "relevance_tier": 5,
     "search_query": null,
-    "ps5_upgrade": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1018-CUSA00135_00-ARKHAMCOLLECTION",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1223,6 +1574,15 @@
     "relevance_tier": 5,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_30",
+    "ps5_features": [
+      "Locked 30 FPS",
+      "Native 4K"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0001-CUSA11560_00-AC3GAMEPS4000001",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1249,6 +1609,15 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "60 FPS",
+      "HDR"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0001-CUSA05625_00-GAMEACEMPIRE0000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1275,6 +1644,16 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "free",
+    "ps5_upgrade_price_inr": 0,
+    "ps5_upgrade_note": "Free PS5 digital upgrade via disc",
+    "ps5_perf": "bc_30",
+    "ps5_features": [
+      "Locked 30 FPS",
+      "HDR",
+      "DualSense"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0001-PPSA01490_00-GAME000000000000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1300,7 +1679,13 @@
     ],
     "relevance_tier": 5,
     "search_query": null,
-    "ps5_upgrade": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1327,6 +1712,12 @@
     "relevance_tier": 5,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP4062-PPSA40654_00-METRORDXGEN9BDLE",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1353,6 +1744,12 @@
     "relevance_tier": 5,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1385,6 +1782,14 @@
     "relevance_tier": 5,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "Locked 60 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0082-CUSA00109_00-000000TOMBRAIDER",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1416,6 +1821,15 @@
     "relevance_tier": 5,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "Locked 30 FPS",
+      "60 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0082-CUSA05716_00-RISEOFTOMBRAIDER",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1446,6 +1860,16 @@
     "relevance_tier": 5,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "60 FPS",
+      "Locked 60 FPS",
+      "HDR"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0082-CUSA10872_00-DEFINITIVE00SIEE",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1474,6 +1898,12 @@
     "relevance_tier": 5,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1875-PPSA16902_00-TOMBRAIDER123224",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1500,6 +1930,12 @@
     "relevance_tier": 5,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1530,6 +1966,16 @@
     "relevance_tier": 5,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "Locked 60 FPS",
+      "Native 4K",
+      "HDR"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1001-CUSA01446_00-BORDERLANDSHDCOL",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1560,6 +2006,12 @@
     "relevance_tier": 5,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1586,6 +2038,12 @@
     "relevance_tier": 5,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0082-CUSA12025_00-KINGDOMHEARTSALL",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1612,7 +2070,13 @@
     ],
     "relevance_tier": 5,
     "search_query": null,
-    "ps5_upgrade": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1001-CUSA03617_00-MAFIATRILOGYDEFI",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1636,6 +2100,14 @@
     "relevance_tier": 5,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_30",
+    "ps5_features": [
+      "Locked 30 FPS"
+    ],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1664,6 +2136,15 @@
     "relevance_tier": 5,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_30",
+    "ps5_features": [
+      "Locked 30 FPS",
+      "HDR"
+    ],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1686,6 +2167,12 @@
     "relevance_tier": 4,
     "search_query": null,
     "ps5_upgrade": "free",
+    "ps5_upgrade_price_inr": 0,
+    "ps5_upgrade_note": "Free PS5 digital upgrade via disc",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP2566-PPSA03001_00-4693207696815642",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1709,6 +2196,12 @@
     "relevance_tier": 12,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1736,6 +2229,17 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "free",
+    "ps5_upgrade_price_inr": 0,
+    "ps5_upgrade_note": "Free PS5 next-gen upgrade via disc",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "Locked 60 FPS",
+      "HDR",
+      "DualSense",
+      "Ray tracing"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0102-PPSA04289_00-BH2R000000000001",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1761,6 +2265,18 @@
     "relevance_tier": 4,
     "search_query": null,
     "ps5_upgrade": "free",
+    "ps5_upgrade_price_inr": 0,
+    "ps5_upgrade_note": "Free PS5 next-gen upgrade via disc",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "Locked 60 FPS",
+      "60 FPS",
+      "HDR",
+      "DualSense",
+      "Ray tracing"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0102-PPSA03953_00-BH3ROFF000000001",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1784,6 +2300,14 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "free",
+    "ps5_upgrade_price_inr": 0,
+    "ps5_upgrade_note": "Free PS5 digital upgrade via disc",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "Locked 60 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0102-PPSA07412_00-RE4RMAINGAME0000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1808,6 +2332,14 @@
     "relevance_tier": 4,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "60 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0102-CUSA04284_00-RE5HDPS400000000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1832,6 +2364,14 @@
     "relevance_tier": 4,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "Locked 60 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0102-CUSA03840_00-BH6HDPS400000000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1858,6 +2398,12 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "free",
+    "ps5_upgrade_price_inr": 0,
+    "ps5_upgrade_note": "Free PS5 digital upgrade via disc",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0102-PPSA01557_00-VILLAGEFULLGAMEX",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1884,6 +2430,14 @@
     "relevance_tier": 24,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "60 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0177-CUSA12781_00-HOKUTOGOTOGB0000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1910,6 +2464,15 @@
     "relevance_tier": 22,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "Locked 60 FPS",
+      "Native 4K"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0177-CUSA19620_00-BSTUBCUSA1962000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1933,6 +2496,14 @@
     "relevance_tier": 22,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "Locked 60 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1063-CUSA05262_00-ODINSPHERELE0000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1959,6 +2530,15 @@
     "relevance_tier": 22,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "Locked 60 FPS",
+      "Native 4K"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP2475-CUSA10487_00-DRAGONSCROWNPRO1",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -1983,6 +2563,14 @@
     "relevance_tier": 24,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_30",
+    "ps5_features": [
+      "Locked 30 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0177-CUSA16429_00-SAKURAWARS000000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2007,6 +2595,14 @@
     "relevance_tier": 29,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "Locked 60 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA00951_00-SHADOWOFBEAST0EU",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2034,6 +2630,14 @@
     "relevance_tier": 29,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_30",
+    "ps5_features": [
+      "Locked 30 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA00062_00-ALIENATIONGAMEEU",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2059,6 +2663,15 @@
     "relevance_tier": 29,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "Locked 60 FPS",
+      "HDR"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA02475_00-MATTERFALLEU0001",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2085,6 +2698,14 @@
     "relevance_tier": 22,
     "search_query": "Castlevania Requiem",
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "60 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0101-CUSA13590_00-CASTLEVANIA00001",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2112,6 +2733,12 @@
     "relevance_tier": 29,
     "search_query": "Witch and the Hundred Knight",
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1063-CUSA02815_00-TWATHKREVIVAL100",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2138,6 +2765,12 @@
     "relevance_tier": 5,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-PPSA02486_00-NIOHCECOLPS50000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2164,6 +2797,14 @@
     "relevance_tier": 4,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_30",
+    "ps5_features": [
+      "Locked 30 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0001-CUSA04294_00-WD2FULLGAME00000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2192,6 +2833,14 @@
     "relevance_tier": 5,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "Locked 60 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0101-CUSA05597_00-MAINGAME00000000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2221,6 +2870,12 @@
     "relevance_tier": 4,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0101-CUSA00211_00-MAINGAME00000000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2251,6 +2906,12 @@
     "relevance_tier": 4,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0101-CUSA01154_00-MAINGAME00000000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2279,6 +2940,14 @@
     "relevance_tier": 4,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_30",
+    "ps5_features": [
+      "30 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP4062-PPSA28731_00-0405812491993057",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2303,6 +2972,12 @@
     "relevance_tier": 5,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP4467-CUSA06633_00-1568850872166025",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2331,6 +3006,16 @@
     "relevance_tier": 4,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_30",
+    "ps5_features": [
+      "30 FPS",
+      "HDR",
+      "DualSense"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP4133-CUSA10812_00-APLAGUETALEGAME0",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2358,6 +3043,12 @@
     "relevance_tier": 4,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP4133-PPSA02785_00-APLAGUEOUTBURST0",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2390,6 +3081,17 @@
     "relevance_tier": 4,
     "search_query": "Final Fantasy XV",
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "30 FPS",
+      "60 FPS",
+      "Locked 30 FPS",
+      "HDR"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0082-CUSA01615_00-FFXVROYALEDITION",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2418,6 +3120,12 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "free",
+    "ps5_upgrade_price_inr": 0,
+    "ps5_upgrade_note": "Free PS5 Intergrade digital upgrade (excludes Intermission DLC)",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0082-CUSA07187_00-FFVIIREMAKE00000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2446,6 +3154,12 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0082-PPSA08668_00-0783148264580163",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2471,6 +3185,12 @@
     "relevance_tier": 5,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP4291-CUSA18671_00-CRYSISTRILOGYYYY",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2493,7 +3213,13 @@
     ],
     "relevance_tier": 5,
     "search_query": null,
-    "ps5_upgrade": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "PS4 backwards compatible 60 FPS (no native PS5 SKU)",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2520,6 +3246,12 @@
     "relevance_tier": 5,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1018-CUSA08476_00-LEGOMARVELCOL000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2545,6 +3277,14 @@
     "relevance_tier": 5,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "Locked 60 FPS"
+    ],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2570,6 +3310,14 @@
     "relevance_tier": 5,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "Locked 60 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA02172_00-JOURNEYCOLHD0001",
+    "psn_concept_id": "10020235",
     "target_price_inr": null
   },
   {
@@ -2599,6 +3347,14 @@
     "relevance_tier": 1,
     "search_query": "NieR Automata",
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "60 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0082-CUSA04480_00-GOTYORHADIGITAL0",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2628,6 +3384,15 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_30",
+    "ps5_features": [
+      "Locked 30 FPS",
+      "Native 4K"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0177-CUSA17419_00-PERSONA5RULTIMAT",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2652,6 +3417,12 @@
     "relevance_tier": 4,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1003-PPSA01670_00-DEATHLOOP0000000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2675,6 +3446,12 @@
     "relevance_tier": 4,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2703,6 +3480,14 @@
     "relevance_tier": 4,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_30",
+    "ps5_features": [
+      "Locked 30 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0001-CUSA01395_00-WATCHDOGSGOTY001",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2732,7 +3517,15 @@
     ],
     "relevance_tier": 3,
     "search_query": null,
-    "ps5_upgrade": "",
+    "ps5_upgrade": "none",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
+    "ps5_perf": "bc_30",
+    "ps5_features": [
+      "Locked 30 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1018-CUSA00135_00-BAKPREORDER00001",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2765,6 +3558,12 @@
     "relevance_tier": 3,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0001-CUSA00009_00-AC4GAMEPS4000001",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2791,6 +3590,12 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0001-PPSA20397_00-GAME000000000000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2816,6 +3621,12 @@
     "relevance_tier": 4,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1003-PPSA01670_00-GWTOKYODEATHLOOP",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2846,6 +3657,12 @@
     "relevance_tier": 2,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1004-PPSA01721_00-GTAVCROSSGENBUND",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2871,6 +3688,12 @@
     "relevance_tier": 3,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP4321-PPSA03641_00-0026114790873430",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2900,6 +3723,12 @@
     "relevance_tier": 3,
     "search_query": null,
     "ps5_upgrade": "free",
+    "ps5_upgrade_price_inr": 0,
+    "ps5_upgrade_note": "Free PS5 digital upgrade via disc",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2929,6 +3758,12 @@
     "relevance_tier": 3,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2955,6 +3790,12 @@
     "relevance_tier": 2,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP3969-PPSA01769_00-0000000000000WOA",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -2984,6 +3825,12 @@
     "relevance_tier": 4,
     "search_query": null,
     "ps5_upgrade": "free",
+    "ps5_upgrade_price_inr": 0,
+    "ps5_upgrade_note": "Free PS5 digital upgrade via disc",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3013,6 +3860,12 @@
     "relevance_tier": 4,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3041,6 +3894,12 @@
     "relevance_tier": 6,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3070,6 +3929,12 @@
     "relevance_tier": 5,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1018-CUSA08476_00-LEGOMARVELSH2001",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3097,6 +3962,12 @@
     "relevance_tier": 5,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1018-CUSA08476_00-LEGOMARVELSH2001",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3126,6 +3997,12 @@
     "relevance_tier": 6,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1018-CUSA02122_00-LEGOMARVELAVENGE",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3152,6 +4029,12 @@
     "relevance_tier": 5,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1018-CUSA00579_00-PREMIUMEDITION00",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3179,6 +4062,14 @@
     "relevance_tier": 5,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_30",
+    "ps5_features": [
+      "Locked 30 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1018-CUSA11550_00-LEGODCVILLAINS00",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3203,6 +4094,12 @@
     "relevance_tier": 6,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1018-CUSA01519_00-LEGOJW0000000001",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3230,6 +4127,12 @@
     "relevance_tier": 6,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3257,6 +4160,12 @@
     "relevance_tier": 6,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1018-CUSA07744_00-LEGONINJAGOMOVIE",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3281,6 +4190,14 @@
     "relevance_tier": 7,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_30",
+    "ps5_features": [
+      "Locked 30 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1018-CUSA06262_00-LEGOWORLDS000001",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3305,6 +4222,12 @@
     "relevance_tier": 7,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1018-CUSA00355_00-LEGOHOBBIT000000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3333,6 +4256,12 @@
     "relevance_tier": 6,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1018-CUSA00563_00-LEGOMOVIE0000000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3359,6 +4288,14 @@
     "relevance_tier": 6,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_30",
+    "ps5_features": [
+      "Locked 30 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1018-CUSA13509_00-THELEGOMOVIE2019",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3384,6 +4321,12 @@
     "relevance_tier": 5,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP1018-CUSA06511_00-LEGOCITYUNDERCOV",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3409,6 +4352,12 @@
     "relevance_tier": 3,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-PPSA14632_00-LEGOHZNADVENTURE",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3435,6 +4384,12 @@
     "relevance_tier": 1,
     "search_query": "Death Stranding 2",
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/JP9000-PPSA02015_00-DS2OTB0000000001",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3464,6 +4419,12 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3487,6 +4448,12 @@
     "relevance_tier": 2,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-PPSA07631_00-SAROS00000000000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3516,6 +4483,12 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/UP9000-PPSA03671_00-MARVELSWOLVERINE",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3539,6 +4512,12 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-PPSA13197_00-STELLARBLADE0000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3563,6 +4542,12 @@
     "relevance_tier": 2,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-PPSA04540_00-RONINFULLGAME001",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3592,6 +4577,12 @@
     "relevance_tier": 2,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-PPSA15421_00-FULLGAME00000001",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3621,6 +4612,12 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-PPSA08330_00-GOWRAGNAROK00000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3648,6 +4645,12 @@
     "relevance_tier": 2,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3675,6 +4678,12 @@
     "relevance_tier": 3,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-PPSA01288_00-SACKBOYADVENTURE",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3700,6 +4709,12 @@
     "relevance_tier": 2,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3729,6 +4744,12 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3757,6 +4778,16 @@
     "relevance_tier": 4,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_60",
+    "ps5_features": [
+      "60 FPS",
+      "Locked 30 FPS",
+      "Unpatch Available"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0001-CUSA00605_00-AC5GAMEPS4000001",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3786,6 +4817,14 @@
     "relevance_tier": 4,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_30",
+    "ps5_features": [
+      "Locked 30 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0001-CUSA10123_00-ACRGAMEPS4000001",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3815,6 +4854,12 @@
     "relevance_tier": 6,
     "search_query": "Assassin's Creed Chronicles",
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3843,6 +4888,12 @@
     "relevance_tier": 3,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0001-PPSA01490_00-GAME000000000000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3868,6 +4919,12 @@
     "relevance_tier": 3,
     "search_query": null,
     "ps5_upgrade": "free",
+    "ps5_upgrade_price_inr": 0,
+    "ps5_upgrade_note": "Free PS5 digital upgrade via disc",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0001-PPSA07231_00-EDITIONSTANDARD0",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3893,6 +4950,12 @@
     "relevance_tier": 3,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0001-PPSA07231_00-EDITIONSTANDARD0",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3924,6 +4987,12 @@
     "relevance_tier": 12,
     "search_query": "AC Origins Odyssey",
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3951,6 +5020,12 @@
     "relevance_tier": 6,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -3977,6 +5052,12 @@
     "relevance_tier": 6,
     "search_query": "Unravel Yarny",
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0006-CUSA10416_00-UNRAVELYARNYBNDL",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -4007,6 +5088,14 @@
     "relevance_tier": 7,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "bc_30",
+    "ps5_features": [
+      "Locked 30 FPS"
+    ],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0177-CUSA08355_00-SHENMUE12BUNDLE0",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -4033,6 +5122,12 @@
     "relevance_tier": 5,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -4063,6 +5158,12 @@
     "relevance_tier": 6,
     "search_query": "Wolfenstein Two Pack",
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -4089,6 +5190,12 @@
     "relevance_tier": 6,
     "search_query": "Walking Dead Telltale Definitive",
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP2770-CUSA16506_00-TWDTDS0000000000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -4117,6 +5224,12 @@
     "relevance_tier": 5,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0102-CUSA09263_00-DMCHDC0000000000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -4145,6 +5258,12 @@
     "relevance_tier": 4,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": null,
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -4174,6 +5293,12 @@
     "relevance_tier": 1,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0700-PPSA04609_00-ELDENRING0000000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -4200,6 +5325,12 @@
     "relevance_tier": 4,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP4133-PPSA30601_00-RESONANCEAPLAGUE",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -4225,6 +5356,12 @@
     "relevance_tier": 3,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP4108-PPSA32785_00-NIOH300000000000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -4251,6 +5388,12 @@
     "relevance_tier": 4,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP4108-PPSA08773_00-WOLONG0000000000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -4281,6 +5424,12 @@
     "relevance_tier": 5,
     "search_query": "NieR Replicant",
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0082-CUSA18742_00-0000000000000000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -4308,6 +5457,12 @@
     "relevance_tier": 12,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP2333-PPSA09865_00-NEONWHITESIEE000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -4335,6 +5490,12 @@
     "relevance_tier": 3,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0177-PPSA05110_00-P5RGAME000000000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -4360,6 +5521,12 @@
     "relevance_tier": 3,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0177-PPSA10873_00-APPLICATION00000",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -4385,6 +5552,12 @@
     "relevance_tier": 2,
     "search_query": null,
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0177-PPSA20799_00-METAPHOREU000001",
+    "psn_concept_id": null,
     "target_price_inr": null
   },
   {
@@ -4413,6 +5586,12 @@
     "relevance_tier": 5,
     "search_query": "Shin Megami Tensei V",
     "ps5_upgrade": "",
+    "ps5_upgrade_price_inr": null,
+    "ps5_upgrade_note": "",
+    "ps5_perf": "native_ps5",
+    "ps5_features": [],
+    "psn_in_url": "https://store.playstation.com/en-in/product/EP0177-PPSA15717_00-SMTVDXEU00000000",
+    "psn_concept_id": null,
     "target_price_inr": null
   }
 ]

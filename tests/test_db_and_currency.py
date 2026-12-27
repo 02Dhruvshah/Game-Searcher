@@ -56,11 +56,18 @@ def test_db_all_time_low_ignores_out_of_stock(tmp_path: Path):
 
 
 def test_currency_fallback_and_cache(tmp_path: Path):
+    from backend.config import FALLBACK_FX_RATES
+
+    assert "EUR" in FALLBACK_FX_RATES and FALLBACK_FX_RATES["EUR"] > 0
+
     db = PriceDatabase(db_path=tmp_path / "fx.db")
     db.save_fx_rate("GBP", 112.0, "test")
+    db.save_fx_rate("EUR", 94.0, "test")
     db.save_fx_rate("SGD", 65.0, "test")
 
     conv = CurrencyConverter(db)
-    assert conv.to_inr(10.0, "GBP", {"GBP": 112.0, "SGD": 65.0}) == 1120.0
-    assert conv.to_inr(10.0, "SGD", {"GBP": 112.0, "SGD": 65.0}) == 650.0
+    rates = {"GBP": 112.0, "EUR": 94.0, "SGD": 65.0}
+    assert conv.to_inr(10.0, "GBP", rates) == 1120.0
+    assert conv.to_inr(10.0, "EUR", rates) == 940.0
+    assert conv.to_inr(10.0, "SGD", rates) == 650.0
     assert conv.to_inr(500.0, "INR") == 500.0

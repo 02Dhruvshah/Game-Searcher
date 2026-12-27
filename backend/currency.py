@@ -10,7 +10,9 @@ from .db import PriceDatabase
 
 
 class CurrencyConverter:
-    """Fetches and caches daily GBP and SGD -> INR rates with safe fallback."""
+    """Fetches and caches daily GBP, EUR, and SGD -> INR rates with safe fallback."""
+
+    TRACKED_CURRENCIES = ("GBP", "EUR", "SGD")
 
     def __init__(self, db: PriceDatabase) -> None:
         self.db = db
@@ -29,7 +31,7 @@ class CurrencyConverter:
         rates = dict(FALLBACK_FX_RATES)
         need_fetch = force_refresh
 
-        for cur in ("GBP", "SGD"):
+        for cur in self.TRACKED_CURRENCIES:
             cached = self.db.get_fx_rate(cur)
             if cached:
                 rate, _src, updated_at = cached
@@ -53,10 +55,10 @@ class CurrencyConverter:
         """Try open.er-api.com first, then api.frankfurter.dev, falling back gracefully."""
         urls = [
             ("er-api", "https://open.er-api.com/v6/latest/INR"),
-            ("frankfurter", "https://api.frankfurter.dev/v1/latest?base=INR&symbols=GBP,SGD"),
+            ("frankfurter", "https://api.frankfurter.dev/v1/latest?base=INR&symbols=GBP,EUR,SGD"),
         ]
         async with httpx.AsyncClient(timeout=8.0, follow_redirects=True) as client:
-            for kind, url in urls:
+            for _kind, url in urls:
                 try:
                     resp = await client.get(url)
                     if resp.status_code != 200:
@@ -64,11 +66,11 @@ class CurrencyConverter:
                     data = resp.json()
                     rates_obj = data.get("rates") or {}
                     out: Dict[str, float] = {}
-                    for cur in ("GBP", "SGD"):
+                    for cur in self.TRACKED_CURRENCIES:
                         per_inr = rates_obj.get(cur)
                         if per_inr and float(per_inr) > 0:
                             out[cur] = round(1.0 / float(per_inr), 4)
-                    if "GBP" in out and "SGD" in out:
+                    if all(c in out for c in self.TRACKED_CURRENCIES):
                         return out
                 except Exception:
                     continue

@@ -14,7 +14,7 @@ from typing import Any, Dict, List, Optional
 from urllib.parse import quote, urlencode
 
 import httpx
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Body, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -27,12 +27,13 @@ from .config import (
     FRONTEND_DIR,
     PURCHASED_PATH,
     STORE_METADATA,
+    STORE_PREFS_PATH,
     WISHLIST_PATH,
 )
 from .currency import CurrencyConverter
 from .db import PriceDatabase, utc_now_iso
 from .insights import generate_smart_insights
-from .matcher import normalize_title_for_dedupe, strip_accents
+from .matcher import is_non_game_product, normalize_title_for_dedupe, strip_accents
 from .models import (
     Platform,
     PurchaseCreateRequest,
@@ -182,14 +183,58 @@ app.add_middleware(
 
 @app.get("/api/health")
 async def get_health() -> Dict[str, Any]:
+    from .export_snapshot import load_store_prefs
+
     fx_rates = await currency_svc.get_rates()
     return {
         "status": "ok",
         "fx_rates": fx_rates,
         "stores": STORE_METADATA,
+        "store_prefs": load_store_prefs(STORE_PREFS_PATH),
         "store_health": db.get_store_health(),
         "wishlist_count": len(load_wishlist()),
     }
+
+
+@app.get("/api/store-prefs")
+async def get_store_prefs() -> Dict[str, Any]:
+    from .export_snapshot import load_store_prefs
+
+    return {"stores": load_store_prefs(STORE_PREFS_PATH)}
+
+
+@app.put("/api/store-prefs")
+async def update_store_prefs(payload: Dict[str, Any] = Body(...)) -> Dict[str, Any]:
+    """Persist per-store enabled_in_scrape / enabled_in_ui preferences to data/store_prefs.json."""
+    from .export_snapshot import load_store_prefs
+
+    current = load_store_prefs(STORE_PREFS_PATH)
+    incoming_list = payload.get("stores") if isinstance(payload, dict) else None
+    incoming_ui_map = payload.get("enabled_in_ui") if isinstance(payload, dict) else None
+    incoming_scrape_map = payload.get("enabled_in_scrape") if isinstance(payload, dict) else None
+
+    if isinstance(incoming_list, list):
+        by_id = {str(item.get("store_id")): item for item in incoming_list if isinstance(item, dict) and item.get("store_id")}
+        for s in current:
+            upd = by_id.get(s["store_id"])
+            if upd:
+                if "enabled_in_ui" in upd:
+                    s["enabled_in_ui"] = bool(upd["enabled_in_ui"])
+                if "enabled_in_scrape" in upd:
+                    s["enabled_in_scrape"] = bool(upd["enabled_in_scrape"])
+    elif isinstance(incoming_ui_map, dict) or isinstance(incoming_scrape_map, dict):
+        for s in current:
+            sid = s["store_id"]
+            if isinstance(incoming_ui_map, dict) and sid in incoming_ui_map:
+                s["enabled_in_ui"] = bool(incoming_ui_map[sid])
+            if isinstance(incoming_scrape_map, dict) and sid in incoming_scrape_map:
+                s["enabled_in_scrape"] = bool(incoming_scrape_map[sid])
+    else:
+        raise HTTPException(status_code=422, detail="Expected stores list or enabled_in_ui/enabled_in_scrape map")
+
+    STORE_PREFS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    STORE_PREFS_PATH.write_text(json.dumps({"version": 1, "stores": current}, indent=2) + "\n", encoding="utf-8")
+    return {"version": 1, "stores": current}
 
 
 @app.get("/api/purchased")
@@ -271,6 +316,15 @@ async def add_purchased_item(req: PurchaseCreateRequest) -> Dict[str, Any]:
             "in_personal_wishlist": wish_match.in_personal_wishlist if wish_match else True,
             "presets": wish_match.presets if wish_match else [],
             "relevance_tier": wish_match.relevance_tier if wish_match else 10,
+            "search_query": wish_match.search_query if wish_match else None,
+            "ps5_upgrade": wish_match.ps5_upgrade if wish_match else "",
+            "ps5_upgrade_price_inr": wish_match.ps5_upgrade_price_inr if wish_match else None,
+            "ps5_upgrade_note": wish_match.ps5_upgrade_note if wish_match else "",
+            "ps5_perf": wish_match.ps5_perf if wish_match else "",
+            "ps5_features": wish_match.ps5_features if wish_match else [],
+            "psn_in_url": wish_match.psn_in_url if wish_match else None,
+            "psn_concept_id": wish_match.psn_concept_id if wish_match else None,
+            "target_price_inr": wish_match.target_price_inr if wish_match else None,
         }
         record = _normalize_purchased_record(raw_record)
 
@@ -376,6 +430,12 @@ async def remove_purchased_item(purchased_id: str) -> Dict[str, Any]:
                 relevance_tier=int(target.get("relevance_tier") or 10),
                 search_query=target.get("search_query"),
                 ps5_upgrade=str(target.get("ps5_upgrade") or ""),
+                ps5_upgrade_price_inr=target.get("ps5_upgrade_price_inr"),
+                ps5_upgrade_note=str(target.get("ps5_upgrade_note") or ""),
+                ps5_perf=str(target.get("ps5_perf") or ""),
+                ps5_features=list(target.get("ps5_features") or []),
+                psn_in_url=target.get("psn_in_url"),
+                psn_concept_id=target.get("psn_concept_id"),
                 target_price_inr=target.get("target_price_inr"),
             )
             entries.append(restored)
@@ -469,10 +529,11 @@ async def quick_search(
         query=q.strip(),
         platform=platform,
         fx_rates=fx_rates,
-        best_in=_pick_best(in_stock_items, region="IN", condition="used") or _pick_best(in_stock_items, region="IN"),
-        best_uk=_pick_best(in_stock_items, region="UK", condition="used") or _pick_best(in_stock_items, region="UK"),
-        best_sg=_pick_best(in_stock_items, region="SG", condition="used") or _pick_best(in_stock_items, region="SG"),
-        best_overall=_pick_best(in_stock_items, condition="used") or _pick_best(in_stock_items),
+        best_in=_pick_best(in_stock_items, region="IN"),
+        best_uk=_pick_best(in_stock_items, region="UK"),
+        best_ie=_pick_best(in_stock_items, region="IE"),
+        best_sg=_pick_best(in_stock_items, region="SG"),
+        best_overall=_pick_best(in_stock_items),
         best_ps4=_pick_best(in_stock_items, platform="PS4"),
         best_ps5=_pick_best(in_stock_items, platform="PS5"),
         best_new=_pick_best(in_stock_items, condition="new"),
@@ -484,6 +545,8 @@ async def quick_search(
 
 @app.get("/api/wishlist")
 async def get_wishlist_dashboard(platform: Optional[Platform] = Query(None)) -> Dict[str, Any]:
+    from .export_snapshot import DEFAULT_OUTPUT_PATH, load_previous_psn_offers, load_store_prefs
+
     entries = load_wishlist()
     if platform:
         entries = [e for e in entries if e.platform == platform]
@@ -491,24 +554,32 @@ async def get_wishlist_dashboard(platform: Optional[Platform] = Query(None)) -> 
     latest_grouped = db.get_all_latest_grouped()
     atl_used = db.get_all_time_lows(condition=None)
     fx_rates = await currency_svc.get_rates()
+    psn_cache = load_previous_psn_offers(DEFAULT_OUTPUT_PATH)
+    store_prefs = load_store_prefs(STORE_PREFS_PATH)
 
     rows: List[Dict[str, Any]] = []
     for w in entries:
-        items = sort_items_availability_first(latest_grouped.get(w.id, []))
+        items = sort_items_availability_first(
+            [it for it in latest_grouped.get(w.id, []) if not is_non_game_product(it.title, url=it.url)]
+        )
+        in_stock_items = [it for it in items if it.in_stock]
+        out_of_stock_items = [it for it in items if not it.in_stock]
         used_items = [it for it in items if it.condition == "used"]
         new_items = [it for it in items if it.condition == "new"]
 
+        best_in_any = _pick_best(in_stock_items, region="IN")
         best_in_used = _pick_best(used_items, region="IN")
-        best_uk_used = _pick_best(used_items, region="UK")
-        best_sg_used = _pick_best(used_items, region="SG")
+        best_uk_any = _pick_best(in_stock_items, region="UK")
+        best_ie_any = _pick_best(in_stock_items, region="IE")
+        best_sg_any = _pick_best(in_stock_items, region="SG")
         best_overall_used = _pick_best(used_items)
-        best_new = _pick_best(new_items)
+        best_new = _pick_best(new_items, region="IN") or _pick_best(new_items)
         best_overall_any = _pick_best(items)
 
         # Pick cleanest cached cover image across scraped listings (prefer direct CDN hosts first)
         cover_url = _normalize_cover_for_browser(w.cover_url)
         if not cover_url:
-            for pref_store in ("gamenation", "consolegarage", "gameloot", "dacby", "flipkart", "tradezone_sg", "amazon_in", "cex_uk", "cex_in"):
+            for pref_store in ("gamenation", "consolegarage", "gameloot", "dacby", "flipkart", "thegamecollection_uk", "rarewaves_uk", "toyorgame_sg", "shopitree_sg", "tradezone_sg", "amazon_in", "cex_uk", "cex_ie", "cex_in"):
                 match = next((_normalize_cover_for_browser(it.cover_url) for it in items if it.store_id == pref_store and _normalize_cover_for_browser(it.cover_url)), None)
                 if match:
                     cover_url = match
@@ -526,25 +597,40 @@ async def get_wishlist_dashboard(platform: Optional[Platform] = Query(None)) -> 
             {
                 "game": game_dict,
                 "best_in_used": best_in_used.model_dump() if best_in_used else None,
-                "best_uk_used": best_uk_used.model_dump() if best_uk_used else None,
-                "best_sg_used": best_sg_used.model_dump() if best_sg_used else None,
+                "best_india": best_in_any.model_dump() if best_in_any else None,
+                "best_uk_used": best_uk_any.model_dump() if best_uk_any else None,
+                "best_ie_used": best_ie_any.model_dump() if best_ie_any else None,
+                "best_sg_used": best_sg_any.model_dump() if best_sg_any else None,
                 "best_overall_used": best_overall_used.model_dump() if best_overall_used else None,
                 "best_new": best_new.model_dump() if best_new else None,
                 "best_overall_any": best_overall_any.model_dump() if best_overall_any else None,
+                "in_stock_offers": [it.model_dump() for it in in_stock_items],
+                "out_of_stock_offers": [it.model_dump() for it in out_of_stock_items],
                 "all_time_low": atl,
-                "in_stock_count": sum(1 for it in items if it.in_stock),
-                "oos_count": sum(1 for it in items if not it.in_stock),
+                "in_stock_count": len(in_stock_items),
+                "oos_count": len(out_of_stock_items),
                 "total_listings": len(items),
                 "last_scraped": last_scraped,
-                "has_new_deal": bool(best_new and (not best_in_used or best_new.price_inr <= best_in_used.price_inr + 100)),
+                "has_new_deal": bool(best_new and (not best_in_any or best_new.price_inr <= best_in_any.price_inr + 100)),
+                "digital_psn_in": psn_cache.get(w.id),
             }
         )
 
+    rawg_attrib = False
+    ms_path = WISHLIST_PATH.parent / "metadata_sources.json"
+    if ms_path.exists():
+        try:
+            rawg_attrib = bool(json.loads(ms_path.read_text(encoding="utf-8")).get("rawg_attribution"))
+        except Exception:
+            rawg_attrib = False
+
     return {
         "fx_rates": fx_rates,
+        "store_prefs": store_prefs,
         "count": len(rows),
         "items": rows,
         "scrape_progress": _scrape_progress.model_dump(),
+        "rawg_attribution": rawg_attrib,
     }
 
 
@@ -771,6 +857,12 @@ async def add_wishlist_item(req: WishlistCreateRequest) -> Dict[str, Any]:
             relevance_tier=req.relevance_tier,
             search_query=req.search_query,
             ps5_upgrade=req.ps5_upgrade,
+            ps5_upgrade_price_inr=req.ps5_upgrade_price_inr,
+            ps5_upgrade_note=req.ps5_upgrade_note,
+            ps5_perf=req.ps5_perf,
+            ps5_features=req.ps5_features,
+            psn_in_url=req.psn_in_url,
+            psn_concept_id=req.psn_concept_id,
             target_price_inr=req.target_price_inr,
         )
         entries.append(new_entry)
@@ -855,11 +947,16 @@ async def get_wishlist_item_details(wishlist_id: str) -> Dict[str, Any]:
 
     if not entry:
         raise HTTPException(status_code=404, detail="Wishlist item not found")
-    latest = sort_items_availability_first(db.get_latest_for_wishlist(wishlist_id))
+    latest = sort_items_availability_first(
+        [it for it in db.get_latest_for_wishlist(wishlist_id) if not is_non_game_product(it.title, url=it.url)]
+    )
     in_stock = [it.model_dump() for it in latest if it.in_stock]
     out_of_stock = [it.model_dump() for it in latest if not it.in_stock]
     history = db.get_price_history(wishlist_id, limit=60)
     atl = db.get_all_time_lows().get(wishlist_id)
+    from .export_snapshot import DEFAULT_OUTPUT_PATH, load_previous_psn_offers
+
+    digital_psn_in = load_previous_psn_offers(DEFAULT_OUTPUT_PATH).get(wishlist_id)
     return {
         "game": entry.model_dump(),
         "in_stock": in_stock,
@@ -868,6 +965,7 @@ async def get_wishlist_item_details(wishlist_id: str) -> Dict[str, Any]:
         "history": history,
         "is_purchased": purchase_info is not None,
         "purchase_info": purchase_info,
+        "digital_psn_in": digital_psn_in,
     }
 
 
@@ -901,10 +999,12 @@ async def _run_scrape_all_job(
     entries: List[WishlistEntry],
     include_slow_stores: bool = True,
 ) -> None:
+    from .export_snapshot import load_enabled_snapshot_stores
+
     global _scrape_progress
-    store_ids = list(STORE_METADATA.keys())
+    store_ids = list(load_enabled_snapshot_stores(STORE_PREFS_PATH))
     if not include_slow_stores:
-        store_ids = [s for s in store_ids if s not in ("carousell_sg", "amazon_in", "qisahn_sg")]
+        store_ids = [s for s in store_ids if s not in ("amazon_in", "qisahn_sg")]
 
     sem = asyncio.Semaphore(3)
     blocked_set = set()

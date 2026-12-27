@@ -29,6 +29,8 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run snapshot scraper and export public/prices.json
+        env:
+          ENABLE_PSN_INDIA: "1"
         run: python backend/export_snapshot.py
 
       - name: Commit updated public/prices.json if changed
