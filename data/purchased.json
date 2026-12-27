@@ -60,6 +60,31 @@
     "platform": "PS4"
   },
   {
+    "id": "god-of-war-iii-remastered-ps4",
+    "title": "God of War III Remastered",
+    "platform": "PS4",
+    "purchase_price_inr": 1100,
+    "store": "Store",
+    "purchased_at": "2026-12-27",
+    "year": 2015,
+    "category": "Sony First-Party",
+    "tags": [
+      "Action",
+      "Adventure"
+    ],
+    "exclude_keywords": [
+      "ragnarok",
+      "2018",
+      "ascension"
+    ],
+    "cover_url": "https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_76",
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
+  },
+  {
     "id": "infamous-second-son-ps4",
     "title": "inFAMOUS Second Son",
     "platform": "PS4"
