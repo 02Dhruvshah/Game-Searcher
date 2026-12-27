@@ -2494,31 +2494,6 @@
     "relevance_tier": 3
   },
   {
-    "id": "assassins-creed-black-flag-resynced-ps5",
-    "title": "Assassin's Creed Black Flag Resynced",
-    "year": 2026,
-    "platform": "PS5",
-    "category": "Popular Third-Party (AAA)",
-    "tags": [
-      "Action",
-      "Adventure",
-      "Stealth",
-      "Open World"
-    ],
-    "aliases": [
-      "Assassin's Creed: Black Flag Resynced"
-    ],
-    "exclude_keywords": [
-      "rebel collection"
-    ],
-    "cover_url": null,
-    "in_personal_wishlist": true,
-    "presets": [
-      "Popular Third-Party (AAA)"
-    ],
-    "relevance_tier": 4
-  },
-  {
     "id": "assassins-creed-shadows-ps5",
     "title": "Assassin's Creed Shadows",
     "year": 2025,
