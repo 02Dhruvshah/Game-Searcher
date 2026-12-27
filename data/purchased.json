@@ -222,6 +222,34 @@
     "platform": "PS4"
   },
   {
+    "id": "assassins-creed-black-flag-resynced-ps5",
+    "title": "Assassin's Creed Black Flag Resynced",
+    "platform": "PS5",
+    "purchase_price_inr": 2500,
+    "store": "store",
+    "purchased_at": "2026-12-27",
+    "year": 2026,
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "Action",
+      "Adventure",
+      "Stealth",
+      "Open World"
+    ],
+    "aliases": [
+      "Assassin's Creed: Black Flag Resynced"
+    ],
+    "exclude_keywords": [
+      "rebel collection"
+    ],
+    "cover_url": "https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_5313",
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 4
+  },
+  {
     "id": "avatar-frontiers-of-pandora-ps5",
     "title": "Avatar: Frontiers of Pandora",
     "platform": "PS5"
