@@ -889,27 +889,6 @@
     "relevance_tier": 1
   },
   {
-    "id": "detroit-become-human-ps4",
-    "title": "Detroit: Become Human",
-    "year": 2018,
-    "platform": "PS4",
-    "category": "Sony First-Party",
-    "tags": [
-      "Story",
-      "Adventure"
-    ],
-    "aliases": [
-      "Detroit Become Human"
-    ],
-    "exclude_keywords": [],
-    "cover_url": null,
-    "in_personal_wishlist": true,
-    "presets": [
-      "Sony First-Party"
-    ],
-    "relevance_tier": 1
-  },
-  {
     "id": "until-dawn-ps4",
     "title": "Until Dawn",
     "year": 2015,
