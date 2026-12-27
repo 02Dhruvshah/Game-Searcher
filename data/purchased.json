@@ -2,32 +2,119 @@
   {
     "id": "assassins-creed-odyssey-ps4",
     "title": "Assassin's Creed Odyssey",
-    "platform": "PS4"
+    "platform": "PS4",
+    "price_paid_inr": 750.0,
+    "purchase_price_inr": 750.0,
+    "price_paid_raw": "₹750",
+    "disc_status": "complete",
+    "notes": "",
+    "tags": [
+      "Action",
+      "RPG",
+      "Stealth",
+      "Open World"
+    ]
   },
   {
     "id": "assassins-creed-syndicate-ps4",
     "title": "Assassin's Creed Syndicate",
-    "platform": "PS4"
+    "platform": "PS4",
+    "price_paid_inr": 750.0,
+    "purchase_price_inr": 750.0,
+    "price_paid_raw": "₹750",
+    "disc_status": "complete",
+    "notes": "",
+    "tags": [
+      "Action",
+      "Stealth",
+      "Open World"
+    ]
   },
   {
     "id": "assassins-creed-ezio-collection-ps4",
     "title": "Assassin's Creed: The Ezio Collection",
-    "platform": "PS4"
+    "platform": "PS4",
+    "price_paid_inr": 1000.0,
+    "purchase_price_inr": 1000.0,
+    "price_paid_raw": "₹1,000",
+    "disc_status": "complete",
+    "notes": "",
+    "tags": [
+      "Action",
+      "Adventure",
+      "Stealth",
+      "Open World"
+    ]
   },
   {
     "id": "bayonetta-and-vanquish-ps4",
-    "title": "Bayonetta & Vanquish",
-    "platform": "PS4"
+    "title": "Bayonetta & Vanquish 10th Anniversary Bundle",
+    "platform": "PS4",
+    "price_paid_inr": 750.0,
+    "purchase_price_inr": 750.0,
+    "price_paid_raw": "₹750",
+    "disc_status": "complete",
+    "notes": "",
+    "tags": [
+      "Action",
+      "Shooter"
+    ]
   },
   {
     "id": "bloodborne-ps4",
-    "title": "Bloodborne",
-    "platform": "PS4"
+    "title": "Bloodborne: Game of the Year Edition",
+    "platform": "PS4",
+    "price_paid_inr": 1100.0,
+    "purchase_price_inr": 1100.0,
+    "price_paid_raw": "₹1,100",
+    "disc_status": "complete",
+    "notes": "",
+    "tags": [
+      "RPG",
+      "Action",
+      "Horror"
+    ]
   },
   {
     "id": "cyberpunk-2077-ps4",
     "title": "Cyberpunk 2077",
-    "platform": "PS4"
+    "platform": "PS4",
+    "price_paid_inr": 1200.0,
+    "purchase_price_inr": 1200.0,
+    "price_paid_raw": "₹1,200",
+    "disc_status": "complete",
+    "notes": "",
+    "tags": [
+      "RPG",
+      "Open World",
+      "FPS",
+      "Action",
+      "Story"
+    ]
+  },
+  {
+    "id": "detroit-become-human-ps4",
+    "title": "Detroit: Become Human",
+    "platform": "PS4",
+    "price_paid_inr": 1400.0,
+    "purchase_price_inr": 1400.0,
+    "price_paid_raw": "₹1,400",
+    "disc_status": "complete",
+    "notes": "",
+    "category": "Sony First-Party",
+    "year": 2018,
+    "relevance_tier": 1,
+    "in_personal_wishlist": true,
+    "tags": [
+      "Story",
+      "Adventure"
+    ],
+    "aliases": [
+      "Detroit Become Human"
+    ],
+    "presets": [
+      "Sony First-Party"
+    ]
   },
   {
     "id": "detroit-become-human-ps4",
@@ -54,30 +141,86 @@
   },
   {
     "id": "driveclub-ps4",
-    "title": "DRIVECLUB",
-    "platform": "PS4"
+    "title": "Driveclub",
+    "platform": "PS4",
+    "price_paid_inr": 750.0,
+    "purchase_price_inr": 750.0,
+    "price_paid_raw": "₹750",
+    "disc_status": "complete",
+    "notes": "",
+    "tags": [
+      "Racing"
+    ]
   },
   {
     "id": "fallout-4-ps4",
     "title": "Fallout 4",
-    "platform": "PS4"
+    "platform": "PS4",
+    "price_paid_inr": 750.0,
+    "purchase_price_inr": 750.0,
+    "price_paid_raw": "₹750",
+    "disc_status": "complete",
+    "notes": "",
+    "tags": [
+      "RPG",
+      "Open World",
+      "FPS",
+      "Shooter"
+    ]
   },
   {
     "id": "far-cry-4-ps4",
     "title": "Far Cry 4",
-    "platform": "PS4"
+    "platform": "PS4",
+    "price_paid_inr": 800.0,
+    "purchase_price_inr": 800.0,
+    "price_paid_raw": "₹800",
+    "disc_status": "complete",
+    "notes": "",
+    "tags": [
+      "FPS",
+      "Shooter",
+      "Open World",
+      "Action",
+      "Co-op"
+    ]
   },
   {
     "id": "far-cry-5-ps4",
     "title": "Far Cry 5",
-    "platform": "PS4"
+    "platform": "PS4",
+    "price_paid_inr": 750.0,
+    "purchase_price_inr": 750.0,
+    "price_paid_raw": "₹750",
+    "disc_status": "complete",
+    "notes": "",
+    "tags": [
+      "FPS",
+      "Shooter",
+      "Open World",
+      "Action",
+      "Co-op"
+    ]
   },
   {
     "id": "far-cry-6-ps4",
     "title": "Far Cry 6",
-    "platform": "PS4"
+    "platform": "PS4",
+    "price_paid_inr": 800.0,
+    "purchase_price_inr": 800.0,
+    "price_paid_raw": "₹800",
+    "disc_status": "complete",
+    "notes": "",
+    "tags": [
+      "FPS",
+      "Shooter",
+      "Open World",
+      "Action",
+      "Co-op"
+    ]
   },
   {
+<<<<<<< Updated upstream
     "id": "god-of-war-iii-remastered-ps4",
     "title": "God of War III Remastered",
     "platform": "PS4",
@@ -86,6 +229,35 @@
     "purchased_at": "2026-12-27",
     "year": 2015,
     "category": "Sony First-Party",
+=======
+    "id": "get-even-ps4",
+    "title": "Get Even",
+    "platform": "PS4",
+    "price_paid_inr": 800.0,
+    "purchase_price_inr": 800.0,
+    "price_paid_raw": "₹800",
+    "disc_status": "complete",
+    "notes": "",
+    "tags": [
+      "Horror",
+      "FPS",
+      "Story"
+    ]
+  },
+  {
+    "id": "god-of-war-iii-remastered-ps4",
+    "title": "God of War III Remastered",
+    "platform": "PS4",
+    "price_paid_inr": 1100.0,
+    "purchase_price_inr": 1100.0,
+    "price_paid_raw": "₹1,100",
+    "disc_status": "complete",
+    "notes": "",
+    "category": "Sony First-Party",
+    "year": 2015,
+    "relevance_tier": 1,
+    "in_personal_wishlist": true,
+>>>>>>> Stashed changes
     "tags": [
       "Action",
       "Adventure"
@@ -95,22 +267,40 @@
       "2018",
       "ascension"
     ],
+<<<<<<< Updated upstream
     "cover_url": "https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_76",
     "in_personal_wishlist": true,
     "presets": [
       "Sony First-Party"
     ],
     "relevance_tier": 1
+=======
+    "presets": [
+      "Sony First-Party"
+    ]
+>>>>>>> Stashed changes
   },
   {
     "id": "grand-theft-auto-v-ps4",
     "title": "Grand Theft Auto V",
     "platform": "PS4",
+<<<<<<< Updated upstream
     "purchase_price_inr": 1000,
     "store": "Facebook",
     "purchased_at": "2026-12-27",
     "year": 2014,
     "category": "Popular Third-Party (AAA)",
+=======
+    "price_paid_inr": 1000.0,
+    "purchase_price_inr": 1000.0,
+    "price_paid_raw": "₹1,000",
+    "disc_status": "complete",
+    "notes": "",
+    "category": "Popular Third-Party (AAA)",
+    "year": 2014,
+    "relevance_tier": 1,
+    "in_personal_wishlist": true,
+>>>>>>> Stashed changes
     "tags": [
       "Open World",
       "Action",
@@ -125,52 +315,169 @@
       "trilogy",
       "shark card"
     ],
+<<<<<<< Updated upstream
     "cover_url": "https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_1182",
     "in_personal_wishlist": true,
     "presets": [
       "Popular Third-Party (AAA)"
     ],
     "relevance_tier": 1
+=======
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ]
+>>>>>>> Stashed changes
   },
   {
     "id": "infamous-second-son-ps4",
     "title": "inFAMOUS Second Son",
-    "platform": "PS4"
+    "platform": "PS4",
+    "price_paid_inr": 600.0,
+    "purchase_price_inr": 600.0,
+    "price_paid_raw": "₹600",
+    "disc_status": "complete",
+    "notes": "",
+    "tags": [
+      "Action",
+      "Open World"
+    ]
   },
   {
     "id": "knack-ps4",
     "title": "Knack",
-    "platform": "PS4"
+    "platform": "PS4",
+    "price_paid_inr": 800.0,
+    "purchase_price_inr": 800.0,
+    "price_paid_raw": "₹800",
+    "disc_status": "complete",
+    "notes": "",
+    "tags": [
+      "Action",
+      "Platformer",
+      "Co-op"
+    ]
   },
   {
     "id": "marvels-spider-man-ps4",
     "title": "Marvel's Spider-Man",
-    "platform": "PS4"
+    "platform": "PS4",
+    "price_paid_inr": 700.0,
+    "purchase_price_inr": 700.0,
+    "price_paid_raw": "₹700",
+    "disc_status": "complete",
+    "notes": "",
+    "tags": [
+      "Action",
+      "Adventure",
+      "Open World",
+      "Story"
+    ]
   },
   {
     "id": "ratchet-and-clank-ps4",
     "title": "Ratchet & Clank",
-    "platform": "PS4"
+    "platform": "PS4",
+    "price_paid_inr": 600.0,
+    "purchase_price_inr": 600.0,
+    "price_paid_raw": "₹600",
+    "disc_status": "complete",
+    "notes": "",
+    "tags": [
+      "Platformer",
+      "Shooter",
+      "Action"
+    ]
   },
   {
     "id": "red-dead-redemption-ii-ps4",
-    "title": "Red Dead Redemption II",
-    "platform": "PS4"
+    "title": "Red Dead Redemption 2",
+    "platform": "PS4",
+    "price_paid_inr": 1200.0,
+    "purchase_price_inr": 1200.0,
+    "price_paid_raw": "₹1,200",
+    "disc_status": "faulty_play_disc",
+    "notes": "Play disc not detecting; data disc works. Cannot resell as complete.",
+    "tags": [
+      "Open World",
+      "Action",
+      "Shooter",
+      "Story"
+    ]
   },
   {
     "id": "resident-evil-7-biohazard-ps4",
     "title": "Resident Evil 7: Biohazard",
-    "platform": "PS4"
+    "platform": "PS4",
+    "price_paid_inr": 800.0,
+    "purchase_price_inr": 800.0,
+    "price_paid_raw": "₹800",
+    "disc_status": "complete",
+    "notes": "",
+    "tags": [
+      "Horror",
+      "FPS",
+      "Action",
+      "Story"
+    ]
   },
   {
     "id": "shadow-of-the-colossus-ps4",
     "title": "Shadow of the Colossus",
-    "platform": "PS4"
+    "platform": "PS4",
+    "price_paid_inr": 600.0,
+    "purchase_price_inr": 600.0,
+    "price_paid_raw": "₹600",
+    "disc_status": "complete",
+    "notes": "",
+    "tags": [
+      "Action",
+      "Adventure"
+    ]
   },
   {
     "id": "the-last-guardian-ps4",
     "title": "The Last Guardian",
-    "platform": "PS4"
+    "platform": "PS4",
+    "price_paid_inr": 600.0,
+    "purchase_price_inr": 600.0,
+    "price_paid_raw": "₹600",
+    "disc_status": "complete",
+    "notes": "",
+    "tags": [
+      "Adventure",
+      "Story",
+      "Platformer"
+    ]
+  },
+  {
+    "id": "the-last-of-us-part-ii-ps4",
+    "title": "The Last of Us Part II",
+    "platform": "PS4",
+    "price_paid_inr": 1300.0,
+    "purchase_price_inr": 1300.0,
+    "price_paid_raw": "₹1,300",
+    "disc_status": "play_disc_only",
+    "notes": "₹800 Play disc only + ₹500 PS5 upgrade. Missing Data disc; non-resellable until Data disc replaced.",
+    "category": "Sony First-Party",
+    "year": 2020,
+    "relevance_tier": 1,
+    "in_personal_wishlist": true,
+    "tags": [
+      "Action",
+      "Adventure",
+      "Horror",
+      "Stealth",
+      "Story"
+    ],
+    "aliases": [
+      "The Last of Us Part 2"
+    ],
+    "exclude_keywords": [
+      "remastered"
+    ],
+    "presets": [
+      "Sony First-Party"
+    ]
   },
   {
     "id": "the-last-of-us-part-ii-ps4",
@@ -204,17 +511,108 @@
   {
     "id": "the-order-1886-ps4",
     "title": "The Order: 1886",
-    "platform": "PS4"
+    "platform": "PS4",
+    "price_paid_inr": 800.0,
+    "purchase_price_inr": 800.0,
+    "price_paid_raw": "₹800",
+    "disc_status": "complete",
+    "notes": "",
+    "tags": [
+      "Shooter",
+      "Action",
+      "Story"
+    ]
+  },
+  {
+    "id": "the-outer-worlds-ps4",
+    "title": "The Outer Worlds",
+    "platform": "PS4",
+    "price_paid_inr": 800.0,
+    "purchase_price_inr": 800.0,
+    "price_paid_raw": "₹800",
+    "disc_status": "complete",
+    "notes": "",
+    "tags": [
+      "RPG",
+      "FPS",
+      "Story"
+    ]
+  },
+  {
+    "id": "the-witcher-3-wild-hunt-ps4",
+    "title": "The Witcher 3: Wild Hunt",
+    "platform": "PS4",
+    "price_paid_inr": 600.0,
+    "purchase_price_inr": 600.0,
+    "price_paid_raw": "₹600",
+    "disc_status": "complete",
+    "notes": "PS4 disc stored in custom PS5 remaster cover (free PS5 upgrade).",
+    "tags": [
+      "RPG",
+      "Open World",
+      "Action",
+      "Story"
+    ]
   },
   {
     "id": "uncharted-the-nathan-drake-collection-ps4",
     "title": "Uncharted: The Nathan Drake Collection",
-    "platform": "PS4"
+    "platform": "PS4",
+    "price_paid_inr": 944.0,
+    "purchase_price_inr": 944.0,
+    "price_paid_raw": "£8",
+    "disc_status": "complete",
+    "notes": "",
+    "tags": [
+      "Action",
+      "Adventure",
+      "Shooter",
+      "Story"
+    ]
   },
   {
     "id": "watch-dogs-legion-ps4",
     "title": "Watch Dogs: Legion",
-    "platform": "PS4"
+    "platform": "PS4",
+    "price_paid_inr": 800.0,
+    "purchase_price_inr": 800.0,
+    "price_paid_raw": "₹800",
+    "disc_status": "complete",
+    "notes": "",
+    "tags": [
+      "Open World",
+      "Action",
+      "Stealth"
+    ]
+  },
+  {
+    "id": "assassins-creed-black-flag-resynced-ps5",
+    "title": "Assassin's Creed Black Flag Resynced",
+    "platform": "PS5",
+    "price_paid_inr": 2500.0,
+    "purchase_price_inr": 2500.0,
+    "price_paid_raw": "₹2,500",
+    "disc_status": "complete",
+    "notes": "",
+    "category": "Popular Third-Party (AAA)",
+    "year": 2026,
+    "relevance_tier": 4,
+    "in_personal_wishlist": true,
+    "tags": [
+      "Action",
+      "Adventure",
+      "Stealth",
+      "Open World"
+    ],
+    "aliases": [
+      "Assassin's Creed: Black Flag Resynced"
+    ],
+    "exclude_keywords": [
+      "rebel collection"
+    ],
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ]
   },
   {
     "id": "assassins-creed-black-flag-resynced-ps5",
@@ -247,26 +645,62 @@
   {
     "id": "avatar-frontiers-of-pandora-ps5",
     "title": "Avatar: Frontiers of Pandora",
-    "platform": "PS5"
+    "platform": "PS5",
+    "price_paid_inr": 800.0,
+    "purchase_price_inr": 800.0,
+    "price_paid_raw": "₹800",
+    "disc_status": "complete",
+    "notes": "",
+    "tags": [
+      "FPS",
+      "Action",
+      "Open World",
+      "Adventure"
+    ]
   },
   {
     "id": "judgment-ps5",
     "title": "Judgment",
-    "platform": "PS5"
+    "platform": "PS5",
+    "price_paid_inr": 800.0,
+    "purchase_price_inr": 800.0,
+    "price_paid_raw": "₹800",
+    "disc_status": "complete",
+    "notes": "",
+    "tags": [
+      "Action",
+      "Adventure",
+      "Fighting",
+      "Story"
+    ]
   },
   {
     "id": "star-wars-jedi-survivor-ps5",
     "title": "Star Wars Jedi: Survivor",
-    "platform": "PS5"
+    "platform": "PS5",
+    "price_paid_inr": 1417.0,
+    "purchase_price_inr": 1417.0,
+    "price_paid_raw": "£12",
+    "disc_status": "complete",
+    "notes": "",
+    "tags": [
+      "Action",
+      "Adventure"
+    ]
   },
   {
     "id": "the-callisto-protocol-ps5",
     "title": "The Callisto Protocol",
-    "platform": "PS5"
-  },
-  {
-    "id": "the-witcher-3-wild-hunt-ps5",
-    "title": "The Witcher 3: Wild Hunt",
-    "platform": "PS5"
+    "platform": "PS5",
+    "price_paid_inr": 800.0,
+    "purchase_price_inr": 800.0,
+    "price_paid_raw": "₹800",
+    "disc_status": "complete",
+    "notes": "",
+    "tags": [
+      "Horror",
+      "Action",
+      "Shooter"
+    ]
   }
 ]
