@@ -1541,33 +1541,6 @@
     "relevance_tier": 4
   },
   {
-    "id": "grand-theft-auto-v-ps4",
-    "title": "Grand Theft Auto V",
-    "year": 2014,
-    "platform": "PS4",
-    "category": "Popular Third-Party (AAA)",
-    "tags": [
-      "Open World",
-      "Action",
-      "Shooter",
-      "Story"
-    ],
-    "aliases": [
-      "GTA V",
-      "GTA 5"
-    ],
-    "exclude_keywords": [
-      "trilogy",
-      "shark card"
-    ],
-    "cover_url": null,
-    "in_personal_wishlist": true,
-    "presets": [
-      "Popular Third-Party (AAA)"
-    ],
-    "relevance_tier": 1
-  },
-  {
     "id": "resident-evil-origins-collection-ps4",
     "title": "Resident Evil Origins Collection",
     "year": 2016,
