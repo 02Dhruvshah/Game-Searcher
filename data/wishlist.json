@@ -452,32 +452,6 @@
     "relevance_tier": 1
   },
   {
-    "id": "the-last-of-us-part-ii-ps4",
-    "title": "The Last of Us Part II",
-    "year": 2020,
-    "platform": "PS4",
-    "category": "Sony First-Party",
-    "tags": [
-      "Action",
-      "Adventure",
-      "Horror",
-      "Stealth",
-      "Story"
-    ],
-    "aliases": [
-      "The Last of Us Part 2"
-    ],
-    "exclude_keywords": [
-      "remastered"
-    ],
-    "cover_url": null,
-    "in_personal_wishlist": true,
-    "presets": [
-      "Sony First-Party"
-    ],
-    "relevance_tier": 1
-  },
-  {
     "id": "the-last-of-us-part-ii-remastered-ps5",
     "title": "The Last of Us Part II Remastered",
     "year": 2024,
