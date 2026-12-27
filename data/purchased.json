@@ -108,6 +108,36 @@
     "relevance_tier": 1
   },
   {
+    "id": "grand-theft-auto-v-ps4",
+    "title": "Grand Theft Auto V",
+    "platform": "PS4",
+    "purchase_price_inr": 1000,
+    "store": "Facebook",
+    "purchased_at": "2026-12-27",
+    "year": 2014,
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "Open World",
+      "Action",
+      "Shooter",
+      "Story"
+    ],
+    "aliases": [
+      "GTA V",
+      "GTA 5"
+    ],
+    "exclude_keywords": [
+      "trilogy",
+      "shark card"
+    ],
+    "cover_url": "https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_1182",
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 1
+  },
+  {
     "id": "infamous-second-son-ps4",
     "title": "inFAMOUS Second Son",
     "platform": "PS4"
