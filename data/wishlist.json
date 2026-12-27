@@ -1,28 +1,5 @@
 [
   {
-    "id": "god-of-war-iii-remastered-ps4",
-    "title": "God of War III Remastered",
-    "year": 2015,
-    "platform": "PS4",
-    "category": "Sony First-Party",
-    "tags": [
-      "Action",
-      "Adventure"
-    ],
-    "aliases": [],
-    "exclude_keywords": [
-      "ragnarok",
-      "2018",
-      "ascension"
-    ],
-    "cover_url": null,
-    "in_personal_wishlist": true,
-    "presets": [
-      "Sony First-Party"
-    ],
-    "relevance_tier": 1
-  },
-  {
     "id": "knack-ii-ps4",
     "title": "Knack II",
     "year": 2017,
