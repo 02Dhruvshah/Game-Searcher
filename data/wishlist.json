@@ -3096,5 +3096,21 @@
       "Popular Third-Party (AAA)"
     ],
     "relevance_tier": 10
+  },
+  {
+    "id": "fifa-17-ps4",
+    "title": "FIFA 17",
+    "year": null,
+    "platform": "PS4",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 10
   }
 ]
