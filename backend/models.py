@@ -9,6 +9,7 @@ Condition = Literal["used", "new"]
 Region = Literal["IN", "UK", "SG"]
 Currency = Literal["INR", "GBP", "SGD"]
 DiscStatus = Literal["complete", "play_disc_only", "data_disc_only", "faulty_play_disc"]
+UpgradeType = Literal["", "free", "paid"]
 
 
 class ScrapedItem(BaseModel):
@@ -53,6 +54,9 @@ class WishlistEntry(BaseModel):
     in_personal_wishlist: bool = True
     presets: List[str] = Field(default_factory=list)
     relevance_tier: int = 10
+    search_query: Optional[str] = None
+    ps5_upgrade: UpgradeType = ""
+    target_price_inr: Optional[float] = None
 
 
 class WishlistCreateRequest(BaseModel):
@@ -67,10 +71,18 @@ class WishlistCreateRequest(BaseModel):
     in_personal_wishlist: bool = True
     presets: List[str] = Field(default_factory=list)
     relevance_tier: int = 10
+    search_query: Optional[str] = None
+    ps5_upgrade: UpgradeType = ""
+    target_price_inr: Optional[float] = None
+    force: bool = False
 
 
 class WishlistPersonalToggleRequest(BaseModel):
     in_personal_wishlist: bool
+
+
+class WishlistTargetPriceRequest(BaseModel):
+    target_price_inr: Optional[float] = None
 
 
 class PurchaseCreateRequest(BaseModel):
@@ -90,6 +102,7 @@ class PurchaseCreateRequest(BaseModel):
     aliases: List[str] = Field(default_factory=list)
     exclude_keywords: List[str] = Field(default_factory=list)
     cover_url: Optional[str] = None
+    force: bool = False
 
 
 class PurchaseUpdateRequest(BaseModel):

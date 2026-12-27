@@ -6,6 +6,17 @@ echo =====================================================
 echo   DiscVault - PS4 ^& PS5 Game Price ^& Stock Tracker
 echo =====================================================
 
+if exist ".git" (
+    where git >nul 2>nul
+    if not errorlevel 1 (
+        echo Syncing latest updates from Git...
+        git pull --rebase --autostash
+        if errorlevel 1 (
+            echo [WARN] Git sync skipped ^(offline or merge conflict^). Continuing locally...
+        )
+    )
+)
+
 where python >nul 2>nul
 if errorlevel 1 (
     echo [ERROR] Python is not installed or not on PATH.

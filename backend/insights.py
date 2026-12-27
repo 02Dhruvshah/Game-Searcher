@@ -280,26 +280,80 @@ def generate_smart_insights(
                 }
             )
 
-        # 3. Historical All-Time Low Alert
+        # 2.5 Import Arbitrage Alert (>50% cheaper abroad in UK/SG vs best IN in-stock)
+        best_any_in = _best_for_region_condition(items, "IN", None)
+        if best_any_in and best_any_in.price_inr > 0:
+            ext_candidates = [
+                c
+                for c in (
+                    _best_for_region_condition(items, "UK", None),
+                    _best_for_region_condition(items, "SG", None),
+                )
+                if c is not None and c.price_inr < best_any_in.price_inr * 0.5
+            ]
+            if ext_candidates:
+                ext_pick = min(ext_candidates, key=lambda x: x.price_inr)
+                pct_off = round(((best_any_in.price_inr - ext_pick.price_inr) / best_any_in.price_inr) * 100)
+                savings_inr = round(best_any_in.price_inr - ext_pick.price_inr)
+                cards.append(
+                    {
+                        "id": f"import-arbitrage-{w.id}",
+                        "type": "import_arbitrage",
+                        "badge": f"Import Arbitrage · {pct_off}% Cheaper",
+                        "priority": 95 + min(pct_off // 10, 10),
+                        "title": f"{w.title} ({w.platform}) — {pct_off}% Cheaper in {ext_pick.region}",
+                        "summary": (
+                            f"{_fmt_local(ext_pick)} (≈₹{ext_pick.price_inr:,.0f}) at {ext_pick.store} [{ext_pick.region}] "
+                            f"vs ₹{best_any_in.price_inr:,.0f} at {best_any_in.store} [IN] — save ₹{savings_inr:,}!"
+                        ),
+                        "links": [
+                            {"label": f"Import: {ext_pick.store} ({_fmt_local(ext_pick)})", "url": ext_pick.url, "store": ext_pick.store},
+                            {"label": f"India: {best_any_in.store} (₹{best_any_in.price_inr:,.0f})", "url": best_any_in.url, "store": best_any_in.store},
+                        ],
+                    }
+                )
+
+        # 3. Historical All-Time Low & Near-ATL Deal Score Alert
         best_overall = _best_for_region_condition(items, None, None)
         atl = atl_by_id.get(w.id)
-        if best_overall and atl and best_overall.price_inr <= float(atl["price_inr"]) + 1.0:
-            cards.append(
-                {
-                    "id": f"atl-{w.id}",
-                    "type": "all_time_low",
-                    "badge": "All-Time Low",
-                    "priority": 75 + (10 if "rare" in w.tags else 0),
-                    "title": f"{w.title} ({w.platform}) at All-Time Low — ₹{best_overall.price_inr:,.0f}",
-                    "summary": (
-                        f"Currently matching its lowest tracked in-stock price ({_fmt_local(best_overall)} at "
-                        f"{best_overall.store} [{best_overall.region}], {best_overall.stock_detail})."
-                    ),
-                    "links": [
-                        {"label": f"{best_overall.store} ({_fmt_local(best_overall)})", "url": best_overall.url, "store": best_overall.store}
-                    ],
-                }
-            )
+        if best_overall and atl and float(atl["price_inr"]) > 0:
+            atl_val = float(atl["price_inr"])
+            pct_vs_atl = round(((best_overall.price_inr - atl_val) / atl_val) * 100)
+            if best_overall.price_inr <= atl_val + 1.0:
+                cards.append(
+                    {
+                        "id": f"atl-{w.id}",
+                        "type": "all_time_low",
+                        "badge": "All-Time Low · 0% vs ATL",
+                        "priority": 75 + (10 if "rare" in w.tags else 0),
+                        "title": f"{w.title} ({w.platform}) at All-Time Low — ₹{best_overall.price_inr:,.0f}",
+                        "summary": (
+                            f"Matches 100% All-Time Low (+0% vs ATL) at "
+                            f"{best_overall.store} [{best_overall.region}] ({_fmt_local(best_overall)}, {best_overall.stock_detail})."
+                        ),
+                        "links": [
+                            {"label": f"{best_overall.store} ({_fmt_local(best_overall)})", "url": best_overall.url, "store": best_overall.store}
+                        ],
+                    }
+                )
+            elif best_any_in and best_any_in.price_inr <= atl_val * 1.10:
+                in_pct = max(0, round(((best_any_in.price_inr - atl_val) / atl_val) * 100))
+                cards.append(
+                    {
+                        "id": f"atl-{w.id}",
+                        "type": "all_time_low",
+                        "badge": f"Near ATL · +{in_pct}% vs ATL",
+                        "priority": 70 + (10 if "rare" in w.tags else 0),
+                        "title": f"{w.title} ({w.platform}) Within {in_pct}% of ATL — ₹{best_any_in.price_inr:,.0f}",
+                        "summary": (
+                            f"Best India price ₹{best_any_in.price_inr:,.0f} ({best_any_in.store}) is only +{in_pct}% above "
+                            f"its ₹{atl_val:,.0f} All-Time Low."
+                        ),
+                        "links": [
+                            {"label": f"{best_any_in.store} (₹{best_any_in.price_inr:,.0f})", "url": best_any_in.url, "store": best_any_in.store}
+                        ],
+                    }
+                )
 
         # 4. Rare Title In-Stock Alert
         if "rare" in w.tags and best_overall:

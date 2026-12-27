@@ -437,6 +437,38 @@ def matches_game(
     return best_score > 0.0, round(best_score, 3)
 
 
+_DEDUPE_EDITION_RE = re.compile(
+    r"\b(?:"
+    r"game of the year edition|game of the year|goty edition|goty|"
+    r"game of the yorha edition|game of the yorha|royal edition|"
+    r"definitive edition|complete edition|director s cut|directors cut|"
+    r"10th anniversary bundle|anniversary edition|anniversary|"
+    r"collector s edition|collectors edition|special edition|"
+    r"deluxe edition|ultimate edition|standard edition|"
+    r"remastered|remake|playstation\s*[45]|ps\s*[45]"
+    r")\b"
+)
+
+
+def normalize_title_for_dedupe(title: str) -> str:
+    """Normalize a title for duplicate warnings/guards (Roman numerals & editions)."""
+    s = normalize_text(title, convert_roman=True)
+    toks = s.split()
+    if len(toks) >= 2 and toks[-1] == "i":
+        toks[-1] = "1"
+    for idx in range(len(toks) - 1):
+        if toks[idx] in {"part", "vol", "volume", "chapter"} and toks[idx + 1] == "i":
+            toks[idx + 1] = "1"
+    s = " ".join(toks)
+    s = re.sub(r"\bpart\s+(\d+)\b", r"\1", s)
+    s = _DEDUPE_EDITION_RE.sub(" ", s)
+    s = re.sub(r"\bedition\b", " ", s)
+    toks = s.split()
+    if len(toks) > 1 and toks[0] == "the":
+        toks = toks[1:]
+    return " ".join(toks)
+
+
 def parse_price_number(text: str) -> Optional[float]:
     if not text:
         return None

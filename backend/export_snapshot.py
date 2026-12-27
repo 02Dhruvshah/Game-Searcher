@@ -3,9 +3,10 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import logging
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 if __package__ is None or __package__ == "":
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -53,6 +54,18 @@ def load_wishlist(path: Path = WISHLIST_PATH) -> List[WishlistEntry]:
         return []
     raw = json.loads(path.read_text(encoding="utf-8"))
     return [WishlistEntry(**row) for row in raw]
+
+
+def effective_search_params(entry: WishlistEntry) -> Tuple[str, List[str]]:
+    """Use search_query when present for store queries, while keeping full title in aliases for matching."""
+    raw_query = (entry.search_query or entry.title).strip()
+    clean_q = strip_accents(raw_query).replace("–", "-").replace("—", "-").strip()
+    eff_aliases = list(entry.aliases or [])
+    if entry.search_query and entry.title.strip():
+        full = entry.title.strip()
+        if full.lower() not in {a.lower() for a in eff_aliases}:
+            eff_aliases.insert(0, full)
+    return clean_q, eff_aliases
 
 
 VALID_DISC_STATUSES = ("complete", "play_disc_only", "data_disc_only", "faulty_play_disc")
@@ -199,8 +212,63 @@ def enrich_purchased_with_estimates(
     return out
 
 
-def _compact_offer(item: ScrapedItem) -> Dict[str, Any]:
-    return {
+def load_previous_snapshot_store_offers(
+    output_path: Path,
+) -> Tuple[Dict[str, Dict[str, List[ScrapedItem]]], Dict[str, int]]:
+    """Load valid offers grouped by [wishlist_id][store_id] and per-store offer counts from prior snapshot."""
+    if not output_path.exists():
+        return {}, {}
+    try:
+        data = json.loads(output_path.read_text(encoding="utf-8"))
+    except Exception:
+        return {}, {}
+
+    by_game_store: Dict[str, Dict[str, List[ScrapedItem]]] = {}
+    store_counts: Dict[str, int] = {}
+    for g in data.get("games") or []:
+        wid = str(g.get("id") or "").strip()
+        if not wid:
+            continue
+        raw_offers = g.get("offers") or g.get("in_stock_offers") or []
+        if not isinstance(raw_offers, list):
+            continue
+        for o in raw_offers:
+            if not isinstance(o, dict):
+                continue
+            sid = str(o.get("store_id") or "").strip()
+            if not sid:
+                continue
+            try:
+                pinr = float(o.get("price_inr") or 0)
+            except Exception:
+                continue
+            if not (0 < pinr <= MAX_VALID_PRICE_INR):
+                continue
+            try:
+                item = ScrapedItem(
+                    title=str(o.get("title") or g.get("title") or ""),
+                    platform="PS5" if o.get("platform") == "PS5" else "PS4",
+                    condition="new" if o.get("condition") == "new" else "used",
+                    region=str(o.get("region") or "IN"),  # type: ignore[arg-type]
+                    store=str(o.get("store") or sid),
+                    store_id=sid,
+                    price_local=float(o.get("price_local") or pinr),
+                    currency=str(o.get("currency") or "INR"),  # type: ignore[arg-type]
+                    price_inr=pinr,
+                    in_stock=bool(o.get("in_stock")),
+                    stock_detail=str(o.get("stock_detail") or ""),
+                    url=str(o.get("url") or ""),
+                    wishlist_id=wid,
+                )
+            except Exception:
+                continue
+            by_game_store.setdefault(wid, {}).setdefault(sid, []).append(item)
+            store_counts[sid] = store_counts.get(sid, 0) + 1
+    return by_game_store, store_counts
+
+
+def _compact_offer(item: ScrapedItem, stale: bool = False) -> Dict[str, Any]:
+    out: Dict[str, Any] = {
         "title": item.title,
         "platform": item.platform,
         "condition": item.condition,
@@ -214,6 +282,9 @@ def _compact_offer(item: ScrapedItem) -> Dict[str, Any]:
         "stock_detail": item.stock_detail,
         "url": item.url,
     }
+    if stale:
+        out["stale"] = True
+    return out
 
 
 def _pick_best_offer(
@@ -324,13 +395,13 @@ async def scrape_wishlist_for_snapshot(
             active_scrapers = [sc for sc in scrapers if sc.store_id not in skipped_stores]
             if not active_scrapers:
                 return
-            clean_q = strip_accents(entry.title).replace("–", "-").replace("—", "-").strip()
+            clean_q, eff_aliases = effective_search_params(entry)
             results = await asyncio.gather(
                 *(
                     sc.search(
                         query=clean_q,
                         platform=entry.platform,
-                        aliases=entry.aliases,
+                        aliases=eff_aliases,
                         exclude_keywords=entry.exclude_keywords,
                         fx_rates=fx_rates,
                     )
@@ -398,6 +469,7 @@ async def build_and_write_snapshot(
     fx_rates = await fx_svc.get_rates()
     prev_atls = load_previous_snapshot_atls(output_path)
     prev_pur_est = load_previous_purchased_estimates(output_path)
+    prev_store_offers, prev_store_counts = load_previous_snapshot_store_offers(output_path)
     purchased_base = load_purchased(purchased_path=purchased_path, db=db)
 
     skipped_stores: List[str] = []
@@ -416,9 +488,37 @@ async def build_and_write_snapshot(
     db_atls = db.get_all_time_lows()
     now_iso = utc_now_iso()
 
+    # Anti-wipe safeguard: if a store had >= 5 offers previously and returned 0 in this run,
+    # preserve its prior offers marked stale=true instead of wiping to OOS / N/A.
+    new_store_counts: Dict[str, int] = {}
+    for entry in entries:
+        for it in latest_grouped.get(entry.id, []):
+            if it.store_id:
+                new_store_counts[it.store_id] = new_store_counts.get(it.store_id, 0) + 1
+
+    anti_wiped_stores: Set[str] = set()
+    for sid, prev_cnt in prev_store_counts.items():
+        if prev_cnt >= 5 and new_store_counts.get(sid, 0) == 0:
+            anti_wiped_stores.add(sid)
+            msg = (
+                f"[WARN] Anti-wipe safeguard triggered for '{sid}': "
+                f"had {prev_cnt} offers in previous snapshot but 0 now; keeping prior offers as stale."
+            )
+            logging.warning(msg)
+            print(msg, file=sys.stderr)
+
     games_payload: List[Dict[str, Any]] = []
     for entry in entries:
-        all_items = sort_items_availability_first(latest_grouped.get(entry.id, []))
+        db_items = list(latest_grouped.get(entry.id, []))
+        stale_ids: Set[int] = set()
+        if anti_wiped_stores:
+            prior_for_entry = prev_store_offers.get(entry.id, {})
+            for sid in sorted(anti_wiped_stores):
+                for prev_it in prior_for_entry.get(sid, []):
+                    stale_ids.add(id(prev_it))
+                    db_items.append(prev_it)
+
+        all_items = sort_items_availability_first(db_items)
         in_stock_items = [it for it in all_items if it.in_stock]
         out_of_stock_items = [it for it in all_items if not it.in_stock]
         is_rare = "rare" in (entry.tags or [])
@@ -438,29 +538,34 @@ async def build_and_write_snapshot(
             now_iso=now_iso,
         )
 
-        games_payload.append(
-            {
-                "id": entry.id,
-                "title": entry.title,
-                "year": entry.year,
-                "platform": entry.platform,
-                "category": entry.category,
-                "presets": presets,
-                "in_personal_wishlist": bool(entry.in_personal_wishlist),
-                "relevance_tier": int(entry.relevance_tier),
-                "is_rare": is_rare,
-                "tags": list(entry.tags or []),
-                "cover_url": _pick_public_cover(entry, all_items),
-                "best_india": _compact_offer(best_india) if best_india else None,
-                "best_uk": _compact_offer(best_uk) if best_uk else None,
-                "best_sg": _compact_offer(best_sg) if best_sg else None,
-                "cheapest_overall": _compact_offer(cheapest_overall) if cheapest_overall else None,
-                "all_time_low": atl,
-                "in_stock_offers": [_compact_offer(it) for it in in_stock_items],
-                "out_of_stock_offers": [_compact_offer(it) for it in out_of_stock_items],
-                "offers": [_compact_offer(it) for it in all_items],
-            }
-        )
+        g_obj: Dict[str, Any] = {
+            "id": entry.id,
+            "title": entry.title,
+            "year": entry.year,
+            "platform": entry.platform,
+            "category": entry.category,
+            "presets": presets,
+            "in_personal_wishlist": bool(entry.in_personal_wishlist),
+            "relevance_tier": int(entry.relevance_tier),
+            "is_rare": is_rare,
+            "tags": list(entry.tags or []),
+            "cover_url": _pick_public_cover(entry, all_items),
+            "best_india": _compact_offer(best_india, stale=(id(best_india) in stale_ids)) if best_india else None,
+            "best_uk": _compact_offer(best_uk, stale=(id(best_uk) in stale_ids)) if best_uk else None,
+            "best_sg": _compact_offer(best_sg, stale=(id(best_sg) in stale_ids)) if best_sg else None,
+            "cheapest_overall": _compact_offer(cheapest_overall, stale=(id(cheapest_overall) in stale_ids)) if cheapest_overall else None,
+            "all_time_low": atl,
+            "in_stock_offers": [_compact_offer(it, stale=(id(it) in stale_ids)) for it in in_stock_items],
+            "out_of_stock_offers": [_compact_offer(it, stale=(id(it) in stale_ids)) for it in out_of_stock_items],
+            "offers": [_compact_offer(it, stale=(id(it) in stale_ids)) for it in all_items],
+        }
+        if entry.search_query:
+            g_obj["search_query"] = entry.search_query
+        if entry.ps5_upgrade:
+            g_obj["ps5_upgrade"] = entry.ps5_upgrade
+        if entry.target_price_inr is not None:
+            g_obj["target_price_inr"] = round(float(entry.target_price_inr), 2)
+        games_payload.append(g_obj)
 
     purchased_payload = enrich_purchased_with_estimates(
         purchased_base,
@@ -475,6 +580,8 @@ async def build_and_write_snapshot(
         "games": games_payload,
         "purchased": purchased_payload,
     }
+    if anti_wiped_stores:
+        snapshot["stale_stores"] = sorted(anti_wiped_stores)
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(snapshot, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")

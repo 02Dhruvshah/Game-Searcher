@@ -32,7 +32,7 @@ from .config import (
 from .currency import CurrencyConverter
 from .db import PriceDatabase, utc_now_iso
 from .insights import generate_smart_insights
-from .matcher import strip_accents
+from .matcher import normalize_title_for_dedupe, strip_accents
 from .models import (
     Platform,
     PurchaseCreateRequest,
@@ -45,6 +45,7 @@ from .models import (
     WishlistCreateRequest,
     WishlistEntry,
     WishlistPersonalToggleRequest,
+    WishlistTargetPriceRequest,
 )
 from .scrapers import build_scrapers
 from .scrapers.base import PlaywrightPool, sort_items_availability_first
@@ -230,6 +231,25 @@ async def add_purchased_item(req: PurchaseCreateRequest) -> Dict[str, Any]:
             raise HTTPException(status_code=400, detail="Game title is required")
         platform = req.platform or (wish_match.platform if wish_match else "PS4")
 
+        existing = load_purchased(db=db)
+        by_id = {p["id"]: p for p in existing}
+
+        if not req.force and wish_match is None and clean_id not in by_id:
+            norm_req = normalize_title_for_dedupe(title)
+            if norm_req:
+                for p in existing:
+                    if p.get("platform") == platform and normalize_title_for_dedupe(str(p.get("title") or "")) == norm_req:
+                        raise HTTPException(
+                            status_code=409,
+                            detail=f"Possible duplicate already in purchased ({platform}): {p.get('title')}",
+                        )
+                for e in entries:
+                    if e.platform == platform and normalize_title_for_dedupe(e.title) == norm_req:
+                        raise HTTPException(
+                            status_code=409,
+                            detail=f"Possible duplicate already in wishlist ({platform}): {e.title}",
+                        )
+
         raw_record: Dict[str, Any] = {
             "id": clean_id,
             "title": title,
@@ -258,8 +278,6 @@ async def add_purchased_item(req: PurchaseCreateRequest) -> Dict[str, Any]:
             filtered = [e for e in entries if e.id != clean_id]
             save_wishlist(filtered)
 
-        existing = load_purchased(db=db)
-        by_id = {p["id"]: p for p in existing}
         by_id[record["id"]] = record
         updated = sorted(by_id.values(), key=lambda x: (x["platform"], x["title"].lower()))
         db.upsert_purchased(record)
@@ -356,6 +374,9 @@ async def remove_purchased_item(purchased_id: str) -> Dict[str, Any]:
                 in_personal_wishlist=bool(target.get("in_personal_wishlist", True)),
                 presets=list(target.get("presets") or []),
                 relevance_tier=int(target.get("relevance_tier") or 10),
+                search_query=target.get("search_query"),
+                ps5_upgrade=str(target.get("ps5_upgrade") or ""),
+                target_price_inr=target.get("target_price_inr"),
             )
             entries.append(restored)
             save_wishlist(entries)
@@ -714,10 +735,27 @@ async def add_wishlist_item(req: WishlistCreateRequest) -> Dict[str, Any]:
     if not clean_title:
         raise HTTPException(status_code=422, detail="Game title is required")
     async with _wishlist_lock:
+        from .export_snapshot import load_purchased
+
         entries = load_wishlist()
         slug = _slugify(clean_title, req.platform)
         if any(e.id == slug for e in entries):
             raise HTTPException(status_code=409, detail="Game already in wishlist")
+        if not req.force:
+            norm_req = normalize_title_for_dedupe(clean_title)
+            if norm_req:
+                for e in entries:
+                    if e.platform == req.platform and normalize_title_for_dedupe(e.title) == norm_req:
+                        raise HTTPException(
+                            status_code=409,
+                            detail=f"Possible duplicate already in wishlist ({e.platform}): {e.title}",
+                        )
+                for p in load_purchased(db=db):
+                    if p.get("platform") == req.platform and normalize_title_for_dedupe(str(p.get("title") or "")) == norm_req:
+                        raise HTTPException(
+                            status_code=409,
+                            detail=f"Possible duplicate already in purchased ({p.get('platform')}): {p.get('title')}",
+                        )
         new_entry = WishlistEntry(
             id=slug,
             title=clean_title,
@@ -731,10 +769,33 @@ async def add_wishlist_item(req: WishlistCreateRequest) -> Dict[str, Any]:
             in_personal_wishlist=req.in_personal_wishlist,
             presets=req.presets or ([req.category.strip()] if req.category.strip() else ["Custom"]),
             relevance_tier=req.relevance_tier,
+            search_query=req.search_query,
+            ps5_upgrade=req.ps5_upgrade,
+            target_price_inr=req.target_price_inr,
         )
         entries.append(new_entry)
         save_wishlist(entries)
         return {"entry": new_entry.model_dump()}
+
+
+@app.patch("/api/wishlist/{wishlist_id}/target")
+async def update_target_price(wishlist_id: str, req: WishlistTargetPriceRequest) -> Dict[str, Any]:
+    """Set or clear per-game target buy ceiling (INR) in data/wishlist.json."""
+    if req.target_price_inr is not None and req.target_price_inr < 0:
+        raise HTTPException(status_code=422, detail="target_price_inr cannot be negative")
+    async with _wishlist_lock:
+        entries = load_wishlist()
+        updated_entry: Optional[WishlistEntry] = None
+        clean_target = round(float(req.target_price_inr), 2) if req.target_price_inr is not None and req.target_price_inr > 0 else None
+        for i, e in enumerate(entries):
+            if e.id == wishlist_id:
+                updated_entry = e.model_copy(update={"target_price_inr": clean_target})
+                entries[i] = updated_entry
+                break
+        if not updated_entry:
+            raise HTTPException(status_code=404, detail="Wishlist item not found")
+        save_wishlist(entries)
+        return {"entry": updated_entry.model_dump()}
 
 
 @app.patch("/api/wishlist/{wishlist_id}/personal")
@@ -812,15 +873,18 @@ async def get_wishlist_item_details(wishlist_id: str) -> Dict[str, Any]:
 
 @app.post("/api/scrape/game/{wishlist_id}")
 async def scrape_single_game(wishlist_id: str) -> Dict[str, Any]:
+    from .export_snapshot import effective_search_params
+
     entries = load_wishlist()
     entry = next((e for e in entries if e.id == wishlist_id), None)
     if not entry:
         raise HTTPException(status_code=404, detail="Wishlist item not found")
 
+    eff_query, eff_aliases = effective_search_params(entry)
     items, statuses, fx_rates = await run_scrapers_for_query(
-        query=entry.title,
+        query=eff_query,
         platform=entry.platform,
-        aliases=entry.aliases,
+        aliases=eff_aliases,
         exclude_keywords=entry.exclude_keywords,
         wishlist_id=entry.id,
     )
@@ -847,6 +911,8 @@ async def _run_scrape_all_job(
     errors_list: List[str] = []
 
     async def process_one(entry: WishlistEntry) -> None:
+        from .export_snapshot import effective_search_params
+
         if _scrape_cancel_event.is_set():
             return
         async with sem:
@@ -856,10 +922,11 @@ async def _run_scrape_all_job(
             _scrape_progress.current_platform = entry.platform
             _scrape_progress.status_text = f"Scraping {entry.title} ({entry.platform})..."
             try:
+                eff_query, eff_aliases = effective_search_params(entry)
                 items, statuses, _fx = await run_scrapers_for_query(
-                    query=entry.title,
+                    query=eff_query,
                     platform=entry.platform,
-                    aliases=entry.aliases,
+                    aliases=eff_aliases,
                     exclude_keywords=entry.exclude_keywords,
                     wishlist_id=entry.id,
                     store_ids=store_ids,

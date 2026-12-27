@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Keep automated CI snapshot during local merges
+public/prices.json merge=ours
+

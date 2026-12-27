@@ -148,6 +148,7 @@
             <strong id="quick-add-heading">+ Add "<span id="qa-query-echo"></span>" to DiscVault</strong>
             <span class="muted" style="font-size: 0.78rem;">Saves to catalog or purchased so the next Refresh Now fetches its prices.</span>
           </div>
+          <div id="qa-duplicate-warn" class="qa-duplicate-warn" role="alert" hidden></div>
           <div class="quick-add-fields">
             <div class="field">
               <label for="qa-title">Game Title</label>
@@ -269,6 +270,16 @@
               <div id="tag-filter-grid" class="tag-popover-grid"></div>
             </div>
           </div>
+
+          <button
+            type="button"
+            id="near-atl-btn"
+            class="btn btn-secondary btn-compact near-atl-btn"
+            aria-pressed="false"
+            title="Show only games whose best India in-stock price is within 10% of All-Time Low"
+          >
+            Near ATL
+          </button>
         </div>
       </div>
 
@@ -282,7 +293,10 @@
           <button type="button" class="preset-pill cat-third" data-preset="Third-Party &amp; Rare" aria-pressed="false">Third-Party &amp; Rare</button>
           <button type="button" class="preset-pill cat-rare" data-preset="Rare Only" aria-pressed="false">Rare Only</button>
         </div>
-        <span id="snapshot-pill" class="last-refreshed-meta" hidden>Last refreshed at: Loading…</span>
+        <div class="presets-status-group">
+          <span id="gh-sync-status" class="gh-sync-status" role="status" aria-live="polite" hidden></span>
+          <span id="snapshot-pill" class="last-refreshed-meta" hidden>Last refreshed at: Loading…</span>
+        </div>
       </div>
 
       <!-- Tab 1: PS4 Pre-Owned -->
@@ -364,6 +378,47 @@
 
       <!-- Tab 5: Collection / Purchased -->
       <div id="panel-purchased" role="tabpanel" aria-labelledby="tab-purchased" class="tabpanel" hidden="until-found">
+        <div class="purchased-fun-bar">
+          <div class="roulette-controls" role="group" aria-label="What Should I Play Next Roulette">
+            <button type="button" id="pur-roulette-btn" class="btn btn-accent">
+              <svg class="btn-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+                <circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"></circle>
+                <circle cx="15.5" cy="8.5" r="1.3" fill="currentColor"></circle>
+                <circle cx="12" cy="12" r="1.3" fill="currentColor"></circle>
+                <circle cx="8.5" cy="15.5" r="1.3" fill="currentColor"></circle>
+                <circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"></circle>
+              </svg>
+              <span>What Should I Play Next?</span>
+            </button>
+            <label for="pur-roulette-plat" class="visually-hidden">Roulette platform filter</label>
+            <select id="pur-roulette-plat" class="sort-select" aria-label="Roulette platform filter">
+              <option value="ALL">All Platforms</option>
+              <option value="PS4">PS4</option>
+              <option value="PS5">PS5</option>
+            </select>
+            <label for="pur-roulette-tag" class="visually-hidden">Roulette genre filter</label>
+            <select id="pur-roulette-tag" class="sort-select" aria-label="Roulette genre filter">
+              <option value="ALL">Any Genre</option>
+            </select>
+            <label class="inline-check" style="min-block-size: auto; font-size: 0.8rem;">
+              <input type="checkbox" id="pur-roulette-include-faulty">
+              <span>Include faulty disc</span>
+            </label>
+          </div>
+
+          <button type="button" id="pur-share-card-btn" class="btn btn-secondary">
+            <svg class="btn-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <path d="M21 15l-5-5L5 21"></path>
+            </svg>
+            <span>Share Stats Card</span>
+          </button>
+        </div>
+
+        <div id="pur-roulette-result" class="roulette-result-card" role="region" aria-live="polite" aria-label="Roulette recommendation" hidden></div>
+
         <div id="purchased-summary-strip" class="purchased-summary-grid">
           <div class="pur-sum-card">
             <span class="pur-sum-label">Total Spent</span>
@@ -412,6 +467,21 @@
         <p id="detail-modal-subtitle" class="muted"></p>
       </div>
       <div class="modal-header-actions">
+        <div class="copy-summary-wrap">
+          <button
+            type="button"
+            id="detail-copy-summary-btn"
+            class="btn btn-secondary btn-compact copy-summary-btn"
+            hidden
+          >
+            <svg class="btn-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span>Copy Summary</span>
+          </button>
+          <span id="detail-copy-tip" class="copy-tip" role="status"></span>
+        </div>
         <button type="button" id="detail-rescrape-btn" class="btn btn-accent">↻ Re-Scrape Game</button>
         <button type="button" id="detail-close-btn" class="btn btn-ghost" aria-label="Close details dialog">✕</button>
       </div>
@@ -481,6 +551,18 @@
             </select>
             <button type="button" id="profile-open-pw-btn" class="btn btn-secondary btn-compact">Edit My Wishlist</button>
             <button type="button" id="profile-open-wl-mgr-btn" class="btn btn-secondary btn-compact" hidden>Edit Master List</button>
+          </div>
+        </div>
+
+        <div class="pref-block shortcuts-help-block">
+          <div class="pref-label-row">
+            <span class="pref-label">Keyboard Shortcuts <span class="shortcut-badge" title="Press ? anywhere outside inputs to open shortcuts">?</span></span>
+          </div>
+          <div class="shortcuts-grid">
+            <span><kbd>/</kbd> Focus search</span>
+            <span><kbd>Esc</kbd> Close dialog</span>
+            <span><kbd>A</kbd> Toggle Near ATL</span>
+            <span><kbd>1</kbd>–<kbd>5</kbd> Switch tabs</span>
           </div>
         </div>
       </section>
@@ -623,6 +705,27 @@
         </div>
         <div id="wl-modal-items" class="wl-modal-items"></div>
       </section>
+    </div>
+  </dialog>
+
+  <!-- Shareable Collection Stats Card Modal -->
+  <dialog id="stats-card-dialog" class="modal" closedby="any" aria-labelledby="stats-dialog-title">
+    <div class="modal-header">
+      <div>
+        <h2 id="stats-dialog-title">Shareable Collection Stats Card</h2>
+        <p class="muted">Rendered cleanly in-browser via HTML5 Canvas — download as PNG or copy text summary.</p>
+      </div>
+      <div class="modal-header-actions">
+        <button type="button" id="stats-download-btn" class="btn btn-accent">⬇ Download PNG</button>
+        <div class="copy-summary-wrap">
+          <button type="button" id="stats-copy-btn" class="btn btn-secondary copy-summary-btn">Copy Summary</button>
+          <span id="stats-copy-tip" class="copy-tip" role="status"></span>
+        </div>
+        <button type="button" id="stats-close-btn" class="btn btn-ghost" aria-label="Close stats card dialog">✕</button>
+      </div>
+    </div>
+    <div class="modal-body stats-canvas-body">
+      <canvas id="stats-card-canvas" width="960" height="540" aria-label="Collection statistics summary card"></canvas>
     </div>
   </dialog>
 

@@ -101,7 +101,10 @@
     "price_paid_raw": "₹1,400",
     "disc_status": "complete",
     "notes": "",
+    "store": "Store",
+    "purchased_at": "2026-12-27",
     "category": "Sony First-Party",
+    "cover_url": "https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_44",
     "year": 2018,
     "relevance_tier": 1,
     "in_personal_wishlist": true,
@@ -115,29 +118,6 @@
     "presets": [
       "Sony First-Party"
     ]
-  },
-  {
-    "id": "detroit-become-human-ps4",
-    "title": "Detroit: Become Human",
-    "platform": "PS4",
-    "purchase_price_inr": 1400,
-    "store": "Store",
-    "purchased_at": "2026-12-27",
-    "year": 2018,
-    "category": "Sony First-Party",
-    "tags": [
-      "Story",
-      "Adventure"
-    ],
-    "aliases": [
-      "Detroit Become Human"
-    ],
-    "cover_url": "https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_44",
-    "in_personal_wishlist": true,
-    "presets": [
-      "Sony First-Party"
-    ],
-    "relevance_tier": 1
   },
   {
     "id": "driveclub-ps4",
@@ -220,16 +200,6 @@
     ]
   },
   {
-<<<<<<< Updated upstream
-    "id": "god-of-war-iii-remastered-ps4",
-    "title": "God of War III Remastered",
-    "platform": "PS4",
-    "purchase_price_inr": 1100,
-    "store": "Store",
-    "purchased_at": "2026-12-27",
-    "year": 2015,
-    "category": "Sony First-Party",
-=======
     "id": "get-even-ps4",
     "title": "Get Even",
     "platform": "PS4",
@@ -253,11 +223,13 @@
     "price_paid_raw": "₹1,100",
     "disc_status": "complete",
     "notes": "",
+    "store": "Store",
+    "purchased_at": "2026-12-27",
     "category": "Sony First-Party",
+    "cover_url": "https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_76",
     "year": 2015,
     "relevance_tier": 1,
     "in_personal_wishlist": true,
->>>>>>> Stashed changes
     "tags": [
       "Action",
       "Adventure"
@@ -267,40 +239,26 @@
       "2018",
       "ascension"
     ],
-<<<<<<< Updated upstream
-    "cover_url": "https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_76",
-    "in_personal_wishlist": true,
-    "presets": [
-      "Sony First-Party"
-    ],
-    "relevance_tier": 1
-=======
     "presets": [
       "Sony First-Party"
     ]
->>>>>>> Stashed changes
   },
   {
     "id": "grand-theft-auto-v-ps4",
     "title": "Grand Theft Auto V",
     "platform": "PS4",
-<<<<<<< Updated upstream
-    "purchase_price_inr": 1000,
-    "store": "Facebook",
-    "purchased_at": "2026-12-27",
-    "year": 2014,
-    "category": "Popular Third-Party (AAA)",
-=======
     "price_paid_inr": 1000.0,
     "purchase_price_inr": 1000.0,
     "price_paid_raw": "₹1,000",
     "disc_status": "complete",
     "notes": "",
+    "store": "Facebook",
+    "purchased_at": "2026-12-27",
     "category": "Popular Third-Party (AAA)",
+    "cover_url": "https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_1182",
     "year": 2014,
     "relevance_tier": 1,
     "in_personal_wishlist": true,
->>>>>>> Stashed changes
     "tags": [
       "Open World",
       "Action",
@@ -315,18 +273,9 @@
       "trilogy",
       "shark card"
     ],
-<<<<<<< Updated upstream
-    "cover_url": "https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_1182",
-    "in_personal_wishlist": true,
-    "presets": [
-      "Popular Third-Party (AAA)"
-    ],
-    "relevance_tier": 1
-=======
     "presets": [
       "Popular Third-Party (AAA)"
     ]
->>>>>>> Stashed changes
   },
   {
     "id": "infamous-second-son-ps4",
@@ -458,7 +407,10 @@
     "price_paid_raw": "₹1,300",
     "disc_status": "play_disc_only",
     "notes": "₹800 Play disc only + ₹500 PS5 upgrade. Missing Data disc; non-resellable until Data disc replaced.",
+    "store": "Store",
+    "purchased_at": "2026-12-27",
     "category": "Sony First-Party",
+    "cover_url": "https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_147",
     "year": 2020,
     "relevance_tier": 1,
     "in_personal_wishlist": true,
@@ -478,35 +430,6 @@
     "presets": [
       "Sony First-Party"
     ]
-  },
-  {
-    "id": "the-last-of-us-part-ii-ps4",
-    "title": "The Last of Us Part II",
-    "platform": "PS4",
-    "purchase_price_inr": 1300,
-    "store": "Store",
-    "purchased_at": "2026-12-27",
-    "year": 2020,
-    "category": "Sony First-Party",
-    "tags": [
-      "Action",
-      "Adventure",
-      "Horror",
-      "Stealth",
-      "Story"
-    ],
-    "aliases": [
-      "The Last of Us Part 2"
-    ],
-    "exclude_keywords": [
-      "remastered"
-    ],
-    "cover_url": "https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_147",
-    "in_personal_wishlist": true,
-    "presets": [
-      "Sony First-Party"
-    ],
-    "relevance_tier": 1
   },
   {
     "id": "the-order-1886-ps4",
@@ -594,7 +517,10 @@
     "price_paid_raw": "₹2,500",
     "disc_status": "complete",
     "notes": "",
+    "store": "store",
+    "purchased_at": "2026-12-27",
     "category": "Popular Third-Party (AAA)",
+    "cover_url": "https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_5313",
     "year": 2026,
     "relevance_tier": 4,
     "in_personal_wishlist": true,
@@ -613,34 +539,6 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ]
-  },
-  {
-    "id": "assassins-creed-black-flag-resynced-ps5",
-    "title": "Assassin's Creed Black Flag Resynced",
-    "platform": "PS5",
-    "purchase_price_inr": 2500,
-    "store": "store",
-    "purchased_at": "2026-12-27",
-    "year": 2026,
-    "category": "Popular Third-Party (AAA)",
-    "tags": [
-      "Action",
-      "Adventure",
-      "Stealth",
-      "Open World"
-    ],
-    "aliases": [
-      "Assassin's Creed: Black Flag Resynced"
-    ],
-    "exclude_keywords": [
-      "rebel collection"
-    ],
-    "cover_url": "https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_5313",
-    "in_personal_wishlist": true,
-    "presets": [
-      "Popular Third-Party (AAA)"
-    ],
-    "relevance_tier": 4
   },
   {
     "id": "avatar-frontiers-of-pandora-ps5",

@@ -268,3 +268,93 @@ def test_api_input_validation_and_error_codes(monkeypatch):
     r_shut = client.post("/api/shutdown")
     assert r_shut.status_code == 200
     assert r_shut.json()["shutting_down"] is True
+
+
+def test_duplicate_normalization_guard_and_repo_merge_safeguards():
+    from pathlib import Path
+    from backend.matcher import normalize_title_for_dedupe
+
+    # Roman numerals and edition suffixes collapse consistently
+    assert normalize_title_for_dedupe("God of War III Remastered") == normalize_title_for_dedupe("God of War 3")
+    assert normalize_title_for_dedupe("Bloodborne: Game of the Year Edition") == normalize_title_for_dedupe("Bloodborne GOTY")
+    assert normalize_title_for_dedupe("Tomb Raider: Definitive Edition") == normalize_title_for_dedupe("Tomb Raider")
+    assert normalize_title_for_dedupe("The Last of Us Part II") == normalize_title_for_dedupe("Last of Us 2")
+
+    client = TestClient(app)
+
+    # Purchased collision (God of War III Remastered PS4 is in purchased.json)
+    r_dup_pur = client.post("/api/wishlist", json={"title": "God of War 3 Remastered", "platform": "PS4"})
+    assert r_dup_pur.status_code == 409
+    assert "duplicate" in r_dup_pur.json()["detail"].lower()
+
+    # Wishlist collision (Batman: Return to Arkham is in wishlist.json)
+    r_dup_wl = client.post("/api/wishlist", json={"title": "Batman: Return to Arkham GOTY", "platform": "PS4"})
+    assert r_dup_wl.status_code == 409
+    assert "duplicate" in r_dup_wl.json()["detail"].lower()
+
+    # force=True allows intentional override, then clean up
+    forced_id = "god-of-war-3-remastered-ps4"
+    try:
+        r_force = client.post(
+            "/api/wishlist",
+            json={"title": "God of War 3 Remastered", "platform": "PS4", "force": True},
+        )
+        assert r_force.status_code == 200
+        assert r_force.json()["entry"]["id"] == forced_id
+    finally:
+        client.delete(f"/api/wishlist/{forced_id}")
+
+    root = Path(__file__).resolve().parent.parent
+    gitattrs = (root / ".gitattributes").read_text(encoding="utf-8")
+    assert "public/prices.json merge=ours" in gitattrs
+
+    run_bat = (root / "run.bat").read_text(encoding="utf-8")
+    assert "git pull --rebase --autostash" in run_bat
+
+    # Catalog exclusions & flagship additions check
+    entries = load_wishlist()
+    ids = {e.id for e in entries}
+    assert not any("fifa" in e.id or "fifa" in e.title.lower() for e in entries)
+    assert "assassins-creed-the-rebel-collection-ps4" not in ids
+    assert "persona-4-arena-ultimax-ps4" not in ids
+    for new_id in (
+        "death-stranding-2-on-the-beach-ps5",
+        "ghost-of-yotei-ps5",
+        "stellar-blade-ps5",
+        "elden-ring-ps5",
+        "assassins-creed-unity-ps4",
+        "dark-souls-trilogy-ps4",
+        "devil-may-cry-hd-collection-ps4",
+        "persona-3-reload-ps5",
+        "metaphor-refantazio-ps5",
+    ):
+        assert new_id in ids
+    by_id = {e.id: e for e in entries}
+    assert "days-gone-remastered-ps5" not in by_id
+    assert "days-gone-ps4" in by_id
+    assert "death-stranding-directors-cut-ps5" in by_id
+    assert "uncharted-legacy-of-thieves-collection-ps5" in by_id
+    assert by_id["the-last-of-us-part-ii-remastered-ps5"].in_personal_wishlist is False
+    assert by_id["horizon-forbidden-west-ps4"].in_personal_wishlist is False
+    assert by_id["days-gone-ps4"].ps5_upgrade == "paid"
+    assert by_id["final-fantasy-vii-remake-ps4"].ps5_upgrade == "free"
+    assert by_id["nier-replicant-ver-1-22474487139-ps4"].search_query == "NieR Replicant"
+    assert by_id["nier-automata-ps4"].title == "NieR: Automata: Game of the YoRHa Edition"
+    assert by_id["final-fantasy-xv-ps4"].title == "Final Fantasy XV: Royal Edition"
+    assert 'id="pur-roulette-btn"' in client.get("/").text
+    assert 'id="stats-card-dialog"' in client.get("/").text
+
+    # Workflow timeout & target price API verification
+    wf_text = (root / ".github" / "workflows" / "scrape_snapshot.yml").read_text(encoding="utf-8")
+    assert "timeout-minutes: 60" in wf_text
+
+    assert client.patch("/api/wishlist/__missing__/target", json={"target_price_inr": 900}).status_code == 404
+    assert client.patch("/api/wishlist/days-gone-ps4/target", json={"target_price_inr": -10}).status_code == 422
+    orig_target = by_id["days-gone-ps4"].target_price_inr
+    try:
+        r_set = client.patch("/api/wishlist/days-gone-ps4/target", json={"target_price_inr": 1150})
+        assert r_set.status_code == 200
+        assert r_set.json()["entry"]["target_price_inr"] == 1150.0
+    finally:
+        client.patch("/api/wishlist/days-gone-ps4/target", json={"target_price_inr": orig_target})
+

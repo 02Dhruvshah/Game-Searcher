@@ -215,3 +215,97 @@ def test_export_snapshot_handles_corrupt_prev_json_and_atl_tiebreak(tmp_path: Pa
     assert chosen is not None
     assert chosen["scraped_at"] == "2026-12-20T00:00:00+00:00"
     assert chosen["store"] == "GameNation"
+
+
+class _DummyEmptyGameNationScraper(BaseScraper):
+    store_id = "gamenation"
+    store_name = "GameNation"
+    region = "IN"
+    currency = "INR"
+
+    async def _scrape(self, query, platform, aliases=(), exclude_keywords=(), fx_rates=None):
+        return [], "empty"
+
+
+def test_export_snapshot_anti_wipe_safeguard_and_additive_fields(tmp_path: Path):
+    wl_path = tmp_path / "wishlist.json"
+    wl_path.write_text(
+        json.dumps(
+            [
+                {
+                    "id": f"item-{i}-ps4",
+                    "title": f"Item {i}: Long Edition",
+                    "platform": "PS4",
+                    "category": "Popular Third-Party (AAA)",
+                    "search_query": f"Item {i}" if i == 0 else None,
+                    "ps5_upgrade": "free" if i == 0 else "",
+                    "target_price_inr": 899.0 if i == 0 else None,
+                }
+                for i in range(5)
+            ]
+        ),
+        encoding="utf-8",
+    )
+    purchased_path = tmp_path / "purchased.json"
+    purchased_path.write_text("[]", encoding="utf-8")
+
+    out_path = tmp_path / "public" / "prices.json"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    # Seed prior snapshot where gamenation had 5 valid offers
+    out_path.write_text(
+        json.dumps(
+            {
+                "games": [
+                    {
+                        "id": f"item-{i}-ps4",
+                        "title": f"Item {i}: Long Edition",
+                        "offers": [
+                            {
+                                "title": f"Item {i} PS4",
+                                "platform": "PS4",
+                                "condition": "used",
+                                "region": "IN",
+                                "store": "GameNation",
+                                "store_id": "gamenation",
+                                "price_local": 799.0,
+                                "currency": "INR",
+                                "price_inr": 799.0,
+                                "in_stock": True,
+                                "stock_detail": "In Stock",
+                                "url": f"https://gamenation.in/{i}",
+                            }
+                        ],
+                    }
+                    for i in range(5)
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    empty_gn = _DummyEmptyGameNationScraper()
+    snap = asyncio.run(
+        build_and_write_snapshot(
+            wishlist_path=wl_path,
+            db_path=tmp_path / "prices.db",
+            purchased_path=purchased_path,
+            output_path=out_path,
+            scrapers_override=[empty_gn],
+        )
+    )
+
+    assert "gamenation" in (snap.get("stale_stores") or [])
+    g0 = snap["games"][0]
+    assert g0["best_india"] is not None
+    assert g0["best_india"]["price_inr"] == 799.0
+    assert g0["best_india"].get("stale") is True
+    assert g0["search_query"] == "Item 0"
+    assert g0["ps5_upgrade"] == "free"
+    assert g0["target_price_inr"] == 899.0
+
+    # Omit optional metadata cleanly when unset
+    g1 = snap["games"][1]
+    assert "search_query" not in g1
+    assert "ps5_upgrade" not in g1
+    assert "target_price_inr" not in g1
+

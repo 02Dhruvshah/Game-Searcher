@@ -19,7 +19,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 28
+    "relevance_tier": 28,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "infamous-first-light-ps4",
@@ -41,7 +44,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 4
+    "relevance_tier": 4,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "killzone-shadow-fall-ps4",
@@ -61,7 +67,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 26
+    "relevance_tier": 26,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "gravity-rush-remastered-ps4",
@@ -84,7 +93,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 30
+    "relevance_tier": 30,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "gravity-rush-2-ps4",
@@ -107,7 +119,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 30
+    "relevance_tier": 30,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "medievil-ps4",
@@ -126,7 +141,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 30
+    "relevance_tier": 30,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "concrete-genie-ps4",
@@ -146,7 +164,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 30
+    "relevance_tier": 30,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "tearaway-unfolded-ps4",
@@ -165,7 +186,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 30
+    "relevance_tier": 30,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "dreams-ps4",
@@ -187,7 +211,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 30
+    "relevance_tier": 30,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "wipeout-omega-collection-ps4",
@@ -206,7 +233,10 @@
       "Collections & Bundles",
       "Sony First-Party"
     ],
-    "relevance_tier": 30
+    "relevance_tier": 30,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "gran-turismo-sport-ps4",
@@ -227,7 +257,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 4
+    "relevance_tier": 4,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "gran-turismo-7-ps4",
@@ -247,7 +280,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "paid",
+    "target_price_inr": null
   },
   {
     "id": "ghost-of-tsushima-ps4",
@@ -270,7 +306,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "paid",
+    "target_price_inr": null
   },
   {
     "id": "ghost-of-tsushima-directors-cut-ps4",
@@ -295,7 +334,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "paid",
+    "target_price_inr": null
   },
   {
     "id": "horizon-zero-dawn-ps4",
@@ -320,7 +362,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "paid",
+    "target_price_inr": null
   },
   {
     "id": "horizon-zero-dawn-complete-edition-ps4",
@@ -347,7 +392,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "paid",
+    "target_price_inr": null
   },
   {
     "id": "horizon-zero-dawn-remastered-ps5",
@@ -371,7 +419,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "horizon-forbidden-west-ps4",
@@ -390,11 +441,14 @@
       "zero dawn"
     ],
     "cover_url": null,
-    "in_personal_wishlist": true,
+    "in_personal_wishlist": false,
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "free",
+    "target_price_inr": null
   },
   {
     "id": "the-last-of-us-remastered-ps4",
@@ -421,7 +475,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "the-last-of-us-part-i-ps5",
@@ -449,7 +506,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "the-last-of-us-part-ii-remastered-ps5",
@@ -469,11 +529,14 @@
     ],
     "exclude_keywords": [],
     "cover_url": null,
-    "in_personal_wishlist": true,
+    "in_personal_wishlist": false,
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "uncharted-4-a-thiefs-end-ps4",
@@ -501,7 +564,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "paid",
+    "target_price_inr": null
   },
   {
     "id": "uncharted-the-lost-legacy-ps4",
@@ -528,7 +594,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "paid",
+    "target_price_inr": null
   },
   {
     "id": "uncharted-legacy-of-thieves-collection-ps5",
@@ -553,7 +622,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "god-of-war-2018-ps4",
@@ -582,7 +654,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "god-of-war-ragnarok-ps4",
@@ -605,7 +680,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "paid",
+    "target_price_inr": null
   },
   {
     "id": "days-gone-ps4",
@@ -628,28 +706,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 1
-  },
-  {
-    "id": "days-gone-remastered-ps5",
-    "title": "Days Gone Remastered",
-    "year": 2025,
-    "platform": "PS5",
-    "category": "Sony First-Party",
-    "tags": [
-      "Action",
-      "Open World",
-      "Horror",
-      "Shooter"
-    ],
-    "aliases": [],
-    "exclude_keywords": [],
-    "cover_url": null,
-    "in_personal_wishlist": true,
-    "presets": [
-      "Sony First-Party"
-    ],
-    "relevance_tier": 4
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "paid",
+    "target_price_inr": null
   },
   {
     "id": "death-stranding-ps4",
@@ -674,7 +734,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "paid",
+    "target_price_inr": null
   },
   {
     "id": "death-stranding-directors-cut-ps5",
@@ -700,7 +763,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "marvels-spider-man-miles-morales-ps4",
@@ -727,7 +793,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "free",
+    "target_price_inr": null
   },
   {
     "id": "marvels-spider-man-2-ps5",
@@ -753,7 +822,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "returnal-ps5",
@@ -772,7 +844,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "sackboy-a-big-adventure-ps4",
@@ -794,7 +869,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 4
+    "relevance_tier": 4,
+    "search_query": null,
+    "ps5_upgrade": "free",
+    "target_price_inr": null
   },
   {
     "id": "astro-bot-ps5",
@@ -815,7 +893,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "demons-souls-ps5",
@@ -838,7 +919,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "ratchet-and-clank-rift-apart-ps5",
@@ -860,7 +944,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "until-dawn-ps4",
@@ -882,11 +969,14 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "heavy-rain-beyond-two-souls-collection-ps4",
-    "title": "Heavy Rain & Beyond: Two Souls Collection",
+    "title": "The Heavy Rain & Beyond: Two Souls Collection",
     "year": 2016,
     "platform": "PS4",
     "category": "Sony First-Party",
@@ -897,7 +987,8 @@
     "aliases": [
       "Heavy Rain and Beyond Two Souls Collection",
       "Heavy Rain Beyond Two Souls",
-      "The Heavy Rain & Beyond: Two Souls Collection"
+      "The Heavy Rain & Beyond: Two Souls Collection",
+      "Heavy Rain & Beyond: Two Souls Collection"
     ],
     "exclude_keywords": [],
     "cover_url": null,
@@ -906,7 +997,10 @@
       "Sony First-Party",
       "Collections & Bundles"
     ],
-    "relevance_tier": 4
+    "relevance_tier": 4,
+    "search_query": "Heavy Rain Beyond Two Souls",
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "dishonored-prey-arkane-collection-ps4",
@@ -930,7 +1024,10 @@
     "presets": [
       "Collections & Bundles"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "dishonored-definitive-edition-ps4",
@@ -956,7 +1053,10 @@
     "presets": [
       "Collections & Bundles"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "dishonored-2-ps4",
@@ -980,7 +1080,10 @@
     "presets": [
       "Collections & Bundles"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "dishonored-death-of-the-outsider-ps4",
@@ -1004,7 +1107,10 @@
     "presets": [
       "Collections & Bundles"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "prey-ps4",
@@ -1026,7 +1132,10 @@
     "presets": [
       "Collections & Bundles"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "batman-return-to-arkham-ps4",
@@ -1052,7 +1161,10 @@
       "Collections & Bundles",
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "batman-arkham-collection-ps4",
@@ -1078,29 +1190,10 @@
       "Collections & Bundles",
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 5
-  },
-  {
-    "id": "assassins-creed-the-rebel-collection-ps4",
-    "title": "Assassin's Creed: The Rebel Collection",
-    "year": 2019,
-    "platform": "PS4",
-    "category": "Collections & Bundles",
-    "tags": [
-      "Action",
-      "Stealth",
-      "Open World"
-    ],
-    "aliases": [
-      "Assassins Creed The Rebel Collection"
-    ],
-    "exclude_keywords": [],
-    "cover_url": null,
-    "in_personal_wishlist": true,
-    "presets": [
-      "Collections & Bundles"
-    ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "assassins-creed-iii-remastered-ps4",
@@ -1127,7 +1220,10 @@
       "Collections & Bundles",
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "assassins-creed-origins-ps4",
@@ -1150,7 +1246,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "assassins-creed-valhalla-ps4",
@@ -1173,7 +1272,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "free",
+    "target_price_inr": null
   },
   {
     "id": "bioshock-the-collection-ps4",
@@ -1196,7 +1298,10 @@
       "Collections & Bundles",
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "metro-redux-ps4",
@@ -1219,7 +1324,10 @@
     "presets": [
       "Collections & Bundles"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "the-yakuza-remastered-collection-ps4",
@@ -1242,7 +1350,10 @@
     "presets": [
       "Collections & Bundles"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "tomb-raider-definitive-edition-ps4",
@@ -1271,7 +1382,10 @@
       "Collections & Bundles",
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "rise-of-the-tomb-raider-20-year-celebration-ps4",
@@ -1299,7 +1413,10 @@
       "Collections & Bundles",
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "shadow-of-the-tomb-raider-definitive-edition-ps4",
@@ -1326,7 +1443,10 @@
       "Collections & Bundles",
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "tomb-raider-i-iii-remastered-ps4",
@@ -1351,7 +1471,10 @@
     "presets": [
       "Collections & Bundles"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "mass-effect-legendary-edition-ps4",
@@ -1374,7 +1497,10 @@
       "Collections & Bundles",
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "borderlands-the-handsome-collection-ps4",
@@ -1401,7 +1527,10 @@
       "Collections & Bundles",
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "kingdom-hearts-the-story-so-far-ps4",
@@ -1428,11 +1557,14 @@
     "presets": [
       "Collections & Bundles"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "kingdom-hearts-all-in-one-package-ps4",
-    "title": "Kingdom Hearts All-In-One Package",
+    "title": "Kingdom Hearts: All-in-One Package",
     "year": 2020,
     "platform": "PS4",
     "category": "Collections & Bundles",
@@ -1442,7 +1574,8 @@
       "Adventure"
     ],
     "aliases": [
-      "Kingdom Hearts All In One"
+      "Kingdom Hearts All In One",
+      "Kingdom Hearts All-In-One Package"
     ],
     "exclude_keywords": [],
     "cover_url": null,
@@ -1450,7 +1583,10 @@
     "presets": [
       "Collections & Bundles"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "mafia-trilogy-ps4",
@@ -1474,7 +1610,10 @@
       "Collections & Bundles",
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "spyro-reignited-trilogy-ps4",
@@ -1494,7 +1633,10 @@
       "Collections & Bundles",
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "crash-bandicoot-n-sane-trilogy-ps4",
@@ -1519,7 +1661,10 @@
       "Collections & Bundles",
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "sifu-ps4",
@@ -1538,7 +1683,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 4
+    "relevance_tier": 4,
+    "search_query": null,
+    "ps5_upgrade": "free",
+    "target_price_inr": null
   },
   {
     "id": "resident-evil-origins-collection-ps4",
@@ -1558,7 +1706,10 @@
     "presets": [
       "Third-Party & Rare"
     ],
-    "relevance_tier": 12
+    "relevance_tier": 12,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "resident-evil-2-ps4",
@@ -1582,7 +1733,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "free",
+    "target_price_inr": null
   },
   {
     "id": "resident-evil-3-ps4",
@@ -1604,7 +1758,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 4
+    "relevance_tier": 4,
+    "search_query": null,
+    "ps5_upgrade": "free",
+    "target_price_inr": null
   },
   {
     "id": "resident-evil-4-ps4",
@@ -1624,7 +1781,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "free",
+    "target_price_inr": null
   },
   {
     "id": "resident-evil-5-ps4",
@@ -1645,7 +1805,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 4
+    "relevance_tier": 4,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "resident-evil-6-ps4",
@@ -1666,7 +1829,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 4
+    "relevance_tier": 4,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "resident-evil-village-ps4",
@@ -1689,7 +1855,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "free",
+    "target_price_inr": null
   },
   {
     "id": "fist-of-the-north-star-lost-paradise-ps4",
@@ -1712,7 +1881,10 @@
     "presets": [
       "Third-Party & Rare"
     ],
-    "relevance_tier": 24
+    "relevance_tier": 24,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "13-sentinels-aegis-rim-ps4",
@@ -1735,7 +1907,10 @@
     "presets": [
       "Third-Party & Rare"
     ],
-    "relevance_tier": 22
+    "relevance_tier": 22,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "odin-sphere-leifthrasir-ps4",
@@ -1755,7 +1930,10 @@
     "presets": [
       "Third-Party & Rare"
     ],
-    "relevance_tier": 22
+    "relevance_tier": 22,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "dragons-crown-pro-ps4",
@@ -1778,7 +1956,10 @@
     "presets": [
       "Third-Party & Rare"
     ],
-    "relevance_tier": 22
+    "relevance_tier": 22,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "sakura-wars-ps4",
@@ -1799,7 +1980,10 @@
     "presets": [
       "Third-Party & Rare"
     ],
-    "relevance_tier": 24
+    "relevance_tier": 24,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "shadow-of-the-beast-ps4",
@@ -1820,7 +2004,10 @@
       "Third-Party & Rare",
       "Sony First-Party"
     ],
-    "relevance_tier": 29
+    "relevance_tier": 29,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "alienation-ps4",
@@ -1844,7 +2031,10 @@
       "Third-Party & Rare",
       "Sony First-Party"
     ],
-    "relevance_tier": 29
+    "relevance_tier": 29,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "matterfall-ps4",
@@ -1866,7 +2056,10 @@
       "Third-Party & Rare",
       "Sony First-Party"
     ],
-    "relevance_tier": 29
+    "relevance_tier": 29,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "castlevania-requiem-ps4",
@@ -1889,7 +2082,10 @@
     "presets": [
       "Third-Party & Rare"
     ],
-    "relevance_tier": 22
+    "relevance_tier": 22,
+    "search_query": "Castlevania Requiem",
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "witch-and-the-hundred-knight-revival-ps4",
@@ -1913,7 +2109,10 @@
     "presets": [
       "Third-Party & Rare"
     ],
-    "relevance_tier": 29
+    "relevance_tier": 29,
+    "search_query": "Witch and the Hundred Knight",
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "nioh-collection-ps5",
@@ -1936,7 +2135,10 @@
       "Collections & Bundles",
       "Sony First-Party"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "watch-dogs-2-ps4",
@@ -1959,7 +2161,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 4
+    "relevance_tier": 4,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "mgs-v-definitive-experience-ps4",
@@ -1984,7 +2189,10 @@
       "Collections & Bundles",
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "mgs-v-ground-zeroes-ps4",
@@ -2010,7 +2218,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 4
+    "relevance_tier": 4,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "mgs-v-the-phantom-pain-ps4",
@@ -2037,7 +2248,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 4
+    "relevance_tier": 4,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "kingdom-come-deliverance-ps4",
@@ -2062,7 +2276,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 4
+    "relevance_tier": 4,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "outlast-trinity-ps4",
@@ -2083,7 +2300,10 @@
     "presets": [
       "Collections & Bundles"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "a-plague-tale-innocence-ps4",
@@ -2108,7 +2328,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 4
+    "relevance_tier": 4,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "a-plague-tale-requiem-ps5",
@@ -2132,11 +2355,14 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 4
+    "relevance_tier": 4,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "final-fantasy-xv-ps4",
-    "title": "Final Fantasy XV",
+    "title": "Final Fantasy XV: Royal Edition",
     "year": 2016,
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
@@ -2148,7 +2374,9 @@
     ],
     "aliases": [
       "Final Fantasy 15",
-      "Final Fantasy XV Royal Edition"
+      "Final Fantasy XV Royal Edition",
+      "Final Fantasy XV",
+      "FFXV"
     ],
     "exclude_keywords": [
       "xvi",
@@ -2159,7 +2387,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 4
+    "relevance_tier": 4,
+    "search_query": "Final Fantasy XV",
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "final-fantasy-vii-remake-ps4",
@@ -2184,7 +2415,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "free",
+    "target_price_inr": null
   },
   {
     "id": "final-fantasy-vii-rebirth-ps5",
@@ -2209,7 +2443,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "crysis-remastered-trilogy-ps4",
@@ -2231,7 +2468,10 @@
     "presets": [
       "Collections & Bundles"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "dark-souls-trilogy-ps4",
@@ -2251,7 +2491,10 @@
     "presets": [
       "Collections & Bundles"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "lego-marvel-collection-ps4",
@@ -2274,7 +2517,10 @@
       "Collections & Bundles",
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "lego-harry-potter-collection-ps4",
@@ -2296,7 +2542,10 @@
       "Collections & Bundles",
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "journey-collectors-edition-ps4",
@@ -2318,11 +2567,14 @@
     "presets": [
       "Collections & Bundles"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "nier-automata-ps4",
-    "title": "NieR: Automata",
+    "title": "NieR: Automata: Game of the YoRHa Edition",
     "year": 2017,
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
@@ -2333,7 +2585,8 @@
     ],
     "aliases": [
       "NieR Automata",
-      "NieR Automata Game of the YoRHa Edition"
+      "NieR Automata Game of the YoRHa Edition",
+      "NieR: Automata"
     ],
     "exclude_keywords": [
       "replicant"
@@ -2343,7 +2596,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": "NieR Automata",
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "persona-5-royal-ps4",
@@ -2369,7 +2625,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "deathloop-ps5",
@@ -2390,7 +2649,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 4
+    "relevance_tier": 4,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "lost-soul-aside-ps5",
@@ -2410,7 +2672,10 @@
     "presets": [
       "Sony First-Party"
     ],
-    "relevance_tier": 4
+    "relevance_tier": 4,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "watch-dogs-ps4",
@@ -2435,7 +2700,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 4
+    "relevance_tier": 4,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "batman-arkham-knight-ps4",
@@ -2462,7 +2730,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 3
+    "relevance_tier": 3,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "assassins-creed-iv-black-flag-ps4",
@@ -2491,7 +2762,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 3
+    "relevance_tier": 3,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "assassins-creed-shadows-ps5",
@@ -2514,7 +2788,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 1
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "ghostwire-tokyo-ps5",
@@ -2536,7 +2813,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 4
+    "relevance_tier": 4,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "grand-theft-auto-v-ps5",
@@ -2563,7 +2843,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 2
+    "relevance_tier": 2,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "lords-of-the-fallen-ps5",
@@ -2585,7 +2868,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 3
+    "relevance_tier": 3,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "hitman-3-ps4",
@@ -2611,7 +2897,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 3
+    "relevance_tier": 3,
+    "search_query": null,
+    "ps5_upgrade": "free",
+    "target_price_inr": null
   },
   {
     "id": "hitman-3-ps5",
@@ -2637,7 +2926,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 3
+    "relevance_tier": 3,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "hitman-world-of-assassination-ps5",
@@ -2660,7 +2952,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 2
+    "relevance_tier": 2,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "lego-star-wars-the-skywalker-saga-ps4",
@@ -2686,7 +2981,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 4
+    "relevance_tier": 4,
+    "search_query": null,
+    "ps5_upgrade": "free",
+    "target_price_inr": null
   },
   {
     "id": "lego-star-wars-the-skywalker-saga-ps5",
@@ -2712,7 +3010,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 4
+    "relevance_tier": 4,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "lego-star-wars-the-force-awakens-ps4",
@@ -2737,7 +3038,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 6
+    "relevance_tier": 6,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "lego-marvel-super-heroes-ps4",
@@ -2763,7 +3067,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "lego-marvel-super-heroes-2-ps4",
@@ -2787,7 +3094,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "lego-marvels-avengers-ps4",
@@ -2813,7 +3123,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 6
+    "relevance_tier": 6,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "lego-batman-3-beyond-gotham-ps4",
@@ -2836,7 +3149,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "lego-dc-super-villains-ps4",
@@ -2860,7 +3176,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "lego-jurassic-world-ps4",
@@ -2881,7 +3200,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 6
+    "relevance_tier": 6,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "lego-the-incredibles-ps4",
@@ -2905,7 +3227,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 6
+    "relevance_tier": 6,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "lego-ninjago-movie-video-game-ps4",
@@ -2929,7 +3254,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 6
+    "relevance_tier": 6,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "lego-worlds-ps4",
@@ -2950,7 +3278,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 7
+    "relevance_tier": 7,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "lego-the-hobbit-ps4",
@@ -2971,7 +3302,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 7
+    "relevance_tier": 7,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "the-lego-movie-videogame-ps4",
@@ -2996,7 +3330,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 6
+    "relevance_tier": 6,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "the-lego-movie-2-videogame-ps4",
@@ -3019,7 +3356,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 6
+    "relevance_tier": 6,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "lego-city-undercover-ps4",
@@ -3041,7 +3381,10 @@
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 5
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
     "id": "lego-horizon-adventures-ps5",
@@ -3063,57 +3406,1013 @@
       "Popular Third-Party (AAA)",
       "Sony First-Party"
     ],
-    "relevance_tier": 3
-<<<<<<< Updated upstream
+    "relevance_tier": 3,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
-    "id": "lost-judgment-ps4",
-    "title": "Lost Judgment",
-    "year": null,
-    "platform": "PS4",
-    "category": "Popular Third-Party (AAA)",
-    "tags": [],
+    "id": "death-stranding-2-on-the-beach-ps5",
+    "title": "Death Stranding 2: On the Beach",
+    "year": 2025,
+    "platform": "PS5",
+    "category": "Sony First-Party",
+    "tags": [
+      "Action",
+      "Adventure",
+      "Open World",
+      "Story"
+    ],
+    "aliases": [
+      "Death Stranding 2"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1,
+    "search_query": "Death Stranding 2",
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "ghost-of-yotei-ps5",
+    "title": "Ghost of Yōtei",
+    "year": 2025,
+    "platform": "PS5",
+    "category": "Sony First-Party",
+    "tags": [
+      "Action",
+      "Adventure",
+      "Open World",
+      "Stealth",
+      "Story"
+    ],
+    "aliases": [
+      "Ghost of Yotei"
+    ],
+    "exclude_keywords": [
+      "tsushima"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "saros-ps5",
+    "title": "Saros",
+    "year": 2026,
+    "platform": "PS5",
+    "category": "Sony First-Party",
+    "tags": [
+      "Action",
+      "Shooter",
+      "Horror"
+    ],
     "aliases": [],
     "exclude_keywords": [],
     "cover_url": null,
     "in_personal_wishlist": true,
     "presets": [
-      "Popular Third-Party (AAA)"
+      "Sony First-Party"
     ],
-    "relevance_tier": 10
+    "relevance_tier": 2,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
-    "id": "metal-gear-solid-master-collection-vol-1-ps5",
-    "title": "Metal Gear Solid: Master Collection Vol. 1",
-    "year": null,
+    "id": "marvels-wolverine-ps5",
+    "title": "Marvel's Wolverine",
+    "year": 2026,
+    "platform": "PS5",
+    "category": "Sony First-Party",
+    "tags": [
+      "Action",
+      "Adventure",
+      "Story"
+    ],
+    "aliases": [
+      "Marvels Wolverine",
+      "Wolverine PS5"
+    ],
+    "exclude_keywords": [
+      "x-men origins",
+      "ps3"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "stellar-blade-ps5",
+    "title": "Stellar Blade",
+    "year": 2024,
+    "platform": "PS5",
+    "category": "Sony First-Party",
+    "tags": [
+      "Action",
+      "Adventure",
+      "RPG"
+    ],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "rise-of-the-ronin-ps5",
+    "title": "Rise of the Ronin",
+    "year": 2024,
+    "platform": "PS5",
+    "category": "Sony First-Party",
+    "tags": [
+      "Action",
+      "RPG",
+      "Open World",
+      "Adventure"
+    ],
+    "aliases": [],
+    "exclude_keywords": [],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 2,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "until-dawn-ps5",
+    "title": "Until Dawn",
+    "year": 2024,
+    "platform": "PS5",
+    "category": "Sony First-Party",
+    "tags": [
+      "Horror",
+      "Adventure",
+      "Story"
+    ],
+    "aliases": [
+      "Until Dawn Remake",
+      "Until Dawn PS5"
+    ],
+    "exclude_keywords": [
+      "rush of blood",
+      "ps4"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 2,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "god-of-war-ragnarok-ps5",
+    "title": "God of War Ragnarök",
+    "year": 2022,
+    "platform": "PS5",
+    "category": "Sony First-Party",
+    "tags": [
+      "Action",
+      "Adventure",
+      "Story"
+    ],
+    "aliases": [
+      "God of War Ragnarok"
+    ],
+    "exclude_keywords": [
+      "ps4",
+      "2018",
+      "remastered"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "gran-turismo-7-ps5",
+    "title": "Gran Turismo 7",
+    "year": 2022,
+    "platform": "PS5",
+    "category": "Sony First-Party",
+    "tags": [
+      "Racing"
+    ],
+    "aliases": [
+      "GT7",
+      "Gran Turismo 7 PS5"
+    ],
+    "exclude_keywords": [
+      "sport",
+      "ps4"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 2,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "sackboy-a-big-adventure-ps5",
+    "title": "Sackboy: A Big Adventure",
+    "year": 2020,
+    "platform": "PS5",
+    "category": "Sony First-Party",
+    "tags": [
+      "Platformer",
+      "Co-op",
+      "Adventure"
+    ],
+    "aliases": [
+      "Sackboy A Big Adventure"
+    ],
+    "exclude_keywords": [
+      "ps4"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 3,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "helldivers-2-ps5",
+    "title": "Helldivers 2",
+    "year": 2024,
+    "platform": "PS5",
+    "category": "Sony First-Party",
+    "tags": [
+      "Shooter",
+      "Action",
+      "Co-op"
+    ],
+    "aliases": [
+      "Helldivers II"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 2,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "ghost-of-tsushima-directors-cut-ps5",
+    "title": "Ghost of Tsushima Director's Cut",
+    "year": 2021,
+    "platform": "PS5",
+    "category": "Sony First-Party",
+    "tags": [
+      "Action",
+      "Adventure",
+      "Open World",
+      "Stealth",
+      "Story"
+    ],
+    "aliases": [
+      "Ghost of Tsushima Directors Cut"
+    ],
+    "exclude_keywords": [
+      "ps4"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "assassins-creed-unity-ps4",
+    "title": "Assassin's Creed Unity",
+    "year": 2014,
+    "platform": "PS4",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "Action",
+      "Stealth",
+      "Open World"
+    ],
+    "aliases": [
+      "Assassin's Creed: Unity"
+    ],
+    "exclude_keywords": [
+      "double pack",
+      "chronicles"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 4,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "assassins-creed-rogue-remastered-ps4",
+    "title": "Assassin's Creed Rogue Remastered",
+    "year": 2018,
+    "platform": "PS4",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "Action",
+      "Stealth",
+      "Open World"
+    ],
+    "aliases": [
+      "Assassin's Creed Rogue"
+    ],
+    "exclude_keywords": [
+      "ps3",
+      "switch",
+      "rebel"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 4,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "assassins-creed-chronicles-trilogy-pack-ps4",
+    "title": "Assassin's Creed Chronicles Trilogy Pack",
+    "year": 2016,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "Action",
+      "Stealth",
+      "Platformer"
+    ],
+    "aliases": [
+      "Assassin's Creed Chronicles",
+      "Assassin's Creed Chronicles Trilogy"
+    ],
+    "exclude_keywords": [
+      "vita",
+      "ps vita"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles"
+    ],
+    "relevance_tier": 6,
+    "search_query": "Assassin's Creed Chronicles",
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "assassins-creed-valhalla-ps5",
+    "title": "Assassin's Creed Valhalla",
+    "year": 2020,
     "platform": "PS5",
     "category": "Popular Third-Party (AAA)",
-    "tags": [],
+    "tags": [
+      "Action",
+      "RPG",
+      "Open World",
+      "Stealth"
+    ],
     "aliases": [],
-    "exclude_keywords": [],
+    "exclude_keywords": [
+      "ps4",
+      "novel",
+      "art book"
+    ],
     "cover_url": null,
     "in_personal_wishlist": true,
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 10
+    "relevance_tier": 3,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
   },
   {
-    "id": "fifa-17-ps4",
-    "title": "FIFA 17",
-    "year": null,
+    "id": "assassins-creed-mirage-ps4",
+    "title": "Assassin's Creed Mirage",
+    "year": 2023,
     "platform": "PS4",
     "category": "Popular Third-Party (AAA)",
-    "tags": [],
+    "tags": [
+      "Action",
+      "Stealth",
+      "Open World"
+    ],
     "aliases": [],
+    "exclude_keywords": [
+      "ps5"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 3,
+    "search_query": null,
+    "ps5_upgrade": "free",
+    "target_price_inr": null
+  },
+  {
+    "id": "assassins-creed-mirage-ps5",
+    "title": "Assassin's Creed Mirage",
+    "year": 2023,
+    "platform": "PS5",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "Action",
+      "Stealth",
+      "Open World"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "ps4"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 3,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "assassins-creed-origins-and-odyssey-double-pack-ps4",
+    "title": "Assassin's Creed Origins & Odyssey Double Pack",
+    "year": 2020,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "Action",
+      "RPG",
+      "Open World",
+      "Stealth",
+      "rare"
+    ],
+    "aliases": [
+      "Assassin's Creed Origins Odyssey Double Pack",
+      "AC Origins Odyssey",
+      "Assassin's Creed Origins & Odyssey"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null,
+    "in_personal_wishlist": false,
+    "presets": [
+      "Collections & Bundles",
+      "Third-Party & Rare",
+      "Rare Only"
+    ],
+    "relevance_tier": 12,
+    "search_query": "AC Origins Odyssey",
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "the-dark-pictures-anthology-triple-pack-ps4",
+    "title": "The Dark Pictures Anthology Triple Pack",
+    "year": 2021,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "Horror",
+      "Adventure",
+      "Story",
+      "Co-op"
+    ],
+    "aliases": [
+      "Dark Pictures Anthology Triple Pack",
+      "Dark Pictures Triple Pack"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles"
+    ],
+    "relevance_tier": 6,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "unravel-yarny-bundle-ps4",
+    "title": "Unravel Yarny Bundle",
+    "year": 2018,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "Platformer",
+      "Adventure",
+      "Co-op"
+    ],
+    "aliases": [
+      "Unravel 1 & 2",
+      "Unravel Two Yarny Bundle"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles"
+    ],
+    "relevance_tier": 6,
+    "search_query": "Unravel Yarny",
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "shenmue-i-and-ii-ps4",
+    "title": "Shenmue I & II",
+    "year": 2018,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "Action",
+      "Adventure",
+      "Story"
+    ],
+    "aliases": [
+      "Shenmue 1 & 2",
+      "Shenmue 1 and 2",
+      "Shenmue I and II"
+    ],
+    "exclude_keywords": [
+      "shenmue iii",
+      "shenmue 3"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles"
+    ],
+    "relevance_tier": 7,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "a-plague-tale-collection-ps5",
+    "title": "A Plague Tale Collection",
+    "year": 2023,
+    "platform": "PS5",
+    "category": "Collections & Bundles",
+    "tags": [
+      "Action",
+      "Adventure",
+      "Stealth",
+      "Story"
+    ],
+    "aliases": [
+      "Plague Tale Collection"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles"
+    ],
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "wolfenstein-the-two-pack-ps4",
+    "title": "Wolfenstein: The Two-Pack",
+    "year": 2017,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "FPS",
+      "Shooter",
+      "Action"
+    ],
+    "aliases": [
+      "Wolfenstein Two-Pack",
+      "Wolfenstein Double Pack",
+      "Wolfenstein The New Order and The Old Blood"
+    ],
+    "exclude_keywords": [
+      "colossus",
+      "youngblood"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles"
+    ],
+    "relevance_tier": 6,
+    "search_query": "Wolfenstein Two Pack",
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "the-walking-dead-the-telltale-definitive-series-ps4",
+    "title": "The Walking Dead: The Telltale Definitive Series",
+    "year": 2019,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "Adventure",
+      "Story",
+      "Horror"
+    ],
+    "aliases": [
+      "Walking Dead Telltale Definitive Series",
+      "The Walking Dead Definitive Series"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles"
+    ],
+    "relevance_tier": 6,
+    "search_query": "Walking Dead Telltale Definitive",
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "devil-may-cry-hd-collection-ps4",
+    "title": "Devil May Cry HD Collection",
+    "year": 2018,
+    "platform": "PS4",
+    "category": "Collections & Bundles",
+    "tags": [
+      "Action",
+      "Adventure"
+    ],
+    "aliases": [
+      "DMC HD Collection"
+    ],
+    "exclude_keywords": [
+      "ps3",
+      "devil may cry 5",
+      "dmc 5"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles"
+    ],
+    "relevance_tier": 5,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "lego-harry-potter-collection-ps5",
+    "title": "LEGO Harry Potter Collection",
+    "year": 2024,
+    "platform": "PS5",
+    "category": "Collections & Bundles",
+    "tags": [
+      "LEGO",
+      "Action",
+      "Adventure",
+      "Co-op"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "ps4",
+      "switch"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Collections & Bundles",
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 4,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "elden-ring-ps5",
+    "title": "Elden Ring",
+    "year": 2022,
+    "platform": "PS5",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "RPG",
+      "Action",
+      "Open World",
+      "Adventure"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "nightreign",
+      "guide",
+      "book",
+      "ps4"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 1,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "resonance-a-plague-tale-legacy-ps5",
+    "title": "Resonance: A Plague Tale Legacy",
+    "year": 2026,
+    "platform": "PS5",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "Action",
+      "Adventure",
+      "Stealth",
+      "Story"
+    ],
+    "aliases": [
+      "Resonance A Plague Tale Legacy"
+    ],
     "exclude_keywords": [],
     "cover_url": null,
     "in_personal_wishlist": true,
     "presets": [
       "Popular Third-Party (AAA)"
     ],
-    "relevance_tier": 10
-=======
->>>>>>> Stashed changes
+    "relevance_tier": 4,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "nioh-3-ps5",
+    "title": "Nioh 3",
+    "year": 2026,
+    "platform": "PS5",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "RPG",
+      "Action"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "collection",
+      "nioh 2"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 3,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "wo-long-fallen-dynasty-ps5",
+    "title": "Wo Long: Fallen Dynasty",
+    "year": 2023,
+    "platform": "PS5",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "RPG",
+      "Action"
+    ],
+    "aliases": [
+      "Wo Long Fallen Dynasty"
+    ],
+    "exclude_keywords": [
+      "ps4"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 4,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "nier-replicant-ver-1-22474487139-ps4",
+    "title": "NieR Replicant ver.1.22474487139...",
+    "year": 2021,
+    "platform": "PS4",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "RPG",
+      "Action",
+      "Story"
+    ],
+    "aliases": [
+      "NieR Replicant",
+      "Nier Replicant ver 1.22"
+    ],
+    "exclude_keywords": [
+      "automata",
+      "ps3"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Third-Party & Rare",
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 5,
+    "search_query": "NieR Replicant",
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "neon-white-ps5",
+    "title": "Neon White",
+    "year": 2022,
+    "platform": "PS5",
+    "category": "Third-Party & Rare",
+    "tags": [
+      "FPS",
+      "Platformer",
+      "Action",
+      "rare"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "switch"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Third-Party & Rare",
+      "Rare Only"
+    ],
+    "relevance_tier": 12,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "persona-5-royal-ps5",
+    "title": "Persona 5 Royal",
+    "year": 2022,
+    "platform": "PS5",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "RPG",
+      "Story",
+      "Adventure"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "strikers",
+      "tactica",
+      "ps4"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 3,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "persona-3-reload-ps5",
+    "title": "Persona 3 Reload",
+    "year": 2024,
+    "platform": "PS5",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "RPG",
+      "Story",
+      "Adventure"
+    ],
+    "aliases": [],
+    "exclude_keywords": [
+      "ps4"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 3,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "metaphor-refantazio-ps5",
+    "title": "Metaphor: ReFantazio",
+    "year": 2024,
+    "platform": "PS5",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "RPG",
+      "Story",
+      "Adventure"
+    ],
+    "aliases": [
+      "Metaphor ReFantazio"
+    ],
+    "exclude_keywords": [],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 2,
+    "search_query": null,
+    "ps5_upgrade": "",
+    "target_price_inr": null
+  },
+  {
+    "id": "shin-megami-tensei-v-vengeance-ps5",
+    "title": "Shin Megami Tensei V: Vengeance",
+    "year": 2024,
+    "platform": "PS5",
+    "category": "Popular Third-Party (AAA)",
+    "tags": [
+      "RPG",
+      "Story",
+      "Adventure"
+    ],
+    "aliases": [
+      "SMT V Vengeance",
+      "Shin Megami Tensei 5 Vengeance"
+    ],
+    "exclude_keywords": [
+      "switch"
+    ],
+    "cover_url": null,
+    "in_personal_wishlist": true,
+    "presets": [
+      "Popular Third-Party (AAA)"
+    ],
+    "relevance_tier": 5,
+    "search_query": "Shin Megami Tensei V",
+    "ps5_upgrade": "",
+    "target_price_inr": null
   }
 ]

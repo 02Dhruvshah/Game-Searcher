@@ -69,3 +69,7 @@ def test_insights_detects_uk_bundle_new_beats_used_and_used_oos():
     assert "used_oos_new_only" in card_types
     assert "new_beats_used" in card_types
     assert "all_time_low" in card_types
+    assert "import_arbitrage" in card_types
+
+    arb_cards = [c for c in cards if c["type"] == "import_arbitrage"]
+    assert any("watch-dogs" in c["id"] and "% Cheaper" in c["badge"] for c in arb_cards)
