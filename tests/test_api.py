@@ -172,6 +172,15 @@ def test_add_and_delete_wishlist_roundtrip():
         wish_ids = {row["game"]["id"] for row in client.get("/api/wishlist").json()["items"]}
         assert wid not in wish_ids
 
+        # Update disc status & notes via PATCH /api/purchased/{id}
+        r_patch = client.patch(
+            f"/api/purchased/{wid}",
+            json={"disc_status": "play_disc_only", "notes": "Missing data disc test"},
+        )
+        assert r_patch.status_code == 200
+        assert r_patch.json()["purchased"]["disc_status"] == "play_disc_only"
+        assert r_patch.json()["purchased"]["notes"] == "Missing data disc test"
+
         # Details endpoint still works for purchased discs
         r_det_pur = client.get(f"/api/wishlist/{wid}/details")
         assert r_det_pur.status_code == 200
@@ -198,7 +207,6 @@ def test_catalog_expansion_and_preset_separation():
         "batman-return-to-arkham-ps4",
         "batman-arkham-collection-ps4",
         "assassins-creed-iv-black-flag-ps4",
-        "assassins-creed-black-flag-resynced-ps5",
         "assassins-creed-shadows-ps5",
         "ghostwire-tokyo-ps5",
         "grand-theft-auto-v-ps5",
@@ -206,6 +214,7 @@ def test_catalog_expansion_and_preset_separation():
         "hitman-3-ps4",
         "hitman-3-ps5",
         "hitman-world-of-assassination-ps5",
+        "lego-star-wars-the-skywalker-saga-ps4",
         "lego-star-wars-the-skywalker-saga-ps5",
         "lego-horizon-adventures-ps5",
     ):
@@ -215,9 +224,29 @@ def test_catalog_expansion_and_preset_separation():
     assert by_id["wipeout-omega-collection-ps4"].in_personal_wishlist is False
     assert "Collections & Bundles" in by_id["wipeout-omega-collection-ps4"].presets
     # Niche titles carry higher relevance_tier numbers so AAA titles sort first
-    assert by_id["gravity-rush-remastered-ps4"].relevance_tier > by_id["grand-theft-auto-v-ps4"].relevance_tier
-    # Marvel's Spider-Man PS4 stays in purchased without overlapping wishlist
-    assert "marvels-spider-man-ps4" not in by_id
+    assert by_id["gravity-rush-remastered-ps4"].relevance_tier > by_id["grand-theft-auto-v-ps5"].relevance_tier
+
+    # Owned collection has 34 exact discs, zero overlap with wishlist, no FIFA 17
+    from backend.export_snapshot import load_purchased
+
+    purchased_items = load_purchased()
+    assert len(purchased_items) == 34
+    pur_ids = {p["id"] for p in purchased_items}
+    assert "fifa-17-ps4" not in pur_ids and "fifa-17-ps4" not in by_id
+    for owned_id in (
+        "assassins-creed-black-flag-resynced-ps5",
+        "grand-theft-auto-v-ps4",
+        "god-of-war-iii-remastered-ps4",
+        "detroit-become-human-ps4",
+        "the-last-of-us-part-ii-ps4",
+        "marvels-spider-man-ps4",
+        "bloodborne-ps4",
+        "get-even-ps4",
+        "the-outer-worlds-ps4",
+    ):
+        assert owned_id in pur_ids
+        assert owned_id not in by_id
+    assert sum(p["price_paid_inr"] for p in purchased_items) == 31161.0
 
 
 def test_api_input_validation_and_error_codes(monkeypatch):

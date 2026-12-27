@@ -8,6 +8,7 @@ SearchPlatform = Literal["PS4", "PS5", "ALL"]
 Condition = Literal["used", "new"]
 Region = Literal["IN", "UK", "SG"]
 Currency = Literal["INR", "GBP", "SGD"]
+DiscStatus = Literal["complete", "play_disc_only", "data_disc_only", "faulty_play_disc"]
 
 
 class ScrapedItem(BaseModel):
@@ -76,7 +77,11 @@ class PurchaseCreateRequest(BaseModel):
     id: str
     title: Optional[str] = None
     platform: Optional[Platform] = None
+    price_paid_inr: Optional[float] = None
+    price_paid_raw: Optional[str] = None
     purchase_price_inr: Optional[float] = None
+    disc_status: DiscStatus = "complete"
+    notes: Optional[str] = None
     store: Optional[str] = None
     purchased_at: Optional[str] = None
     year: Optional[int] = None
@@ -85,6 +90,15 @@ class PurchaseCreateRequest(BaseModel):
     aliases: List[str] = Field(default_factory=list)
     exclude_keywords: List[str] = Field(default_factory=list)
     cover_url: Optional[str] = None
+
+
+class PurchaseUpdateRequest(BaseModel):
+    price_paid_inr: Optional[float] = None
+    price_paid_raw: Optional[str] = None
+    disc_status: Optional[DiscStatus] = None
+    notes: Optional[str] = None
+    store: Optional[str] = None
+    purchased_at: Optional[str] = None
 
 
 class QuickSearchResponse(BaseModel):

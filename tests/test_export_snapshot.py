@@ -130,7 +130,15 @@ def test_export_snapshot_schema_circuit_breaker_and_atl_preservation(tmp_path: P
     assert "updated_at" in written
     assert "GBP" in written["fx_rates"] and "SGD" in written["fx_rates"]
     assert len(written["games"]) == 6
-    assert written["purchased"] == [{"id": "bloodborne-ps4", "title": "Bloodborne", "platform": "PS4"}]
+    assert written["purchased"] == [
+        {
+            "id": "bloodborne-ps4",
+            "title": "Bloodborne",
+            "platform": "PS4",
+            "disc_status": "complete",
+            "notes": "",
+        }
+    ]
 
     g0 = written["games"][0]
     assert g0["is_rare"] is True

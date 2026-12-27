@@ -104,6 +104,8 @@ const state = {
   pwSearchText: "",
   pwShowCatalog: false,
   activeTab: "ps4",
+  filterIncompletePurchased: false,
+  quickAddExpanded: false,
   pollTimer: null,
   toastTimer: null,
   ghSyncQueue: Promise.resolve(),
@@ -135,20 +137,29 @@ function defaultUserConfig() {
 
 function sanitizePurchasedList(items) {
   if (!Array.isArray(items)) return [];
+  const validStatuses = new Set(["complete", "play_disc_only", "data_disc_only", "faulty_play_disc"]);
   return items
     .filter((p) => p && (p.id || p.title))
-    .map((p) => ({
-      id: String(p.id || p.title),
-      title: String(p.title || p.id),
-      platform: p.platform === "PS5" ? "PS5" : "PS4",
-      ...(p.purchase_price_inr != null ? { purchase_price_inr: Number(p.purchase_price_inr) } : {}),
-      ...(p.store ? { store: String(p.store) } : {}),
-      ...(p.purchased_at ? { purchased_at: String(p.purchased_at) } : {}),
-      ...(p.year != null ? { year: Number(p.year) } : {}),
-      ...(p.category ? { category: String(p.category) } : {}),
-      ...(Array.isArray(p.tags) && p.tags.length ? { tags: p.tags } : {}),
-      ...(p.cover_url ? { cover_url: String(p.cover_url) } : {}),
-    }));
+    .map((p) => {
+      const paidVal = p.price_paid_inr ?? p.purchase_price_inr;
+      const status = validStatuses.has(p.disc_status) ? p.disc_status : "complete";
+      return {
+        id: String(p.id || p.title),
+        title: String(p.title || p.id),
+        platform: p.platform === "PS5" ? "PS5" : "PS4",
+        ...(paidVal != null ? { price_paid_inr: Number(paidVal), purchase_price_inr: Number(paidVal) } : {}),
+        ...(p.price_paid_raw ? { price_paid_raw: String(p.price_paid_raw) } : {}),
+        disc_status: status,
+        notes: p.notes != null ? String(p.notes) : "",
+        ...(p.estimated_value_inr != null ? { estimated_value_inr: Number(p.estimated_value_inr) } : {}),
+        ...(p.store ? { store: String(p.store) } : {}),
+        ...(p.purchased_at ? { purchased_at: String(p.purchased_at) } : {}),
+        ...(p.year != null ? { year: Number(p.year) } : {}),
+        ...(p.category ? { category: String(p.category) } : {}),
+        ...(Array.isArray(p.tags) && p.tags.length ? { tags: p.tags } : {}),
+        ...(p.cover_url ? { cover_url: String(p.cover_url) } : {}),
+      };
+    });
 }
 
 function sanitizeUserConfig(raw) {
@@ -1367,14 +1378,49 @@ function buildNewVsUsedRows(tbody, rows) {
     .join("");
 }
 
+function getPaidInr(p) {
+  if (!p) return null;
+  const v = p.price_paid_inr != null ? p.price_paid_inr : p.purchase_price_inr;
+  return v != null && Number.isFinite(Number(v)) ? Number(v) : null;
+}
+
+function formatPaidLabel(p) {
+  const inr = getPaidInr(p);
+  const raw = p?.price_paid_raw ? String(p.price_paid_raw).trim() : "";
+  if (inr == null && !raw) return "—";
+  if (inr != null) {
+    const inrStr = formatInr(inr);
+    if (raw && !raw.startsWith("₹")) {
+      return `${inrStr} (${raw})`;
+    }
+    return inrStr;
+  }
+  return raw;
+}
+
+function discStatusMeta(status) {
+  switch (status) {
+    case "play_disc_only":
+      return { label: "Play Disc Only", cls: "status-warn" };
+    case "data_disc_only":
+      return { label: "Data Disc Only", cls: "status-warn" };
+    case "faulty_play_disc":
+      return { label: "Faulty Play Disc", cls: "status-bad" };
+    default:
+      return { label: "Complete", cls: "status-complete" };
+  }
+}
+
 function formatPurchaseMeta(p) {
   const parts = [];
-  if (p.purchase_price_inr != null && Number.isFinite(Number(p.purchase_price_inr))) {
-    parts.push(formatInr(p.purchase_price_inr));
+  const paid = formatPaidLabel(p);
+  if (paid !== "—") parts.push(`Paid ${paid}`);
+  if (p.estimated_value_inr != null && Number.isFinite(Number(p.estimated_value_inr))) {
+    parts.push(`Est. ${formatInr(p.estimated_value_inr)}`);
   }
   if (p.store) parts.push(p.store);
   if (p.purchased_at) parts.push(p.purchased_at);
-  return parts.length ? parts.join(" · ") : "Pre-seeded / Collected";
+  return parts.length ? parts.join(" · ") : "Collected";
 }
 
 function renderPurchasedTable() {
@@ -1382,36 +1428,75 @@ function renderPurchasedTable() {
   const badge = document.getElementById("badge-purchased");
   if (!tbody || !badge) return;
 
-  badge.textContent = String(state.purchased.length);
+  const totalCount = state.purchased.length;
+  badge.textContent = String(totalCount);
+
+  const totalSpent = state.purchased.reduce((s, p) => s + (getPaidInr(p) || 0), 0);
+  const avgSpent = totalCount > 0 ? Math.round(totalSpent / totalCount) : 0;
+  const completeWithValue = state.purchased.filter(
+    (p) => (p.disc_status || "complete") === "complete" && Number(p.estimated_value_inr) > 0
+  );
+  const estTotal = completeWithValue.reduce((s, p) => s + Number(p.estimated_value_inr), 0);
+  const incompleteCount = state.purchased.filter((p) => (p.disc_status || "complete") !== "complete").length;
+
+  const spentEl = document.getElementById("pur-total-spent");
+  const spentMeta = document.getElementById("pur-total-meta");
+  const estEl = document.getElementById("pur-est-value");
+  const estMeta = document.getElementById("pur-est-meta");
+  const incEl = document.getElementById("pur-incomplete-count");
+  const incBtn = document.getElementById("pur-filter-incomplete-btn");
+  if (spentEl) spentEl.textContent = formatInr(totalSpent);
+  if (spentMeta) spentMeta.textContent = `across ${totalCount} discs · avg ${formatInr(avgSpent)}/disc`;
+  if (estEl) estEl.textContent = completeWithValue.length ? formatInr(estTotal) : "—";
+  if (estMeta) {
+    estMeta.textContent = `${completeWithValue.length} matched · excl. incomplete/unscraped discs`;
+  }
+  if (incEl) incEl.textContent = String(incompleteCount);
+  if (incBtn) incBtn.setAttribute("aria-pressed", String(Boolean(state.filterIncompletePurchased)));
+
   const selectedTags = state.selectedTags || [];
   const filtered = state.purchased.filter((p) => {
+    if (state.filterIncompletePurchased && (p.disc_status || "complete") === "complete") {
+      return false;
+    }
     if (!selectedTags.length) return true;
     const tags = p.tags || [];
     return selectedTags.some((t) => tags.includes(t));
   });
 
   if (!filtered.length) {
-    tbody.innerHTML = `<tr><td colspan="5" class="muted">No owned games in this profile's collection yet.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" class="muted">No owned discs match the active filter.</td></tr>`;
     return;
   }
 
   tbody.innerHTML = filtered
     .map((p) => {
       const platCls = p.platform === "PS5" ? "plat-ps5" : "plat-ps4";
-      const metaText = formatPurchaseMeta(p);
+      const paidVal = getPaidInr(p);
+      const paidSort = paidVal != null ? paidVal : 999999999;
+      const paidStr = formatPaidLabel(p);
+      const estVal = p.estimated_value_inr != null ? Number(p.estimated_value_inr) : null;
+      const estSort = estVal != null ? estVal : 999999999;
+      const estStr = estVal != null ? formatInr(estVal) : "—";
+      const stMeta = discStatusMeta(p.disc_status);
+      const noteHtml = p.notes
+        ? `<span class="pur-note-preview">${escapeHtml(p.notes)}</span>`
+        : "";
       return `
         <tr data-id="${escapeHtml(p.id)}">
           <td data-value="${escapeHtml(p.title)}">
             <button type="button" class="game-title-btn" data-detail-id="${escapeHtml(p.id)}">
               ${escapeHtml(p.title)}
             </button>
+            ${noteHtml}
           </td>
           <td data-value="${escapeHtml(p.platform)}"><span class="tag-chip ${platCls}">${escapeHtml(p.platform)}</span></td>
-          <td data-value="${escapeHtml(metaText)}" class="muted">${escapeHtml(metaText)}</td>
-          <td><span class="tag-chip owned-badge">✓ Owned / Purchased</span></td>
+          <td data-value="${paidSort}" class="mono">${escapeHtml(paidStr)}</td>
+          <td data-value="${estSort}" class="mono">${escapeHtml(estStr)}</td>
+          <td data-value="${escapeHtml(stMeta.label)}"><span class="tag-chip ${stMeta.cls}">${escapeHtml(stMeta.label)}</span></td>
           <td>
             <div class="row-actions">
-              <button type="button" class="btn btn-xs btn-ghost" data-detail-id="${escapeHtml(p.id)}" title="Open details or move back to wishlist">Details</button>
+              <button type="button" class="btn btn-xs btn-ghost" data-detail-id="${escapeHtml(p.id)}" title="Edit status, notes & value">Details</button>
             </div>
           </td>
         </tr>
@@ -1475,6 +1560,33 @@ function renderInsights() {
     .join("");
 }
 
+function normalizeSearchKey(text) {
+  return String(text || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function slugifyGameId(title, platform) {
+  const base = String(title || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return `${base || "game"}-${String(platform || "PS4").toLowerCase()}`;
+}
+
+function hasExactCatalogOrOwnedMatch(query) {
+  const norm = normalizeSearchKey(query);
+  if (!norm) return false;
+  for (const r of state.allUnownedWishlistRows) {
+    if (normalizeSearchKey(r.game.title) === norm) return true;
+  }
+  for (const p of state.purchased) {
+    if (normalizeSearchKey(p.title) === norm) return true;
+  }
+  return false;
+}
+
 /* Quick Live Search (Local API or Static Snapshot) */
 async function handleQuickSearch(event) {
   event.preventDefault();
@@ -1488,11 +1600,14 @@ async function handleQuickSearch(event) {
     if (!section.hidden) {
       section.hidden = true;
       state.lastQuickSearch = null;
+      state.quickAddExpanded = false;
       announce("Cleared search results");
     }
     input.focus();
     return;
   }
+
+  state.quickAddExpanded = !hasExactCatalogOrOwnedMatch(q);
 
   if (state.staticMode) {
     const qLow = q.toLowerCase();
@@ -1516,6 +1631,7 @@ async function handleQuickSearch(event) {
 
     section.hidden = false;
     renderQuickSearchResults({
+      raw_query: q,
       query: `${q}${ownedNote}`,
       fx_rates: state.fxRates,
       best_overall: pickBestOffer(matchedOffers),
@@ -1543,6 +1659,7 @@ async function handleQuickSearch(event) {
 
   try {
     const res = await apiJson(`/api/search?q=${encodeURIComponent(q)}&platform=ALL`);
+    res.raw_query = q;
     if (res.fx_rates) {
       state.fxRates = res.fx_rates;
       renderFxBadge();
@@ -1552,15 +1669,42 @@ async function handleQuickSearch(event) {
     loadHealth();
     loadWishlistAndInsights();
   } catch (err) {
-    meta.textContent = `Search failed: ${err.message}`;
+    renderQuickSearchResults({
+      raw_query: q,
+      query: q,
+      in_stock_items: [],
+      out_of_stock_items: [],
+      store_statuses: [],
+    });
+    meta.textContent = `Search for "${q}" finished offline/unavailable (${err.message}). You can add it below.`;
   } finally {
     btn.disabled = false;
     btn.innerHTML = SEARCH_BTN_HTML;
   }
 }
 
+function updateQuickAddPanelUI(rawQuery) {
+  const panel = document.getElementById("quick-add-panel");
+  const titleIn = document.getElementById("qa-title");
+  const echoEl = document.getElementById("qa-query-echo");
+  const destSel = document.getElementById("qa-dest");
+  const paidWrap = document.getElementById("qa-paid-wrap");
+  if (!panel) return;
+  const cleanQ = String(rawQuery || "").trim();
+  panel.hidden = !state.quickAddExpanded;
+  if (echoEl) echoEl.textContent = cleanQ || "New Game";
+  if (titleIn && cleanQ && state.quickAddExpanded) {
+    titleIn.value = cleanQ;
+  }
+  if (paidWrap && destSel) {
+    paidWrap.hidden = destSel.value !== "purchased";
+  }
+}
+
 function renderQuickSearchResults(res) {
   state.lastQuickSearch = res;
+  const rawQuery = res.raw_query || res.query || "";
+  updateQuickAddPanelUI(rawQuery);
   const meta = document.getElementById("quick-results-meta");
   meta.textContent = `${res.query} (PS4 & PS5) — ${res.in_stock_items.length} in stock, ${res.out_of_stock_items.length} out of stock`;
 
@@ -1830,7 +1974,9 @@ async function markGameAsPurchased(game, priceVal, storeVal, dateVal) {
     id: game.id,
     title: game.title,
     platform: game.platform,
-    ...(priceVal != null ? { purchase_price_inr: Number(priceVal) } : {}),
+    ...(priceVal != null ? { price_paid_inr: Number(priceVal), purchase_price_inr: Number(priceVal), price_paid_raw: `₹${Math.round(Number(priceVal)).toLocaleString("en-IN")}` } : {}),
+    disc_status: game.disc_status || "complete",
+    notes: game.notes || "",
     ...(storeVal ? { store: storeVal } : {}),
     purchased_at: dateVal || todayIsoDate(),
     ...(game.year != null ? { year: game.year } : {}),
@@ -1887,7 +2033,9 @@ async function markGameAsPurchased(game, priceVal, storeVal, dateVal) {
               id: record.id,
               title: record.title,
               platform: record.platform,
-              ...(record.purchase_price_inr != null ? { purchase_price_inr: record.purchase_price_inr } : {}),
+              ...(record.price_paid_inr != null ? { price_paid_inr: record.price_paid_inr, purchase_price_inr: record.price_paid_inr, price_paid_raw: record.price_paid_raw } : {}),
+              disc_status: record.disc_status || "complete",
+              notes: record.notes || "",
               ...(record.store ? { store: record.store } : {}),
               ...(record.purchased_at ? { purchased_at: record.purchased_at } : {}),
               ...(removedMeta?.year != null ? { year: removedMeta.year } : record.year != null ? { year: record.year } : {}),
@@ -1913,6 +2061,254 @@ async function markGameAsPurchased(game, priceVal, storeVal, dateVal) {
         showToast(`GitHub sync failed: ${err.message}`, "error", 6500);
       }
     });
+  }
+}
+
+async function updatePurchasedMetadata(purchaseRecord, nextPaidInr, nextStatus, nextNotes) {
+  const cleanNotes = String(nextNotes || "").trim();
+  const validStatus = nextStatus || "complete";
+  if (!state.staticMode) {
+    await apiJson(`/api/purchased/${encodeURIComponent(purchaseRecord.id)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        price_paid_inr: nextPaidInr,
+        ...(nextPaidInr != null ? { price_paid_raw: `₹${Math.round(nextPaidInr).toLocaleString("en-IN")}` } : {}),
+        disc_status: validStatus,
+        notes: cleanNotes,
+      }),
+    });
+    await loadWishlistAndInsights();
+    showToast(`Updated ${purchaseRecord.title}`, "success", 3200);
+    await openGameDetail(purchaseRecord.id);
+    return;
+  }
+
+  const cfg = state.userConfig || loadUserConfig();
+  const updatedRec = sanitizePurchasedList([
+    {
+      ...purchaseRecord,
+      ...(nextPaidInr != null
+        ? {
+            price_paid_inr: nextPaidInr,
+            purchase_price_inr: nextPaidInr,
+            price_paid_raw:
+              purchaseRecord.price_paid_inr === nextPaidInr && purchaseRecord.price_paid_raw
+                ? purchaseRecord.price_paid_raw
+                : `₹${Math.round(nextPaidInr).toLocaleString("en-IN")}`,
+          }
+        : {}),
+      disc_status: validStatus,
+      notes: cleanNotes,
+    },
+  ])[0];
+  cfg.purchasedOverrides = (cfg.purchasedOverrides || []).filter((p) => p.id !== purchaseRecord.id);
+  cfg.purchasedOverrides.push(updatedRec);
+  saveUserConfig();
+  recomputeAndRenderViews();
+  showToast(`Updated ${purchaseRecord.title}`, "success", 3200);
+  await openGameDetail(purchaseRecord.id);
+
+  const pat = getGhPat();
+  if (pat) {
+    enqueueGitHubSync(async () => {
+      try {
+        await ghMutateJsonFile(
+          "data/purchased.json",
+          (items) => {
+            const idx = items.findIndex((p) => p && p.id === purchaseRecord.id);
+            if (idx === -1) return { changed: false, items };
+            const copy = [...items];
+            copy[idx] = {
+              ...copy[idx],
+              disc_status: validStatus,
+              notes: cleanNotes,
+              ...(updatedRec.price_paid_inr != null
+                ? {
+                    price_paid_inr: updatedRec.price_paid_inr,
+                    purchase_price_inr: updatedRec.price_paid_inr,
+                    price_paid_raw: updatedRec.price_paid_raw,
+                  }
+                : {}),
+            };
+            return { changed: true, items: copy };
+          },
+          `Update ${purchaseRecord.title} disc status/notes from DiscVault web`,
+          pat
+        );
+        showToast("Synced to GitHub", "success", 3500);
+      } catch (err) {
+        showToast(`GitHub sync failed: ${err.message}`, "error", 6500);
+      }
+    });
+  }
+}
+
+async function addNewGameFromQuickSearch(event) {
+  event.preventDefault();
+  const titleEl = document.getElementById("qa-title");
+  const platEl = document.getElementById("qa-platform");
+  const destEl = document.getElementById("qa-dest");
+  const paidEl = document.getElementById("qa-paid-price");
+  const submitBtn = document.getElementById("qa-submit-btn");
+
+  const title = (titleEl?.value || "").trim();
+  if (!title) {
+    titleEl?.focus();
+    return;
+  }
+  const platform = platEl?.value === "PS5" ? "PS5" : "PS4";
+  const dest = destEl?.value || "my_wishlist";
+  const rawPaid = (paidEl?.value || "").trim();
+  const paidVal = rawPaid !== "" && Number.isFinite(Number(rawPaid)) ? Number(rawPaid) : null;
+  const slug = slugifyGameId(title, platform);
+
+  if (submitBtn) submitBtn.disabled = true;
+  try {
+    if (dest === "purchased") {
+      const rec = {
+        id: slug,
+        title,
+        platform,
+        ...(paidVal != null
+          ? {
+              price_paid_inr: paidVal,
+              purchase_price_inr: paidVal,
+              price_paid_raw: `₹${Math.round(paidVal).toLocaleString("en-IN")}`,
+            }
+          : {}),
+        disc_status: "complete",
+        notes: "",
+        category: "Popular Third-Party (AAA)",
+      };
+      if (!state.staticMode) {
+        await apiJson("/api/purchased", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(rec),
+        });
+        await loadWishlistAndInsights();
+        showToast(`Added ${title} (${platform}) to Purchased`, "success", 3800);
+      } else {
+        const cfg = state.userConfig || loadUserConfig();
+        cfg.purchasedOverrides = (cfg.purchasedOverrides || []).filter((p) => p.id !== slug);
+        cfg.purchasedOverrides.push(sanitizePurchasedList([rec])[0]);
+        saveUserConfig();
+        recomputeAndRenderViews();
+        showToast(`Added ${title} (${platform}) to Purchased`, "success", 3800);
+        const pat = getGhPat();
+        if (pat) {
+          enqueueGitHubSync(async () => {
+            try {
+              await ghMutateJsonFile(
+                "data/purchased.json",
+                (items) => {
+                  const filtered = items.filter((p) => p && p.id !== slug);
+                  filtered.push(rec);
+                  filtered.sort((a, b) => collator.compare(a.platform || "", b.platform || "") || collator.compare(a.title || "", b.title || ""));
+                  return { changed: true, items: filtered };
+                },
+                `Add ${title} (${platform}) to purchased.json from DiscVault web`,
+                pat
+              );
+              showToast("Synced to GitHub", "success", 3500);
+            } catch (err) {
+              showToast(`GitHub sync failed: ${err.message}`, "error", 6500);
+            }
+          });
+        }
+      }
+    } else {
+      const inPersonal = dest === "my_wishlist";
+      const wlEntry = {
+        id: slug,
+        title,
+        year: null,
+        platform,
+        category: "Popular Third-Party (AAA)",
+        tags: [],
+        aliases: [],
+        exclude_keywords: [],
+        cover_url: null,
+        in_personal_wishlist: inPersonal,
+        presets: ["Popular Third-Party (AAA)"],
+        relevance_tier: 10,
+      };
+      if (!state.staticMode) {
+        await apiJson("/api/wishlist", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(wlEntry),
+        });
+        await loadWishlistAndInsights();
+        showToast(
+          `Added ${title} (${platform}) to ${inPersonal ? "My Wishlist" : "Master Catalog"}`,
+          "success",
+          3800
+        );
+      } else {
+        if (!state.baseWishlistRows.some((r) => r.game.id === slug)) {
+          state.baseWishlistRows.push({
+            game: {
+              id: slug,
+              title,
+              platform,
+              category: wlEntry.category,
+              presets: wlEntry.presets,
+              in_personal_wishlist: inPersonal,
+              relevance_tier: 10,
+              tags: [],
+              cover_url: null,
+              year: null,
+            },
+            best_in_used: null,
+            best_used_in: null,
+            best_uk_used: null,
+            best_sg_used: null,
+            best_overall_used: null,
+            best_new: null,
+            best_overall_any: null,
+            all_time_low: null,
+            in_stock_count: 0,
+            oos_count: 0,
+            total_listings: 0,
+            last_scraped: null,
+            has_new_deal: false,
+          });
+        }
+        recomputeAndRenderViews();
+        showToast(
+          `Added ${title} (${platform}) to ${inPersonal ? "My Wishlist" : "Master Catalog"}`,
+          "success",
+          3800
+        );
+        const pat = getGhPat();
+        if (pat) {
+          enqueueGitHubSync(async () => {
+            try {
+              await ghMutateJsonFile(
+                "data/wishlist.json",
+                (items) => {
+                  if (items.some((e) => e && e.id === slug)) return { changed: false, items };
+                  return { changed: true, items: [...items, wlEntry] };
+                },
+                `Add ${title} (${platform}) to wishlist.json from DiscVault web`,
+                pat
+              );
+              showToast("Synced to GitHub", "success", 3500);
+            } catch (err) {
+              showToast(`GitHub sync failed: ${err.message}`, "error", 6500);
+            }
+          });
+        }
+      }
+    }
+    state.quickAddExpanded = false;
+    updateQuickAddPanelUI(title);
+  } catch (err) {
+    showToast(`Could not add ${title}: ${err.message}`, "error", 5500);
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
   }
 }
 
@@ -2070,18 +2466,45 @@ async function openGameDetail(wishlistId) {
   const suggestedPrice = cheapestInStock ? Math.round(cheapestInStock.price_inr) : "";
   const suggestedStore = cheapestInStock ? cheapestInStock.store : "";
 
+  const stMeta = isPurchased ? discStatusMeta(purchaseRecord.disc_status) : null;
+  const paidVal = isPurchased ? getPaidInr(purchaseRecord) : null;
+
   const purchaseBarHtml = isPurchased
     ? `
       <div class="purchase-bar" id="detail-purchase-bar">
         <div class="purchase-bar-top">
           <div class="purchase-meta-summary">
-            <span class="tag-chip owned-badge">✓ Purchased / Collected</span>
+            <span class="tag-chip ${stMeta.cls}">${escapeHtml(stMeta.label)}</span>
             <span>${escapeHtml(formatPurchaseMeta(purchaseRecord))}</span>
           </div>
           <button type="button" id="detail-move-wishlist-btn" class="btn btn-secondary">
             ↩ Move Back to Wishlist
           </button>
         </div>
+        <form id="detail-edit-purchased-form" class="edit-purchased-form" novalidate>
+          <div class="edit-purchased-row">
+            <div class="field">
+              <label for="edit-pur-price">Paid Price (INR)</label>
+              <input id="edit-pur-price" type="number" min="0" step="1" value="${paidVal != null ? escapeHtml(String(Math.round(paidVal))) : ""}" placeholder="Optional ₹">
+            </div>
+            <div class="field">
+              <label for="edit-pur-status">Disc Status</label>
+              <select id="edit-pur-status">
+                <option value="complete" ${purchaseRecord.disc_status === "complete" ? "selected" : ""}>Complete</option>
+                <option value="play_disc_only" ${purchaseRecord.disc_status === "play_disc_only" ? "selected" : ""}>Play Disc Only</option>
+                <option value="data_disc_only" ${purchaseRecord.disc_status === "data_disc_only" ? "selected" : ""}>Data Disc Only</option>
+                <option value="faulty_play_disc" ${purchaseRecord.disc_status === "faulty_play_disc" ? "selected" : ""}>Faulty Play Disc</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="edit-pur-notes">Disc Notes</label>
+            <textarea id="edit-pur-notes" rows="2" placeholder="Optional condition, sleeve, or resale notes…">${escapeHtml(purchaseRecord.notes || "")}</textarea>
+          </div>
+          <div class="purchase-inline-actions">
+            <button type="submit" id="save-pur-edit-btn" class="btn btn-accent">Save Disc Info</button>
+          </div>
+        </form>
       </div>
     `
     : `
@@ -2210,6 +2633,20 @@ async function openGameDetail(wishlistId) {
         await moveGameBackToWishlist(g);
       } finally {
         if (document.body.contains(ev.currentTarget)) ev.currentTarget.disabled = false;
+      }
+    });
+    document.getElementById("detail-edit-purchased-form")?.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const saveBtn = document.getElementById("save-pur-edit-btn");
+      const rawPaid = document.getElementById("edit-pur-price").value.trim();
+      const nextPaid = rawPaid !== "" && Number.isFinite(Number(rawPaid)) ? Number(rawPaid) : null;
+      const nextStatus = document.getElementById("edit-pur-status").value;
+      const nextNotes = document.getElementById("edit-pur-notes").value;
+      if (saveBtn) saveBtn.disabled = true;
+      try {
+        await updatePurchasedMetadata(purchaseRecord, nextPaid, nextStatus, nextNotes);
+      } finally {
+        if (saveBtn && document.body.contains(saveBtn)) saveBtn.disabled = false;
       }
     });
   } else {
@@ -2652,9 +3089,33 @@ function wireEvents() {
   installDialogLightDismissFallback();
 
   document.getElementById("quick-search-form").addEventListener("submit", handleQuickSearch);
+  document.getElementById("quick-add-toggle-btn")?.addEventListener("click", () => {
+    state.quickAddExpanded = !state.quickAddExpanded;
+    const rawQ = state.lastQuickSearch?.raw_query || document.getElementById("quick-search-input")?.value.trim() || "";
+    updateQuickAddPanelUI(rawQ);
+    if (state.quickAddExpanded) {
+      document.getElementById("qa-title")?.focus();
+    }
+  });
+  document.getElementById("qa-dest")?.addEventListener("change", (e) => {
+    const paidWrap = document.getElementById("qa-paid-wrap");
+    if (paidWrap) paidWrap.hidden = e.target.value !== "purchased";
+  });
+  document.getElementById("quick-add-new-form")?.addEventListener("submit", addNewGameFromQuickSearch);
   document.getElementById("close-quick-search").addEventListener("click", () => {
     document.getElementById("quick-search-section").hidden = true;
     state.lastQuickSearch = null;
+    state.quickAddExpanded = false;
+  });
+
+  document.getElementById("pur-filter-incomplete-btn")?.addEventListener("click", () => {
+    state.filterIncompletePurchased = !state.filterIncompletePurchased;
+    renderPurchasedTable();
+    announce(
+      state.filterIncompletePurchased
+        ? "Filtered Collection to incomplete or faulty discs"
+        : "Showing all discs in Collection"
+    );
   });
 
   document.getElementById("scrape-all-btn").addEventListener("click", startScrapeAll);

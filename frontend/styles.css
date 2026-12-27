@@ -1646,6 +1646,154 @@ dialog.modal-profile {
   }
 }
 
+/* Collection / Purchased 3-Card Summary & Status Badges */
+.purchased-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.7rem;
+  margin-block-end: 0.8rem;
+}
+
+.pur-sum-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.16rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-strong);
+  background: rgba(17, 24, 39, 0.94);
+  text-align: start;
+}
+
+.pur-sum-btn {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.pur-sum-btn:hover {
+  border-color: var(--warn);
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.pur-sum-btn[aria-pressed="true"] {
+  border-color: var(--warn);
+  background: rgba(245, 158, 11, 0.2);
+}
+
+.pur-sum-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.pur-sum-val {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.pur-sum-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.tag-chip.status-complete {
+  background: var(--good-bg);
+  border-color: var(--good-border);
+  color: var(--good);
+}
+
+.tag-chip.status-warn {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn);
+}
+
+.tag-chip.status-bad {
+  background: var(--bad-bg);
+  border-color: var(--bad-border);
+  color: var(--bad);
+}
+
+.pur-note-preview {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-block-start: 0.15rem;
+}
+
+/* Inline Quick Search "+ Add New Game" Panel */
+.quick-add-panel {
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: var(--radius-sm);
+  background: rgba(0, 112, 209, 0.1);
+  padding: 0.8rem 0.95rem;
+}
+
+.quick-add-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.quick-add-heading-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.4rem 0.8rem;
+}
+
+.quick-add-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: flex-end;
+}
+
+.quick-add-fields .field {
+  flex: 1 1 9.5rem;
+}
+
+.quick-add-fields input,
+.quick-add-fields select,
+.edit-purchased-form input,
+.edit-purchased-form select,
+.edit-purchased-form textarea {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.42rem 0.68rem;
+  font-size: 0.85rem;
+  font-family: inherit;
+  min-block-size: 2.35rem;
+}
+
+.edit-purchased-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-block-start: 0.55rem;
+  border-block-start: 1px solid rgba(40, 54, 80, 0.65);
+}
+
+.edit-purchased-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.55rem;
+}
+
+.edit-purchased-form textarea {
+  min-block-size: 3.4rem;
+  resize: vertical;
+}
+
 @media (max-width: 768px) {
   .desktop-only-scrape {
     display: none !important;

@@ -136,7 +136,45 @@
           <h2 id="quick-results-heading">Live Search Results (PS4 &amp; PS5)</h2>
           <p id="quick-results-meta" class="muted"></p>
         </div>
-        <button type="button" id="close-quick-search" class="btn btn-ghost">Dismiss ✕</button>
+        <div class="row-actions">
+          <button type="button" id="quick-add-toggle-btn" class="btn btn-accent btn-compact">+ Add new game</button>
+          <button type="button" id="close-quick-search" class="btn btn-ghost">Dismiss ✕</button>
+        </div>
+      </div>
+
+      <div id="quick-add-panel" class="quick-add-panel" hidden>
+        <form id="quick-add-new-form" class="quick-add-form" novalidate aria-labelledby="quick-add-heading">
+          <div class="quick-add-heading-row">
+            <strong id="quick-add-heading">+ Add "<span id="qa-query-echo"></span>" to DiscVault</strong>
+            <span class="muted" style="font-size: 0.78rem;">Saves to catalog or purchased so the next Refresh Now fetches its prices.</span>
+          </div>
+          <div class="quick-add-fields">
+            <div class="field">
+              <label for="qa-title">Game Title</label>
+              <input id="qa-title" name="title" type="text" required autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="qa-platform">Platform</label>
+              <select id="qa-platform" name="platform">
+                <option value="PS4">PS4</option>
+                <option value="PS5">PS5</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="qa-dest">Destination</label>
+              <select id="qa-dest" name="destination">
+                <option value="my_wishlist">My Wishlist</option>
+                <option value="master_catalog">Master Catalog</option>
+                <option value="purchased">Purchased</option>
+              </select>
+            </div>
+            <div class="field" id="qa-paid-wrap" hidden>
+              <label for="qa-paid-price">Paid Price (INR)</label>
+              <input id="qa-paid-price" name="price_paid_inr" type="number" min="0" step="1" placeholder="Optional ₹">
+            </div>
+            <button type="submit" id="qa-submit-btn" class="btn btn-accent" style="align-self: flex-end;">Add Game</button>
+          </div>
+        </form>
       </div>
 
       <div id="quick-best-grid" class="best-grid"></div>
@@ -326,6 +364,24 @@
 
       <!-- Tab 5: Collection / Purchased -->
       <div id="panel-purchased" role="tabpanel" aria-labelledby="tab-purchased" class="tabpanel" hidden="until-found">
+        <div id="purchased-summary-strip" class="purchased-summary-grid">
+          <div class="pur-sum-card">
+            <span class="pur-sum-label">Total Spent</span>
+            <strong id="pur-total-spent" class="pur-sum-val">₹0</strong>
+            <span id="pur-total-meta" class="pur-sum-sub">across 0 discs · avg ₹0/disc</span>
+          </div>
+          <div class="pur-sum-card">
+            <span class="pur-sum-label">Est. Online Value</span>
+            <strong id="pur-est-value" class="pur-sum-val">—</strong>
+            <span id="pur-est-meta" class="pur-sum-sub">0 matched · excl. incomplete/unscraped discs</span>
+          </div>
+          <button type="button" id="pur-filter-incomplete-btn" class="pur-sum-card pur-sum-btn" aria-pressed="false">
+            <span class="pur-sum-label">Incomplete / Faulty</span>
+            <strong id="pur-incomplete-count" class="pur-sum-val">0</strong>
+            <span id="pur-incomplete-meta" class="pur-sum-sub">Click to filter incomplete or faulty discs</span>
+          </button>
+        </div>
+
         <div class="panel-card">
           <div tabindex="0" role="region" aria-labelledby="purchased-caption" class="table-wrapper">
             <table id="table-purchased" class="data-table">
@@ -334,8 +390,9 @@
                 <tr>
                   <th scope="col" data-type="text"><button type="button" class="sort-btn" data-table="purchased" aria-description="Sortable">Owned Game Title</button></th>
                   <th scope="col" data-type="text"><button type="button" class="sort-btn" data-table="purchased" aria-description="Sortable">Platform</button></th>
-                  <th scope="col" data-type="text"><button type="button" class="sort-btn" data-table="purchased" aria-description="Sortable">Purchase Details</button></th>
-                  <th scope="col">Collection Status</th>
+                  <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="purchased" aria-description="Sortable">Paid</button></th>
+                  <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="purchased" aria-description="Sortable">Est. Value</button></th>
+                  <th scope="col" data-type="text"><button type="button" class="sort-btn" data-table="purchased" aria-description="Sortable">Disc Status</button></th>
                   <th scope="col">Actions</th>
                 </tr>
               </thead>

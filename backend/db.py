@@ -379,7 +379,15 @@ class PriceDatabase:
             "in_personal_wishlist",
             "presets",
             "relevance_tier",
+            "price_paid_inr",
+            "price_paid_raw",
+            "disc_status",
+            "notes",
+            "estimated_value_inr",
         )
+        paid_val = entry.get("price_paid_inr")
+        if paid_val is None:
+            paid_val = entry.get("purchase_price_inr")
         meta = {k: entry[k] for k in meta_keys if entry.get(k) not in (None, [], "")}
         now = utc_now_iso()
         with self.connect() as conn:
@@ -400,7 +408,7 @@ class PriceDatabase:
                     str(entry["id"]),
                     str(entry["title"]),
                     str(entry.get("platform") or "PS4"),
-                    float(entry["purchase_price_inr"]) if entry.get("purchase_price_inr") is not None else None,
+                    float(paid_val) if paid_val is not None else None,
                     str(entry["store"]).strip() if entry.get("store") else None,
                     str(entry["purchased_at"]).strip() if entry.get("purchased_at") else None,
                     json.dumps(meta, ensure_ascii=False) if meta else None,

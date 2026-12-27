@@ -36,6 +36,7 @@ from .matcher import strip_accents
 from .models import (
     Platform,
     PurchaseCreateRequest,
+    PurchaseUpdateRequest,
     QuickSearchResponse,
     ScrapedItem,
     ScrapeProgress,
@@ -192,22 +193,28 @@ async def get_health() -> Dict[str, Any]:
 
 @app.get("/api/purchased")
 async def get_purchased() -> Dict[str, Any]:
-    from .export_snapshot import load_purchased
+    from .export_snapshot import enrich_purchased_with_estimates, load_purchased
 
-    items = load_purchased(db=db)
+    raw_items = load_purchased(db=db)
+    latest_grouped = db.get_all_latest_grouped()
+    items = enrich_purchased_with_estimates(raw_items, latest_grouped=latest_grouped)
+    for it in items:
+        if it.get("cover_url"):
+            it["cover_url"] = _normalize_cover_for_browser(it["cover_url"])
     return {"count": len(items), "items": items}
 
 
 @app.post("/api/purchased")
 async def add_purchased_item(req: PurchaseCreateRequest) -> Dict[str, Any]:
     """Mark a disc as purchased/collected: save to data/purchased.json & SQLite and move out of active wishlist."""
-    from .export_snapshot import _normalize_purchased_record, load_purchased
+    from .export_snapshot import _normalize_purchased_record, enrich_purchased_with_estimates, load_purchased
 
     clean_id = req.id.strip()
     if not clean_id:
         raise HTTPException(status_code=422, detail="Game id is required")
-    if req.purchase_price_inr is not None and req.purchase_price_inr < 0:
-        raise HTTPException(status_code=422, detail="purchase_price_inr cannot be negative")
+    paid_val = req.price_paid_inr if req.price_paid_inr is not None else req.purchase_price_inr
+    if paid_val is not None and paid_val < 0:
+        raise HTTPException(status_code=422, detail="price_paid_inr cannot be negative")
     if req.purchased_at and req.purchased_at.strip():
         try:
             date.fromisoformat(req.purchased_at.strip())
@@ -227,7 +234,12 @@ async def add_purchased_item(req: PurchaseCreateRequest) -> Dict[str, Any]:
             "id": clean_id,
             "title": title,
             "platform": platform,
-            "purchase_price_inr": req.purchase_price_inr,
+            "price_paid_inr": paid_val,
+            "purchase_price_inr": paid_val,
+            "price_paid_raw": (req.price_paid_raw or "").strip()
+            or (f"₹{round(paid_val):,}" if paid_val is not None else None),
+            "disc_status": req.disc_status,
+            "notes": (req.notes or "").strip(),
             "store": (req.store or "").strip() or None,
             "purchased_at": (req.purchased_at or "").strip() or date.today().isoformat(),
             "year": req.year if req.year is not None else (wish_match.year if wish_match else None),
@@ -252,12 +264,62 @@ async def add_purchased_item(req: PurchaseCreateRequest) -> Dict[str, Any]:
         updated = sorted(by_id.values(), key=lambda x: (x["platform"], x["title"].lower()))
         db.upsert_purchased(record)
         save_purchased(updated)
+        enriched = enrich_purchased_with_estimates(updated, latest_grouped=db.get_all_latest_grouped())
 
         return {
             "purchased": record,
             "moved_from_wishlist": wish_match is not None,
-            "count": len(updated),
-            "items": updated,
+            "count": len(enriched),
+            "items": enriched,
+        }
+
+
+@app.patch("/api/purchased/{purchased_id}")
+async def update_purchased_item(purchased_id: str, req: PurchaseUpdateRequest) -> Dict[str, Any]:
+    """Update disc_status, notes, paid price, or store details on an owned disc."""
+    from .export_snapshot import _normalize_purchased_record, enrich_purchased_with_estimates, load_purchased
+
+    if req.price_paid_inr is not None and req.price_paid_inr < 0:
+        raise HTTPException(status_code=422, detail="price_paid_inr cannot be negative")
+    if req.purchased_at and req.purchased_at.strip():
+        try:
+            date.fromisoformat(req.purchased_at.strip())
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail="purchased_at must be YYYY-MM-DD") from exc
+
+    async with _wishlist_lock:
+        existing = load_purchased(db=db)
+        by_id = {p["id"]: p for p in existing}
+        if purchased_id not in by_id:
+            raise HTTPException(status_code=404, detail="Purchased item not found")
+        rec = dict(by_id[purchased_id])
+        if req.price_paid_inr is not None:
+            rec["price_paid_inr"] = float(req.price_paid_inr)
+            rec["purchase_price_inr"] = float(req.price_paid_inr)
+            if req.price_paid_raw is None:
+                rec["price_paid_raw"] = f"₹{round(float(req.price_paid_inr)):,}"
+        if req.price_paid_raw is not None:
+            rec["price_paid_raw"] = req.price_paid_raw.strip()
+        if req.disc_status is not None:
+            rec["disc_status"] = req.disc_status
+        if req.notes is not None:
+            rec["notes"] = req.notes.strip()
+        if req.store is not None:
+            rec["store"] = req.store.strip() or None
+        if req.purchased_at is not None and req.purchased_at.strip():
+            rec["purchased_at"] = req.purchased_at.strip()
+
+        norm = _normalize_purchased_record(rec)
+        by_id[purchased_id] = norm
+        updated = sorted(by_id.values(), key=lambda x: (x["platform"], x["title"].lower()))
+        db.upsert_purchased(norm)
+        save_purchased(updated)
+        enriched = enrich_purchased_with_estimates(updated, latest_grouped=db.get_all_latest_grouped())
+        enriched_rec = next((it for it in enriched if it["id"] == purchased_id), norm)
+        return {
+            "purchased": enriched_rec,
+            "count": len(enriched),
+            "items": enriched,
         }
 
 
@@ -706,12 +768,16 @@ async def remove_wishlist_item(wishlist_id: str) -> Dict[str, Any]:
 
 @app.get("/api/wishlist/{wishlist_id}/details")
 async def get_wishlist_item_details(wishlist_id: str) -> Dict[str, Any]:
-    from .export_snapshot import load_purchased
+    from .export_snapshot import enrich_purchased_with_estimates, load_purchased
 
     entries = load_wishlist()
     entry = next((e for e in entries if e.id == wishlist_id), None)
     purchased_items = load_purchased(db=db)
-    purchase_info = next((p for p in purchased_items if p["id"] == wishlist_id), None)
+    raw_purchase_info = next((p for p in purchased_items if p["id"] == wishlist_id), None)
+    purchase_info = None
+    if raw_purchase_info:
+        enriched_list = enrich_purchased_with_estimates([raw_purchase_info], latest_grouped=db.get_all_latest_grouped())
+        purchase_info = enriched_list[0] if enriched_list else raw_purchase_info
 
     if not entry and purchase_info:
         entry = WishlistEntry(

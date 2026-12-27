@@ -55,6 +55,9 @@ def load_wishlist(path: Path = WISHLIST_PATH) -> List[WishlistEntry]:
     return [WishlistEntry(**row) for row in raw]
 
 
+VALID_DISC_STATUSES = ("complete", "play_disc_only", "data_disc_only", "faulty_play_disc")
+
+
 def _normalize_purchased_record(row: Dict[str, Any]) -> Dict[str, Any]:
     pid = str(row.get("id") or row["title"]).strip()
     out: Dict[str, Any] = {
@@ -62,8 +65,19 @@ def _normalize_purchased_record(row: Dict[str, Any]) -> Dict[str, Any]:
         "title": str(row["title"]).strip(),
         "platform": str(row.get("platform") or "PS4").strip(),
     }
-    if row.get("purchase_price_inr") is not None:
-        out["purchase_price_inr"] = float(row["purchase_price_inr"])
+    paid_val = row.get("price_paid_inr")
+    if paid_val is None:
+        paid_val = row.get("purchase_price_inr")
+    if paid_val is not None:
+        out["price_paid_inr"] = float(paid_val)
+        out["purchase_price_inr"] = float(paid_val)
+    if row.get("price_paid_raw") is not None and str(row["price_paid_raw"]).strip():
+        out["price_paid_raw"] = str(row["price_paid_raw"]).strip()
+    status_val = str(row.get("disc_status") or "complete").strip()
+    out["disc_status"] = status_val if status_val in VALID_DISC_STATUSES else "complete"
+    out["notes"] = str(row.get("notes") or "").strip()
+    if row.get("estimated_value_inr") is not None:
+        out["estimated_value_inr"] = round(float(row["estimated_value_inr"]), 2)
     for opt_str in ("store", "purchased_at", "category", "cover_url"):
         val = row.get(opt_str)
         if val is not None and str(val).strip():
@@ -129,6 +143,60 @@ def load_previous_snapshot_atls(output_path: Path) -> Dict[str, Dict[str, Any]]:
         return out
     except Exception:
         return {}
+
+
+def load_previous_purchased_estimates(output_path: Path) -> Dict[str, float]:
+    """Preserve matched online estimated_value_inr for purchased discs from an existing public/prices.json."""
+    if not output_path.exists():
+        return {}
+    try:
+        data = json.loads(output_path.read_text(encoding="utf-8"))
+        out: Dict[str, float] = {}
+        for p in data.get("purchased") or []:
+            pid = p.get("id")
+            est = p.get("estimated_value_inr")
+            if pid and est is not None and 0 < float(est) <= MAX_VALID_PRICE_INR:
+                out[str(pid)] = round(float(est), 2)
+        return out
+    except Exception:
+        return {}
+
+
+def enrich_purchased_with_estimates(
+    purchased_items: List[Dict[str, Any]],
+    latest_grouped: Dict[str, List[ScrapedItem]],
+    prev_estimates: Optional[Dict[str, float]] = None,
+) -> List[Dict[str, Any]]:
+    """Attach estimated_value_inr (and cover_url fallback) from latest scraped listings or previous snapshot."""
+    prev_map = prev_estimates or {}
+    out: List[Dict[str, Any]] = []
+    for rec in purchased_items:
+        copy = dict(rec)
+        pid = copy["id"]
+        items = sort_items_availability_first(latest_grouped.get(pid, []))
+        best_in = _pick_best_offer(items, region="IN", prefer_used=True)
+        best_any = _pick_best_offer(items, region=None, prefer_used=False)
+        chosen = best_in or best_any
+        if not chosen and items:
+            # Fallback to lowest valid scraped listing if all offers for this owned disc are OOS
+            valid_items = [it for it in items if 0 < float(it.price_inr or 0) <= MAX_VALID_PRICE_INR]
+            in_region = [it for it in valid_items if it.region == "IN"]
+            pool = in_region or valid_items
+            if pool:
+                chosen = min(pool, key=lambda it: float(it.price_inr))
+
+        if chosen is not None and float(chosen.price_inr) > 0:
+            copy["estimated_value_inr"] = round(float(chosen.price_inr), 2)
+        elif pid in prev_map:
+            copy["estimated_value_inr"] = prev_map[pid]
+
+        if not copy.get("cover_url") and items:
+            dummy_entry = WishlistEntry(id=pid, title=copy["title"], platform=copy.get("platform") or "PS4")
+            cover = _pick_public_cover(dummy_entry, items)
+            if cover:
+                copy["cover_url"] = cover
+        out.append(copy)
+    return out
 
 
 def _compact_offer(item: ScrapedItem) -> Dict[str, Any]:
@@ -329,6 +397,8 @@ async def build_and_write_snapshot(
     fx_svc = CurrencyConverter(db)
     fx_rates = await fx_svc.get_rates()
     prev_atls = load_previous_snapshot_atls(output_path)
+    prev_pur_est = load_previous_purchased_estimates(output_path)
+    purchased_base = load_purchased(purchased_path=purchased_path, db=db)
 
     skipped_stores: List[str] = []
     if not skip_scrape and scrape_targets:
@@ -340,7 +410,8 @@ async def build_and_write_snapshot(
             scrapers_override=scrapers_override,
         )
 
-    db.purge_invalid_rows(valid_wishlist_ids=[e.id for e in entries])
+    valid_ids = [e.id for e in entries] + [p["id"] for p in purchased_base]
+    db.purge_invalid_rows(valid_wishlist_ids=valid_ids)
     latest_grouped = db.get_all_latest_grouped()
     db_atls = db.get_all_time_lows()
     now_iso = utc_now_iso()
@@ -391,12 +462,18 @@ async def build_and_write_snapshot(
             }
         )
 
+    purchased_payload = enrich_purchased_with_estimates(
+        purchased_base,
+        latest_grouped=latest_grouped,
+        prev_estimates=prev_pur_est,
+    )
+
     snapshot: Dict[str, Any] = {
         "updated_at": now_iso,
         "fx_rates": {k: round(float(v), 4) for k, v in fx_rates.items()},
         "skipped_blocked_stores": skipped_stores,
         "games": games_payload,
-        "purchased": load_purchased(purchased_path=purchased_path, db=db),
+        "purchased": purchased_payload,
     }
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
