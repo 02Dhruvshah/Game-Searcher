@@ -30,6 +30,29 @@
     "platform": "PS4"
   },
   {
+    "id": "detroit-become-human-ps4",
+    "title": "Detroit: Become Human",
+    "platform": "PS4",
+    "purchase_price_inr": 1400,
+    "store": "Store",
+    "purchased_at": "2026-12-27",
+    "year": 2018,
+    "category": "Sony First-Party",
+    "tags": [
+      "Story",
+      "Adventure"
+    ],
+    "aliases": [
+      "Detroit Become Human"
+    ],
+    "cover_url": "https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_44",
+    "in_personal_wishlist": true,
+    "presets": [
+      "Sony First-Party"
+    ],
+    "relevance_tier": 1
+  },
+  {
     "id": "driveclub-ps4",
     "title": "DRIVECLUB",
     "platform": "PS4"
