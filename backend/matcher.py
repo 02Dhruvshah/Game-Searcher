@@ -315,6 +315,19 @@ def is_non_game_product(title: str, url: str = "", category: str = "", check_dvd
             return True
     if re.search(r"\b(?:buy\s*back|buyback|sell\s+to\s+us|trade[\s-]*in)\b|\(\s*sell\s*\)", low):
         return True
+    if re.search(
+        r"\b(?:"
+        r"french\s+edition|fr\s+edition|en\s+francais|la\s+saga|"
+        r"german\s+edition|deutsche\s+verpackung|deutsch|fur\s+ps\s*[45]|"
+        r"spanish\s+edition|edicion\s+espanola|italian\s+edition|edizione\s+italiana|"
+        r"portuguese\s+edition|edicao\s+portuguesa|guia\s+nao[\s-]*oficial|"
+        r"japanese\s+edition|pal\s+(?:fr|de|es|it|jp)|official\s+works|"
+        r"tips,?\s+tricks(?:\s+and\s+cheats)?|cheats\s+exposed"
+        r")\b"
+        r"|\(\s*(?:french|german|spanish|italian|portuguese|japanese)(?:\s+(?:edition|version|cover|import))?\s*\)",
+        low,
+    ):
+        return True
     if check_dvd and re.search(r"\bdvd\b", low):
         return True
     if "(no game)" in low or re.search(r"(?:^|\W)no\s+game(?:\W|$)", low):
@@ -324,6 +337,8 @@ def is_non_game_product(title: str, url: str = "", category: str = "", check_dvd
         return True
 
     url_low = (url or "").lower()
+    if any(bad_asin in url_low for bad_asin in ("b08hy23n2c", "b00j5206lw", "b079z8jbtc", "b0crdqpmrw", "b0b3dbbw7s")):
+        return True
     cat_low = (category or "").lower()
     blob = f"{url_low} {cat_low}"
     if any(m in blob for m in BOOK_URL_OR_CAT_MARKERS):

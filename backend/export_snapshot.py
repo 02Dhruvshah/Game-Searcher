@@ -24,7 +24,7 @@ from backend.config import (
     WISHLIST_PATH,
 )
 from backend.currency import CurrencyConverter
-from backend.db import PriceDatabase, utc_now_iso
+from backend.db import AMAZON_BOOK_FIX_ISO, CONSOLEGARAGE_BUYBACK_FIX_ISO, PriceDatabase, utc_now_iso
 from backend.matcher import is_non_game_product, strip_accents
 from backend.models import PsnIndiaOffer, ScrapedItem, WishlistEntry
 from backend.scrapers import build_scrapers
@@ -53,18 +53,35 @@ RELIABLE_SNAPSHOT_STORES: Tuple[str, ...] = (
     "qisahn_sg",
 )
 
+INDIA_VALUATION_STORES: Tuple[str, ...] = (
+    "cex_in",
+    "gamenation",
+    "gameloot",
+    "dacby",
+    "consolegarage",
+)
+
+BLOCKED_HOTLINK_COVER_HOSTS: Tuple[str, ...] = (
+    "uk.static.webuy.com",
+    "in.static.webuy.com",
+    "dacby-database.web.app",
+    "hgworld.in",
+    "qisahn-logo",
+)
+
 COVER_PREFERENCE_ORDER: Tuple[str, ...] = (
     "gamenation",
     "consolegarage",
     "gameloot",
-    "dacby",
-    "flipkart",
     "thegamecollection_uk",
     "rarewaves_uk",
     "toyorgame_sg",
     "shopitree_sg",
     "tradezone_sg",
+    "qisahn_sg",
+    "flipkart",
     "amazon_in",
+    "dacby",
     "cex_uk",
     "cex_ie",
     "cex_in",
@@ -145,6 +162,7 @@ def effective_search_params(entry: WishlistEntry) -> Tuple[str, List[str]]:
 
 
 VALID_DISC_STATUSES = ("complete", "play_disc_only", "data_disc_only", "faulty_play_disc")
+VALID_PLAY_STATUSES = ("unplayed", "playing", "beaten", "100%", "dropped")
 
 
 def _normalize_purchased_record(row: Dict[str, Any]) -> Dict[str, Any]:
@@ -164,6 +182,8 @@ def _normalize_purchased_record(row: Dict[str, Any]) -> Dict[str, Any]:
         out["price_paid_raw"] = str(row["price_paid_raw"]).strip()
     status_val = str(row.get("disc_status") or "complete").strip()
     out["disc_status"] = status_val if status_val in VALID_DISC_STATUSES else "complete"
+    play_val = str(row.get("play_status") or "unplayed").strip().lower()
+    out["play_status"] = play_val if play_val in VALID_PLAY_STATUSES else "unplayed"
     out["notes"] = str(row.get("notes") or "").strip()
     if row.get("estimated_value_inr") is not None:
         out["estimated_value_inr"] = round(float(row["estimated_value_inr"]), 2)
@@ -232,8 +252,33 @@ def load_purchased(
     return sorted(items_by_id.values(), key=lambda x: (x["platform"], x["title"].lower()))
 
 
+def _is_poisoned_atl(atl: Dict[str, Any]) -> bool:
+    url = str(atl.get("url") or "").strip()
+    title = str(atl.get("title") or "").strip()
+    store = str(atl.get("store") or "").strip().lower()
+    cond = str(atl.get("condition") or "").strip().lower()
+    scraped_at = str(atl.get("scraped_at") or "").strip()
+    try:
+        pinr = float(atl.get("price_inr") or 0)
+    except Exception:
+        return True
+    if not (0 < pinr <= MAX_VALID_PRICE_INR):
+        return True
+    if is_non_game_product(title, url=url, check_dvd=("amazon" in store or "flipkart" in store)):
+        return True
+    # Only reject unverified historical price-tier leaks prior to their respective scraper fixes;
+    # post-fix entries rely strictly on keyword/variant/category validation.
+    if "console" in store and cond == "new" and pinr <= 550.0:
+        if not scraped_at or scraped_at < CONSOLEGARAGE_BUYBACK_FIX_ISO:
+            return True
+    if "amazon" in store and pinr < 400.0:
+        if not scraped_at or scraped_at < AMAZON_BOOK_FIX_ISO:
+            return True
+    return False
+
+
 def load_previous_snapshot_atls(output_path: Path) -> Dict[str, Dict[str, Any]]:
-    """Preserve prior All-Time Lows from an existing public/prices.json across stateless CI runs."""
+    """Preserve prior valid All-Time Lows from an existing public/prices.json across stateless CI runs."""
     if not output_path.exists():
         return {}
     try:
@@ -242,10 +287,8 @@ def load_previous_snapshot_atls(output_path: Path) -> Dict[str, Dict[str, Any]]:
         for g in data.get("games") or []:
             wid = g.get("id")
             atl = g.get("all_time_low")
-            if wid and isinstance(atl, dict):
-                pinr = float(atl.get("price_inr") or 0)
-                if 0 < pinr <= MAX_VALID_PRICE_INR:
-                    out[str(wid)] = atl
+            if wid and isinstance(atl, dict) and not _is_poisoned_atl(atl):
+                out[str(wid)] = atl
         return out
     except Exception:
         return {}
@@ -301,39 +344,6 @@ def load_previous_purchased_estimates(output_path: Path) -> Dict[str, float]:
         return {}
 
 
-def load_previous_psn_offers(output_path: Path) -> Dict[str, Dict[str, Any]]:
-    """Preserve prior digital_psn_in offers from an existing public/prices.json for anti-wipe."""
-    if not output_path.exists():
-        return {}
-    try:
-        data = json.loads(output_path.read_text(encoding="utf-8"))
-        out: Dict[str, Dict[str, Any]] = {}
-        for g in data.get("games") or []:
-            wid = g.get("id")
-            psn = g.get("digital_psn_in")
-            if wid and isinstance(psn, dict) and psn.get("url"):
-                out[str(wid)] = psn
-        return out
-    except Exception:
-        return {}
-
-
-def _compact_psn_offer(offer: PsnIndiaOffer) -> Dict[str, Any]:
-    out: Dict[str, Any] = {
-        "base_price_inr": round(float(offer.base_price_inr), 2) if offer.base_price_inr is not None else None,
-        "current_price_inr": round(float(offer.current_price_inr), 2) if offer.current_price_inr is not None else None,
-        "discount_pct": int(offer.discount_pct or 0),
-        "discount_end_iso": offer.discount_end_iso,
-        "ps_plus_included": bool(offer.ps_plus_included),
-        "edition_title": offer.edition_title,
-        "url": offer.url,
-        "fetched_at": offer.fetched_at,
-    }
-    if offer.stale:
-        out["stale"] = True
-    return out
-
-
 def enrich_purchased_with_estimates(
     purchased_items: List[Dict[str, Any]],
     latest_grouped: Dict[str, List[ScrapedItem]],
@@ -361,6 +371,9 @@ def enrich_purchased_with_estimates(
             copy["estimated_value_inr"] = round(float(chosen.price_inr), 2)
         elif pid in prev_map:
             copy["estimated_value_inr"] = prev_map[pid]
+
+        if items:
+            copy["offers"] = [_compact_offer(it) for it in items]
 
         if not copy.get("cover_url") and items:
             dummy_entry = WishlistEntry(id=pid, title=copy["title"], platform=copy.get("platform") or "PS4")
@@ -465,20 +478,23 @@ def _pick_best_offer(
     return sort_items_availability_first(in_stock)[0]
 
 
+def _is_hotlink_safe_cover(url: Optional[str]) -> bool:
+    return bool(url and str(url).startswith("https://") and not any(b in str(url) for b in BLOCKED_HOTLINK_COVER_HOSTS))
+
+
 def _pick_public_cover(entry: WishlistEntry, items: Sequence[ScrapedItem]) -> Optional[str]:
-    """Select an absolute https:// cover image URL usable directly by external mobile apps."""
-    if entry.cover_url and entry.cover_url.startswith("https://") and "qisahn-logo" not in entry.cover_url:
+    """Select an absolute https:// cover image URL usable directly by browsers and mobile apps."""
+    if _is_hotlink_safe_cover(entry.cover_url):
         return entry.cover_url
     for sid in COVER_PREFERENCE_ORDER:
         for it in items:
-            if (
-                it.store_id == sid
-                and it.cover_url
-                and it.cover_url.startswith("https://")
-                and "qisahn-logo" not in it.cover_url
-                and "hgworld.in" not in it.cover_url
-            ):
+            if it.store_id == sid and _is_hotlink_safe_cover(it.cover_url):
                 return it.cover_url
+    for it in items:
+        if _is_hotlink_safe_cover(it.cover_url):
+            return it.cover_url
+    if entry.cover_url and entry.cover_url.startswith("https://") and "qisahn-logo" not in entry.cover_url:
+        return entry.cover_url
     for it in items:
         if it.cover_url and it.cover_url.startswith("https://") and "qisahn-logo" not in it.cover_url:
             return it.cover_url
@@ -607,6 +623,31 @@ async def scrape_wishlist_for_snapshot(
     return sorted(skipped_stores), stats
 
 
+def _purchased_to_valuation_entries(purchased_items: Sequence[Dict[str, Any]]) -> List[WishlistEntry]:
+    """Build temporary WishlistEntry objects for India-only owned disc valuation scraping."""
+    out: List[WishlistEntry] = []
+    for p in purchased_items:
+        pid = str(p.get("id") or "").strip()
+        title = str(p.get("title") or "").strip()
+        if not pid or not title:
+            continue
+        out.append(
+            WishlistEntry(
+                id=pid,
+                title=title,
+                year=p.get("year"),
+                platform="PS5" if p.get("platform") == "PS5" else "PS4",
+                category=str(p.get("category") or "Owned Collection"),
+                tags=list(p.get("tags") or []),
+                aliases=list(p.get("aliases") or []),
+                exclude_keywords=list(p.get("exclude_keywords") or []),
+                cover_url=p.get("cover_url"),
+                search_query=p.get("search_query"),
+            )
+        )
+    return out
+
+
 async def build_and_write_snapshot(
     wishlist_path: Path = WISHLIST_PATH,
     db_path: Path = DB_PATH,
@@ -620,6 +661,8 @@ async def build_and_write_snapshot(
     enable_psn_india: Optional[bool] = None,
     psn_offers_override: Optional[Dict[str, PsnIndiaOffer]] = None,
     store_prefs_path: Path = STORE_PREFS_PATH,
+    recompute_atl: bool = False,
+    include_purchased_valuation: bool = True,
 ) -> Dict[str, Any]:
     db = PriceDatabase(db_path=db_path)
     entries = load_wishlist(wishlist_path)
@@ -635,7 +678,7 @@ async def build_and_write_snapshot(
 
     fx_svc = CurrencyConverter(db)
     fx_rates = await fx_svc.get_rates()
-    prev_atls = load_previous_snapshot_atls(output_path)
+    prev_atls = {} if recompute_atl else load_previous_snapshot_atls(output_path)
     prev_pur_est = load_previous_purchased_estimates(output_path)
     prev_store_offers, prev_store_counts = load_previous_snapshot_store_offers(output_path)
     prev_psn_offers = load_previous_psn_offers(output_path)
@@ -650,6 +693,36 @@ async def build_and_write_snapshot(
             store_ids=active_store_ids,
             scrapers_override=scrapers_override,
         )
+
+    # Valuation scrape for owned discs (India stores only) — kept out of unowned games[]
+    if not skip_scrape and include_purchased_valuation and purchased_base and not only_ids and limit is None:
+        if scrapers_override is not None:
+            india_scrapers = [
+                sc for sc in scrapers_override
+                if sc.region == "IN" and sc.store_id in INDIA_VALUATION_STORES and sc.store_id not in skipped_stores
+            ]
+            india_store_ids = tuple(sc.store_id for sc in india_scrapers)
+        else:
+            india_store_ids = tuple(
+                sid for sid in INDIA_VALUATION_STORES
+                if sid in active_store_ids and sid not in skipped_stores
+            )
+            india_scrapers = None
+
+        if india_store_ids:
+            pur_entries = _purchased_to_valuation_entries(purchased_base)
+            pur_skipped, _ = await scrape_wishlist_for_snapshot(
+                entries=pur_entries,
+                db=db,
+                fx_rates=fx_rates,
+                store_ids=india_store_ids,
+                concurrency=3,
+                scrapers_override=india_scrapers,
+            )
+            for s in pur_skipped:
+                if s not in skipped_stores:
+                    skipped_stores.append(s)
+            skipped_stores.sort()
 
     psn_enabled = (
         enable_psn_india
@@ -823,6 +896,8 @@ async def build_and_write_snapshot(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Export DiscVault static price snapshot to public/prices.json")
     parser.add_argument("--skip-scrape", action="store_true", help="Export from existing SQLite DB without scraping")
+    parser.add_argument("--recompute-atl", action="store_true", help="Recompute All-Time Lows strictly from clean SQLite DB rows")
+    parser.add_argument("--no-purchased-valuation", action="store_true", help="Skip India valuation scrape for owned purchased discs")
     parser.add_argument("--limit", type=int, default=None, help="Limit number of wishlist games to scrape")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT_PATH, help="Output JSON file path")
     args = parser.parse_args()
@@ -832,6 +907,8 @@ def main() -> None:
             output_path=args.output,
             skip_scrape=args.skip_scrape,
             limit=args.limit,
+            recompute_atl=args.recompute_atl,
+            include_purchased_valuation=not args.no_purchased_valuation,
         )
     )
     in_stock_games = sum(1 for g in snap["games"] if g["cheapest_overall"] is not None)

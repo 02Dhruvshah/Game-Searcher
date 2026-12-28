@@ -9,6 +9,7 @@ Condition = Literal["used", "new"]
 Region = Literal["IN", "UK", "IE", "SG"]
 Currency = Literal["INR", "GBP", "EUR", "SGD"]
 DiscStatus = Literal["complete", "play_disc_only", "data_disc_only", "faulty_play_disc"]
+PlayStatus = Literal["unplayed", "playing", "beaten", "100%", "dropped"]
 UpgradeType = Literal["", "free", "paid", "none"]
 PerfType = Literal["", "bc_60", "bc_30", "native_ps5", "ps5_issues", "unverified"]
 
@@ -118,6 +119,7 @@ class PurchaseCreateRequest(BaseModel):
     price_paid_raw: Optional[str] = None
     purchase_price_inr: Optional[float] = None
     disc_status: DiscStatus = "complete"
+    play_status: PlayStatus = "unplayed"
     notes: Optional[str] = None
     store: Optional[str] = None
     purchased_at: Optional[str] = None
@@ -134,6 +136,7 @@ class PurchaseUpdateRequest(BaseModel):
     price_paid_inr: Optional[float] = None
     price_paid_raw: Optional[str] = None
     disc_status: Optional[DiscStatus] = None
+    play_status: Optional[PlayStatus] = None
     notes: Optional[str] = None
     store: Optional[str] = None
     purchased_at: Optional[str] = None

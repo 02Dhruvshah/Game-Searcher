@@ -68,6 +68,10 @@ def test_matcher_rejects_books_kindle_guides_comics_and_outliers():
 
     assert not matches_game("Assassin's Creed Valhalla Paperback Book", "Assassin's Creed Valhalla", "PS4", check_dvd=True)[0]
     assert not matches_game("Red Dead Redemption - 2 (PS4)+Watch Dogs 2 (PS4)", "Watch Dogs 2", "PS4")[0]
+    assert is_non_game_product("La saga Final Fantasy VII Remake (French Edition)", check_dvd=True)
+    assert is_non_game_product("Grand Theft Auto V - Guia Não-Oficial (Portuguese Edition)", check_dvd=True)
+    assert is_non_game_product("The Last of Us Part 1 für PS5 (uncut Edition) (Deutsche Verpackung)")
+    assert is_non_game_product("Final Fantasy XV Official Works", check_dvd=True)
 
     assert is_price_valid(1499.0, "amazon_in")
     assert not is_price_valid(199.0, "amazon_in", verified_disc=False)

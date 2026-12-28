@@ -81,6 +81,10 @@ def test_wishlist_cleanup_lost_soul_aside_and_api_routes():
     assert "Click any game title or row to open details, compare stores, or mark it as purchased." in r_home.text
     assert "New (Sealed)" not in r_home.text
     assert 'id="tab-new"' not in r_home.text
+    assert 'id="detail-copy-summary-btn"' not in r_home.text
+    assert 'id="pur-include-incomplete-val"' in r_home.text
+    assert ">Disc<" in r_home.text
+    assert ">Play Status<" in r_home.text
     assert "Collection / Purchased" in r_home.text
     assert "image/svg+xml" in r_home.text
     assert "Search Snapshot" not in r_home.text
@@ -187,13 +191,14 @@ def test_add_and_delete_wishlist_roundtrip():
         wish_ids = {row["game"]["id"] for row in client.get("/api/wishlist").json()["items"]}
         assert wid not in wish_ids
 
-        # Update disc status & notes via PATCH /api/purchased/{id}
+        # Update disc status, play status & notes via PATCH /api/purchased/{id}
         r_patch = client.patch(
             f"/api/purchased/{wid}",
-            json={"disc_status": "play_disc_only", "notes": "Missing data disc test"},
+            json={"disc_status": "play_disc_only", "play_status": "beaten", "notes": "Missing data disc test"},
         )
         assert r_patch.status_code == 200
         assert r_patch.json()["purchased"]["disc_status"] == "play_disc_only"
+        assert r_patch.json()["purchased"]["play_status"] == "beaten"
         assert r_patch.json()["purchased"]["notes"] == "Missing data disc test"
 
         # Details endpoint still works for purchased discs

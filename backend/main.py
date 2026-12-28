@@ -304,6 +304,7 @@ async def add_purchased_item(req: PurchaseCreateRequest) -> Dict[str, Any]:
             "price_paid_raw": (req.price_paid_raw or "").strip()
             or (f"₹{round(paid_val):,}" if paid_val is not None else None),
             "disc_status": req.disc_status,
+            "play_status": req.play_status,
             "notes": (req.notes or "").strip(),
             "store": (req.store or "").strip() or None,
             "purchased_at": (req.purchased_at or "").strip() or date.today().isoformat(),
@@ -374,6 +375,8 @@ async def update_purchased_item(purchased_id: str, req: PurchaseUpdateRequest) -
             rec["price_paid_raw"] = req.price_paid_raw.strip()
         if req.disc_status is not None:
             rec["disc_status"] = req.disc_status
+        if req.play_status is not None:
+            rec["play_status"] = req.play_status
         if req.notes is not None:
             rec["notes"] = req.notes.strip()
         if req.store is not None:
@@ -943,6 +946,15 @@ async def get_wishlist_item_details(wishlist_id: str) -> Dict[str, Any]:
             aliases=list(purchase_info.get("aliases") or []),
             exclude_keywords=list(purchase_info.get("exclude_keywords") or []),
             cover_url=_normalize_cover_for_browser(purchase_info.get("cover_url")),
+            presets=list(purchase_info.get("presets") or []),
+            ps5_upgrade=str(purchase_info.get("ps5_upgrade") or ""),
+            ps5_upgrade_price_inr=purchase_info.get("ps5_upgrade_price_inr"),
+            ps5_upgrade_note=str(purchase_info.get("ps5_upgrade_note") or ""),
+            ps5_perf=str(purchase_info.get("ps5_perf") or ""),
+            ps5_features=list(purchase_info.get("ps5_features") or []),
+            psn_in_url=purchase_info.get("psn_in_url"),
+            psn_concept_id=purchase_info.get("psn_concept_id"),
+            target_price_inr=purchase_info.get("target_price_inr"),
         )
 
     if not entry:

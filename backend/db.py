@@ -10,6 +10,12 @@ from typing import Dict, Iterator, List, Optional, Sequence, Tuple
 from .config import DB_PATH, MAX_VALID_PRICE_INR
 from .models import ScrapedItem
 
+# Cutoffs matching the commit timestamps when store-specific filters were deployed:
+# - Console Garage BUYBACK(SELL) variant rejection: becfa55 (2026-12-28 02:03:07 +05:30 -> 2026-12-27T20:33:07Z)
+# - Amazon.in Video Games category & Kindle/eBook rejection: 2a2453b (2026-12-22 18:59:23 +05:30 -> 2026-12-22T13:29:23Z)
+CONSOLEGARAGE_BUYBACK_FIX_ISO = "2026-12-27T20:33:07+00:00"
+AMAZON_BOOK_FIX_ISO = "2026-12-22T13:29:23+00:00"
+
 
 def utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
@@ -322,7 +328,9 @@ class PriceDatabase:
             return [dict(r) for r in rows]
 
     def purge_invalid_rows(self, valid_wishlist_ids: Optional[Sequence[str]] = None) -> int:
-        """Delete bogus book/console/outlier/orphaned records from snapshots & latest_listings."""
+        """Delete bogus book/foreign/console/buyback/outlier/orphaned records from snapshots & latest_listings."""
+        from .matcher import is_non_game_product
+
         deleted = 0
         with self.connect() as conn:
             for tbl in ("price_snapshots", "latest_listings"):
@@ -334,13 +342,16 @@ class PriceDatabase:
                        OR url LIKE '%gaming-desktop-pc%'
                        OR url LIKE '%desktop-pc%'
                        OR url LIKE '%limited-edition-ps4%'
+                       OR url LIKE '%buyback%'
+                       OR url LIKE '%buy-back%'
                        OR lower(title) LIKE '%buy back%'
                        OR lower(title) LIKE '%buyback%'
                        OR lower(title) LIKE '%(sell)%'
                        OR lower(title) LIKE '%sell to us%'
                        OR lower(title) LIKE '%trade-in%'
                        OR lower(title) LIKE '%trade in%'
-                       OR (store_id IN ('amazon_in', 'flipkart') AND (
+                       OR (lower(store_id) = 'consolegarage' AND condition = 'new' AND price_inr <= 550 AND scraped_at < ?)
+                       OR (lower(store_id) IN ('amazon_in', 'amazon.in', 'flipkart') AND (
                               price_inr < 250
                            OR lower(title) LIKE '%book%'
                            OR lower(title) LIKE '%kindle%'
@@ -352,11 +363,46 @@ class PriceDatabase:
                            OR lower(title) LIKE '%#6 (%'
                            OR url LIKE '%/dp/0%'
                            OR url LIKE '%/dp/1%'
+                           OR url LIKE '%B08HY23N2C%'
+                           OR url LIKE '%B00J5206LW%'
+                           OR url LIKE '%B079Z8JBTC%'
+                           OR url LIKE '%B0CRDQPMRW%'
+                           OR url LIKE '%B0B3DBBW7S%'
+                           OR url LIKE '%B08NTV6SQN%'
                        ))
                     """,
-                    (MAX_VALID_PRICE_INR,),
+                    (MAX_VALID_PRICE_INR, CONSOLEGARAGE_BUYBACK_FIX_ISO),
                 )
                 deleted += cur.rowcount
+
+                # Second pass using matcher.is_non_game_product & multi-game bundle guard
+                rows = conn.execute(
+                    f"SELECT id, wishlist_id, title, store_id, url FROM {tbl}"
+                ).fetchall()
+                bad_ids: List[int] = []
+                for r in rows:
+                    row_id = int(r["id"])
+                    wid = str(r["wishlist_id"] or "").lower()
+                    title = str(r["title"] or "")
+                    store_low = str(r["store_id"] or "").lower()
+                    url = str(r["url"] or "")
+                    check_dvd = store_low in ("amazon_in", "amazon.in", "flipkart")
+                    if is_non_game_product(title, url=url, check_dvd=check_dvd):
+                        bad_ids.append(row_id)
+                        continue
+                    if "+" in title and "standard+" not in title.lower():
+                        if not any(k in wid for k in ("collection", "trilogy", "bundle", "pack", "double", "and")):
+                            bad_ids.append(row_id)
+
+                if bad_ids:
+                    for i in range(0, len(bad_ids), 200):
+                        chunk = bad_ids[i : i + 200]
+                        placeholders = ",".join("?" for _ in chunk)
+                        cur_py = conn.execute(
+                            f"DELETE FROM {tbl} WHERE id IN ({placeholders})",
+                            chunk,
+                        )
+                        deleted += cur_py.rowcount
 
                 if valid_wishlist_ids is not None:
                     id_set = list(valid_wishlist_ids)
@@ -388,6 +434,7 @@ class PriceDatabase:
             "price_paid_inr",
             "price_paid_raw",
             "disc_status",
+            "play_status",
             "notes",
             "estimated_value_inr",
         )

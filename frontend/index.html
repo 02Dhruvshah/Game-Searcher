@@ -399,7 +399,11 @@
           <div class="pur-sum-card">
             <span class="pur-sum-label">Est. Online Value</span>
             <strong id="pur-est-value" class="pur-sum-val">—</strong>
-            <span id="pur-est-meta" class="pur-sum-sub">0 matched · excl. incomplete/unscraped discs</span>
+            <span id="pur-est-meta" class="pur-sum-sub">0 / 0 matched · excl. incomplete/faulty</span>
+            <label class="inline-check pur-est-toggle">
+              <input type="checkbox" id="pur-include-incomplete-val">
+              <span>Incl. incomplete / faulty</span>
+            </label>
           </div>
           <button type="button" id="pur-filter-incomplete-btn" class="pur-sum-card pur-sum-btn" aria-pressed="false">
             <span class="pur-sum-label">Incomplete / Faulty</span>
@@ -418,7 +422,8 @@
                   <th scope="col" data-type="text"><button type="button" class="sort-btn" data-table="purchased" aria-description="Sortable">Platform</button></th>
                   <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="purchased" aria-description="Sortable">Paid</button></th>
                   <th scope="col" data-type="number"><button type="button" class="sort-btn" data-table="purchased" aria-description="Sortable">Est. Value</button></th>
-                  <th scope="col" data-type="text"><button type="button" class="sort-btn" data-table="purchased" aria-description="Sortable">Disc Status</button></th>
+                  <th scope="col" data-type="text"><button type="button" class="sort-btn" data-table="purchased" aria-description="Sortable">Disc</button></th>
+                  <th scope="col" data-type="text"><button type="button" class="sort-btn" data-table="purchased" aria-description="Sortable">Play Status</button></th>
                 </tr>
               </thead>
               <tbody id="tbody-purchased"></tbody>
@@ -437,21 +442,6 @@
         <p id="detail-modal-subtitle" class="muted"></p>
       </div>
       <div class="modal-header-actions">
-        <div class="copy-summary-wrap">
-          <button
-            type="button"
-            id="detail-copy-summary-btn"
-            class="btn btn-secondary btn-compact copy-summary-btn"
-            hidden
-          >
-            <svg class="btn-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
-            <span>Copy Summary</span>
-          </button>
-          <span id="detail-copy-tip" class="copy-tip" role="status"></span>
-        </div>
         <button type="button" id="detail-rescrape-btn" class="btn btn-accent">↻ Re-Scrape Game</button>
         <button type="button" id="detail-close-btn" class="btn btn-ghost" aria-label="Close details dialog">✕</button>
       </div>

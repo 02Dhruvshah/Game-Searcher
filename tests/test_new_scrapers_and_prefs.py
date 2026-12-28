@@ -165,3 +165,50 @@ def test_store_registry_eur_prefs_and_snapshot_wiring(tmp_path: Path):
     assert g["cheapest_overall"]["store_id"] == "cex_ie"
     # Purged BUY BACK row must not remain anywhere
     assert all("buy back" not in o["title"].lower() for o in g["offers"])
+
+
+def test_cashconverters_strips_redundant_outer_parens(monkeypatch):
+    from backend.scrapers.cashconverters_uk import CashConvertersUKScraper
+
+    sample_json = {
+        "Value": {
+            "ProductList": {
+                "ProductListItems": [
+                    {
+                        "Code": "CC-123",
+                        "Title": "Batman Arkham Knight Playstation 4",
+                        "Category": "PlayStation 4",
+                        "ItemType": "PlayStation Game Disc",
+                        "Sp": "£4.50",
+                        "Url": "/shop/gaming/batman",
+                        "StoreNameWithState": "(Southampton (Shirley), South East)",
+                        "AbsoluteImageUrl": "https://cdn.example.com/batman.jpg",
+                    }
+                ]
+            }
+        }
+    }
+
+    class _FakeResp:
+        status_code = 200
+        text = "{}"
+
+        def json(self):
+            return sample_json
+
+    class _FakeClient:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return False
+
+        async def get(self, url, **kwargs):
+            return _FakeResp()
+
+    sc = CashConvertersUKScraper()
+    monkeypatch.setattr(sc, "build_client", lambda **_kwargs: _FakeClient())
+
+    items, msg = asyncio.run(sc._scrape("Batman: Arkham Knight", "PS4", fx_rates={"INR": 1.0, "GBP": 110.0}))
+    assert len(items) == 1
+    assert items[0].stock_detail == "In Stock (Southampton (Shirley), South East)"

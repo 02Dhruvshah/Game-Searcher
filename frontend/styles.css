@@ -189,7 +189,7 @@ body {
 }
 
 .quick-search input,
-.table-filters input,
+.table-filters input:not([type="checkbox"]),
 .wl-add-form input,
 .wl-add-form select,
 .wl-list-header input {
@@ -628,7 +628,7 @@ progress#scrape-progress-bar {
   cursor: pointer;
 }
 
-.table-filters input {
+.table-filters input:not([type="checkbox"]) {
   min-inline-size: 14rem;
 }
 
@@ -722,8 +722,9 @@ progress#scrape-progress-bar {
   background: var(--surface-elev);
   color: var(--text);
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
-  max-inline-size: min(24rem, 92vw);
+  max-inline-size: min(26rem, 94vw);
   inline-size: max-content;
+  overflow-x: hidden;
 }
 
 @supports (position-area: block-end) {
@@ -746,18 +747,36 @@ progress#scrape-progress-bar {
 
 .tag-popover-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(7.8rem, 1fr));
-  gap: 0.35rem 0.6rem;
+  grid-template-columns: repeat(2, max-content);
+  gap: 0.32rem 0.85rem;
+}
+
+@media (max-width: 360px) {
+  .tag-popover-grid {
+    grid-template-columns: max-content;
+  }
 }
 
 .tag-check-item {
   display: inline-flex;
   align-items: center;
-  gap: 0.42rem;
-  padding: 0.26rem 0.4rem;
+  gap: 0.45rem;
+  padding: 0.24rem 0.42rem;
   border-radius: var(--radius-sm);
   font-size: 0.82rem;
   color: var(--text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tag-check-item input[type="checkbox"] {
+  inline-size: 16px;
+  block-size: 16px;
+  min-inline-size: 16px;
+  min-block-size: 16px;
+  margin: 0;
+  flex: 0 0 auto;
+  accent-color: var(--accent);
   cursor: pointer;
 }
 
@@ -1714,6 +1733,66 @@ dialog.modal-profile {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  overscroll-behavior: contain;
+}
+
+#game-detail-dialog .modal-body > *,
+#game-detail-dialog .detail-region-subsection,
+#game-detail-dialog .oos-collapse {
+  flex: 0 0 auto;
+}
+
+#game-detail-dialog .table-wrapper {
+  flex: 0 0 auto;
+  max-block-size: none;
+  overflow-x: auto;
+  overflow-y: visible;
+}
+
+#game-detail-dialog .data-table tbody tr {
+  content-visibility: visible;
+  contain-intrinsic-size: auto;
+}
+
+.tag-chip.upgrade-badge.ps4-only {
+  background: rgba(100, 116, 139, 0.22);
+  border-color: rgba(148, 163, 184, 0.5);
+  color: #e2e8f0;
+}
+
+.pur-est-toggle {
+  margin-block-start: 0.25rem;
+  min-block-size: auto;
+  font-size: 0.76rem;
+  color: #cbd5e1;
+}
+
+.pur-play-select {
+  background: var(--surface-elev);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.26rem 0.52rem;
+  font-size: 0.79rem;
+  font-weight: 600;
+  min-block-size: 1.95rem;
+  cursor: pointer;
+}
+
+.pur-play-select[data-play-status="playing"] {
+  border-color: rgba(56, 189, 248, 0.6);
+  color: #bae6fd;
+}
+
+.pur-play-select[data-play-status="beaten"],
+.pur-play-select[data-play-status="100%"] {
+  border-color: var(--good-border);
+  color: #6ee7b7;
+}
+
+.pur-play-select[data-play-status="dropped"] {
+  border-color: var(--warn-border);
+  color: #fde68a;
 }
 
 .field {
@@ -1949,11 +2028,19 @@ dialog.modal-profile {
 .inline-check {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.42rem;
   font-size: 0.82rem;
-  color: var(--text-muted);
+  color: #e2e8f0;
   min-block-size: 2.25rem;
   cursor: pointer;
+}
+
+.inline-check input[type="checkbox"] {
+  inline-size: 15px;
+  block-size: 15px;
+  margin: 0;
+  flex: 0 0 auto;
+  accent-color: var(--accent);
 }
 
 .preset-fieldset {

@@ -130,15 +130,18 @@ def test_export_snapshot_schema_circuit_breaker_and_atl_preservation(tmp_path: P
     assert "updated_at" in written
     assert "GBP" in written["fx_rates"] and "SGD" in written["fx_rates"]
     assert len(written["games"]) == 6
-    assert written["purchased"] == [
-        {
-            "id": "bloodborne-ps4",
-            "title": "Bloodborne",
-            "platform": "PS4",
-            "disc_status": "complete",
-            "notes": "",
-        }
-    ]
+    assert len(written["purchased"]) == 1
+    p0 = written["purchased"][0]
+    assert p0["id"] == "bloodborne-ps4"
+    assert p0["title"] == "Bloodborne"
+    assert p0["platform"] == "PS4"
+    assert p0["disc_status"] == "complete"
+    assert p0["play_status"] == "unplayed"
+    assert p0["notes"] == ""
+    assert p0["estimated_value_inr"] == 799.0
+    assert p0["cover_url"].startswith("https://")
+    assert len(p0["offers"]) == 2
+    assert p0["offers"][0]["in_stock"] is True and p0["offers"][0]["region"] == "IN"
 
     g0 = written["games"][0]
     assert g0["is_rare"] is True
@@ -308,4 +311,148 @@ def test_export_snapshot_anti_wipe_safeguard_and_additive_fields(tmp_path: Path)
     assert "search_query" not in g1
     assert "ps5_upgrade" not in g1
     assert "target_price_inr" not in g1
+
+
+def test_export_snapshot_purges_foreign_editions_books_and_poisoned_buyback_atls(tmp_path: Path):
+    from backend.db import PriceDatabase
+    from backend.export_snapshot import _is_poisoned_atl, load_previous_snapshot_atls
+
+    wl_path = tmp_path / "wishlist.json"
+    wl_path.write_text(
+        json.dumps(
+            [
+                {"id": "final-fantasy-vii-remake-ps4", "title": "Final Fantasy VII Remake", "platform": "PS4"},
+                {"id": "concrete-genie-ps4", "title": "Concrete Genie", "platform": "PS4"},
+                {"id": "tearaway-unfolded-ps4", "title": "Tearaway Unfolded", "platform": "PS4"},
+            ]
+        ),
+        encoding="utf-8",
+    )
+    pur_path = tmp_path / "purchased.json"
+    pur_path.write_text("[]", encoding="utf-8")
+    db_path = tmp_path / "prices.db"
+    out_path = tmp_path / "prices.json"
+
+    db = PriceDatabase(db_path=db_path)
+    db.save_search_results(
+        query_key="PS4:final fantasy vii remake",
+        items=[
+            ScrapedItem(
+                title="La saga Final Fantasy VII Remake (French Edition)",
+                platform="PS4",
+                condition="new",
+                region="IN",
+                store="Amazon.in",
+                store_id="amazon_in",
+                price_local=1258.95,
+                currency="INR",
+                price_inr=1258.95,
+                in_stock=True,
+                stock_detail="In Stock",
+                url="https://www.amazon.in/dp/B0CRDQPMRW",
+            ),
+            ScrapedItem(
+                title="Final Fantasy VII Remake - PS4 (Pre-owned)",
+                platform="PS4",
+                condition="used",
+                region="IN",
+                store="GameNation",
+                store_id="gamenation",
+                price_local=1199.0,
+                currency="INR",
+                price_inr=1199.0,
+                in_stock=True,
+                stock_detail="In Stock",
+                url="https://gamenation.in/Products/Games/ff7r",
+            ),
+        ],
+        wishlist_id="final-fantasy-vii-remake-ps4",
+    )
+    # Post-fix legitimate Console Garage New <= 550 must survive, whereas post-fix BUY BACK is purged by keyword
+    db.save_search_results(
+        query_key="PS4:tearaway unfolded",
+        items=[
+            ScrapedItem(
+                title="Tearaway Unfolded PS4 (New)",
+                platform="PS4",
+                condition="new",
+                region="IN",
+                store="Console Garage",
+                store_id="consolegarage",
+                price_local=499.0,
+                currency="INR",
+                price_inr=499.0,
+                in_stock=True,
+                stock_detail="In Stock",
+                url="https://consolegarage.com/products/tearaway-unfolded-ps4",
+                scraped_at="2026-12-29T00:00:00+00:00",
+            ),
+            ScrapedItem(
+                title="Tearaway Unfolded PS4 (BUY BACK)",
+                platform="PS4",
+                condition="used",
+                region="IN",
+                store="Console Garage",
+                store_id="consolegarage",
+                price_local=250.0,
+                currency="INR",
+                price_inr=250.0,
+                in_stock=True,
+                stock_detail="In Stock",
+                url="https://consolegarage.com/products/tearaway-unfolded-ps4",
+                scraped_at="2026-12-29T00:00:00+00:00",
+            ),
+        ],
+        wishlist_id="tearaway-unfolded-ps4",
+    )
+
+    out_path.write_text(
+        json.dumps(
+            {
+                "games": [
+                    {
+                        "id": "concrete-genie-ps4",
+                        "all_time_low": {
+                            "price_inr": 349.0,
+                            "price_local": 349.0,
+                            "currency": "INR",
+                            "store": "Console Garage",
+                            "region": "IN",
+                            "condition": "new",
+                            "url": "https://consolegarage.com/products/concrete-genie-ps4",
+                            "scraped_at": "2026-12-22T00:00:00+00:00",
+                        },
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert "concrete-genie-ps4" not in load_previous_snapshot_atls(out_path)
+    assert not _is_poisoned_atl(
+        {
+            "price_inr": 499.0,
+            "store": "Console Garage",
+            "condition": "new",
+            "url": "https://consolegarage.com/products/tearaway-unfolded-ps4",
+            "scraped_at": "2026-12-29T00:00:00+00:00",
+        }
+    )
+
+    snap = asyncio.run(
+        build_and_write_snapshot(
+            wishlist_path=wl_path,
+            db_path=db_path,
+            purchased_path=pur_path,
+            output_path=out_path,
+            skip_scrape=True,
+        )
+    )
+    by_id = {g["id"]: g for g in snap["games"]}
+    ff7_titles = [o["title"] for o in by_id["final-fantasy-vii-remake-ps4"]["offers"]]
+    assert ff7_titles == ["Final Fantasy VII Remake - PS4 (Pre-owned)"]
+    assert by_id["final-fantasy-vii-remake-ps4"]["all_time_low"]["price_inr"] == 1199.0
+    assert by_id["concrete-genie-ps4"]["all_time_low"] is None
+    assert [o["title"] for o in by_id["tearaway-unfolded-ps4"]["offers"]] == ["Tearaway Unfolded PS4 (New)"]
+    assert by_id["tearaway-unfolded-ps4"]["all_time_low"]["price_inr"] == 499.0
 

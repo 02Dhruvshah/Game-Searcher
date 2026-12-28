@@ -108,6 +108,21 @@ class CashConvertersUKScraper(BaseScraper):
                         else f"https://www.cashconverters.co.uk{rel_url}"
                     )
                     store_loc = str(p.get("StoreNameWithState") or "").strip()
+                    while store_loc.startswith("(") and store_loc.endswith(")"):
+                        inner = store_loc[1:-1].strip()
+                        depth = 0
+                        balanced = True
+                        for ch in inner:
+                            if ch == "(":
+                                depth += 1
+                            elif ch == ")":
+                                depth -= 1
+                                if depth < 0:
+                                    balanced = False
+                                    break
+                        if not balanced or depth != 0:
+                            break
+                        store_loc = inner
                     stock_detail = f"In Stock ({store_loc})" if store_loc else "In Stock"
                     img_url = str(p.get("AbsoluteImageUrl") or "").strip() or None
 
