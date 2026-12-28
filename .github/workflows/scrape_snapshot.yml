@@ -28,18 +28,33 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-ms-playwright-${{ hashFiles('requirements.txt') }}
+
+      - name: Install Playwright Chromium and system dependencies
+        run: |
+          if [ "${{ steps.playwright-cache.outputs.cache-hit }}" != "true" ]; then
+            python -m playwright install --with-deps chromium
+          else
+            python -m playwright install-deps chromium
+          fi
+
       - name: Run snapshot scraper and export public/prices.json
         env:
           ENABLE_PSN_INDIA: "1"
         run: python backend/export_snapshot.py
 
-      - name: Commit updated public/prices.json if changed
+      - name: Commit updated public/prices.json and public/history.json if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/prices.json
+          git add public/prices.json public/history.json
           if git diff --cached --quiet; then
-            echo "No changes to public/prices.json"
+            echo "No changes to public/prices.json or public/history.json"
           else
             git commit -m "chore: update price snapshot [skip ci]"
             git push

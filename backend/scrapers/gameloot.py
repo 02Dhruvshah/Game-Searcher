@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import asyncio
+import logging
 from typing import Dict, List, Optional, Sequence, Tuple
 from urllib.parse import quote_plus
 
@@ -17,7 +17,7 @@ class GameLootScraper(BaseScraper):
     store_name = STORE_METADATA["gameloot"]["name"]
     region: Region = "IN"
     currency: Currency = "INR"
-    rate_limit_seconds = 0.5
+    rate_limit_seconds = 0.8
 
     async def _scrape(
         self,
@@ -159,7 +159,12 @@ class GameLootScraper(BaseScraper):
                 try:
                     await self.throttle()
                     pr = await client.get(prod_url)
-                    if pr.status_code == 200 and not detect_bot_block(pr.status_code, pr.text):
+                    p_blocked = detect_bot_block(pr.status_code, pr.text)
+                    if p_blocked:
+                        raise BotBlockedError(p_blocked)
+                    if pr.status_code != 200:
+                        logging.warning("gameloot PDP HTTP %s on %s", pr.status_code, prod_url)
+                    else:
                         psoup = BeautifulSoup(pr.text, "lxml")
                         # Scope strictly to main summary container so related/upsell prices NEVER bleed in!
                         summary = psoup.select_one(".entry-summary, .summary, #product-summary") or psoup
@@ -182,8 +187,10 @@ class GameLootScraper(BaseScraper):
                         elif "in stock" in combined_low:
                             in_stock = True
                             stock_detail = stock_txt
-                except Exception:
-                    pass
+                except BotBlockedError:
+                    raise
+                except Exception as exc:
+                    logging.warning("gameloot PDP verify error on %s: %s: %s", prod_url, type(exc).__name__, exc)
 
                 price_inr = self.convert_to_inr(verified_price, self.currency, fx_rates)
                 if not is_price_valid(price_inr, self.store_id):
@@ -205,8 +212,11 @@ class GameLootScraper(BaseScraper):
                     cover_url=cover_url,
                 )
 
-            results = await asyncio.gather(*(verify_candidate(c) for c in top_candidates))
-            items = [it for it in results if it is not None]
+            items = []
+            for cand in top_candidates:
+                it = await verify_candidate(cand)
+                if it is not None:
+                    items.append(it)
 
         return items, f"Verified {len(items)} GameLoot listing(s)"
 

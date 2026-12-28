@@ -222,6 +222,15 @@
       </details>
     </section>
 
+    <!-- Quiet Pull-Only At a Glance Digest -->
+    <section id="digest-strip" class="digest-strip" aria-label="At a Glance Digest" hidden>
+      <div class="digest-strip-header">
+        <strong class="digest-strip-title">At a Glance</strong>
+        <button type="button" id="digest-dismiss-btn" class="btn btn-xs btn-ghost" aria-label="Dismiss digest until next refresh">Dismiss ✕</button>
+      </div>
+      <div id="digest-chips" class="digest-chips"></div>
+    </section>
+
     <!-- Primary Dashboard Tabs -->
     <div class="tabs-shell">
       <div class="tabs-header">
@@ -276,6 +285,16 @@
             title="Show only games whose best India in-stock price is within 10% of All-Time Low"
           >
             Near ATL
+          </button>
+
+          <button
+            type="button"
+            id="mumbai-only-btn"
+            class="btn btn-secondary btn-compact mumbai-only-btn"
+            aria-pressed="false"
+            title="Show only games currently in stock at Mumbai CeX India branches"
+          >
+            In Mumbai
           </button>
         </div>
       </div>
@@ -378,14 +397,26 @@
             </label>
           </div>
 
-          <button type="button" id="pur-share-card-btn" class="btn btn-secondary">
-            <svg class="btn-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-              <circle cx="8.5" cy="8.5" r="1.5"></circle>
-              <path d="M21 15l-5-5L5 21"></path>
-            </svg>
-            <span>Share Stats Card</span>
-          </button>
+          <div class="pur-bar-right">
+            <div class="segmented-toggle" role="group" aria-label="Collection view mode">
+              <button type="button" id="pur-view-table-btn" class="seg-btn" aria-pressed="true">Table</button>
+              <button type="button" id="pur-view-shelf-btn" class="seg-btn" aria-pressed="false">Shelf</button>
+            </div>
+            <label for="pur-shelf-group-select" class="visually-hidden">Group shelf by</label>
+            <select id="pur-shelf-group-select" class="sort-select" aria-label="Group shelf by" hidden>
+              <option value="platform">Group: Platform</option>
+              <option value="franchise">Group: Franchise</option>
+              <option value="play_status">Group: Play Status</option>
+            </select>
+            <button type="button" id="pur-share-card-btn" class="btn btn-secondary">
+              <svg class="btn-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <path d="M21 15l-5-5L5 21"></path>
+              </svg>
+              <span>Share Stats Card</span>
+            </button>
+          </div>
         </div>
 
         <div id="pur-roulette-result" class="roulette-result-card" role="region" aria-live="polite" aria-label="Roulette recommendation" hidden></div>
@@ -412,7 +443,16 @@
           </button>
         </div>
 
-        <div class="panel-card">
+        <details id="franchise-progress-panel" class="franchise-progress-card" open>
+          <summary class="franchise-progress-summary">
+            <span>Franchise Progress</span>
+            <span id="franchise-progress-overview" class="muted" style="font-size:0.78rem;font-weight:500;">Series completion across owned + catalog</span>
+          </summary>
+          <div id="franchise-progress-grid" class="franchise-progress-grid"></div>
+          <div id="franchise-detail-box" class="franchise-detail-box" hidden></div>
+        </details>
+
+        <div id="pur-table-card" class="panel-card">
           <div tabindex="0" role="region" aria-labelledby="purchased-caption" class="table-wrapper">
             <table id="table-purchased" class="data-table">
               <caption id="purchased-caption" class="visually-hidden">Owned and Purchased Games Collection</caption>
@@ -430,6 +470,8 @@
             </table>
           </div>
         </div>
+
+        <div id="pur-shelf-container" class="pur-shelf-container" hidden></div>
       </div>
     </div>
   </main>

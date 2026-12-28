@@ -12,7 +12,7 @@ from ..config import DEFAULT_HEADERS
 from ..db import utc_now_iso
 from ..models import PsnIndiaOffer, WishlistEntry
 
-PSN_BLOCKED_THRESHOLD = 3
+PSN_BLOCKED_THRESHOLD = 2
 
 
 def _parse_rupee_number(val: Any) -> Optional[float]:

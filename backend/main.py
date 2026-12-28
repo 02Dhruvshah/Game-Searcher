@@ -16,10 +16,11 @@ from urllib.parse import quote, urlencode
 import httpx
 from fastapi import Body, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from .config import (
+    BASE_DIR,
     CEX_ALGOLIA_API_KEY,
     CEX_ALGOLIA_APP_ID,
     CEX_ALGOLIA_URL,
@@ -1130,6 +1131,22 @@ async def serve_styles() -> FileResponse:
 @app.get("/app.js")
 async def serve_app_js() -> FileResponse:
     return FileResponse(str(FRONTEND_DIR / "app.js"), media_type="application/javascript")
+
+
+@app.get("/prices.json")
+async def serve_prices_json() -> Response:
+    snap_path = BASE_DIR / "public" / "prices.json"
+    if snap_path.exists():
+        return FileResponse(str(snap_path), media_type="application/json")
+    return JSONResponse({"games": [], "purchased": []})
+
+
+@app.get("/history.json")
+async def serve_history_json() -> Response:
+    hist_path = BASE_DIR / "public" / "history.json"
+    if hist_path.exists():
+        return FileResponse(str(hist_path), media_type="application/json")
+    return JSONResponse({})
 
 
 @app.get("/")

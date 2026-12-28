@@ -40,6 +40,7 @@ class ScrapedItem(BaseModel):
     stock_detail: str
     url: str
     cover_url: Optional[str] = None
+    branches: List[str] = Field(default_factory=list)
     wishlist_id: Optional[str] = None
     scraped_at: Optional[str] = None
 

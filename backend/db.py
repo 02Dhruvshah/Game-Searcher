@@ -62,6 +62,7 @@ class PriceDatabase:
                     stock_detail TEXT NOT NULL,
                     url TEXT NOT NULL,
                     cover_url TEXT,
+                    branches_json TEXT,
                     scraped_at TEXT NOT NULL
                 );
 
@@ -86,6 +87,7 @@ class PriceDatabase:
                     stock_detail TEXT NOT NULL,
                     url TEXT NOT NULL,
                     cover_url TEXT,
+                    branches_json TEXT,
                     scraped_at TEXT NOT NULL
                 );
 
@@ -120,11 +122,13 @@ class PriceDatabase:
                 );
                 """
             )
-            # Safe schema migration for existing DB files without cover_url
+            # Safe schema migration for existing DB files without cover_url or branches_json
             for tbl in ("price_snapshots", "latest_listings"):
                 cols = {r["name"] for r in conn.execute(f"PRAGMA table_info({tbl})").fetchall()}
                 if "cover_url" not in cols:
                     conn.execute(f"ALTER TABLE {tbl} ADD COLUMN cover_url TEXT")
+                if "branches_json" not in cols:
+                    conn.execute(f"ALTER TABLE {tbl} ADD COLUMN branches_json TEXT")
 
     def save_fx_rate(self, currency: str, rate_to_inr: float, source: str) -> None:
         now = utc_now_iso()
@@ -192,13 +196,14 @@ class PriceDatabase:
 
             for item in items:
                 ts = item.scraped_at or now
+                b_json = json.dumps(item.branches, ensure_ascii=False) if getattr(item, "branches", None) else None
                 conn.execute(
                     """
                     INSERT INTO price_snapshots (
                         wishlist_id, query_key, title, platform, condition, region,
                         store_id, store, price_local, currency, price_inr,
-                        in_stock, stock_detail, url, cover_url, scraped_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        in_stock, stock_detail, url, cover_url, branches_json, scraped_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         wishlist_id,
@@ -216,6 +221,7 @@ class PriceDatabase:
                         item.stock_detail,
                         item.url,
                         item.cover_url,
+                        b_json,
                         ts,
                     ),
                 )
@@ -225,8 +231,8 @@ class PriceDatabase:
                         INSERT INTO latest_listings (
                             wishlist_id, title, platform, condition, region,
                             store_id, store, price_local, currency, price_inr,
-                            in_stock, stock_detail, url, cover_url, scraped_at
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            in_stock, stock_detail, url, cover_url, branches_json, scraped_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         """,
                         (
                             wishlist_id,
@@ -243,6 +249,7 @@ class PriceDatabase:
                             item.stock_detail,
                             item.url,
                             item.cover_url,
+                            b_json,
                             ts,
                         ),
                     )
@@ -326,6 +333,58 @@ class PriceDatabase:
                 (wishlist_id, limit),
             ).fetchall()
             return [dict(r) for r in rows]
+
+    def get_clean_in_stock_history_rows(
+        self, valid_wishlist_ids: Optional[Sequence[str]] = None
+    ) -> List[Dict[str, object]]:
+        """Return clean chronological IN-STOCK price_snapshots rows excluding poisoned pre-fix records."""
+        from .matcher import is_non_game_product
+
+        valid_set = set(valid_wishlist_ids) if valid_wishlist_ids is not None else None
+        out: List[Dict[str, object]] = []
+        with self.connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT wishlist_id, title, condition, region, store_id, store, price_inr, url, scraped_at
+                FROM price_snapshots
+                WHERE wishlist_id IS NOT NULL
+                  AND in_stock = 1
+                  AND price_inr > 0
+                  AND price_inr <= ?
+                ORDER BY scraped_at ASC
+                """,
+                (MAX_VALID_PRICE_INR,),
+            ).fetchall()
+        for r in rows:
+            wid = str(r["wishlist_id"] or "")
+            if valid_set is not None and wid not in valid_set:
+                continue
+            title = str(r["title"] or "")
+            url = str(r["url"] or "")
+            sid = str(r["store_id"] or "").lower()
+            store = str(r["store"] or "").lower()
+            cond = str(r["condition"] or "").lower()
+            pinr = float(r["price_inr"] or 0)
+            scraped_at = str(r["scraped_at"] or "")
+            if any(tok in f"{title} {url}".lower() for tok in ("buyback", "buy back", "buy-back", "(sell)", "sell to us", "trade-in")):
+                continue
+            if ("console" in sid or "console" in store) and cond == "new" and pinr <= 550.0:
+                if not scraped_at or scraped_at < CONSOLEGARAGE_BUYBACK_FIX_ISO:
+                    continue
+            if ("amazon" in sid or "amazon" in store) and pinr < 400.0:
+                if not scraped_at or scraped_at < AMAZON_BOOK_FIX_ISO:
+                    continue
+            if is_non_game_product(title, url=url, check_dvd=("amazon" in sid or "flipkart" in sid)):
+                continue
+            out.append(
+                {
+                    "wishlist_id": wid,
+                    "region": str(r["region"] or "IN"),
+                    "price_inr": round(pinr, 2),
+                    "scraped_at": scraped_at,
+                }
+            )
+        return out
 
     def purge_invalid_rows(self, valid_wishlist_ids: Optional[Sequence[str]] = None) -> int:
         """Delete bogus book/foreign/console/buyback/outlier/orphaned records from snapshots & latest_listings."""
@@ -516,6 +575,15 @@ class PriceDatabase:
     @staticmethod
     def _row_to_item(row: sqlite3.Row) -> ScrapedItem:
         cover = row["cover_url"] if "cover_url" in row.keys() else None
+        raw_branches = row["branches_json"] if "branches_json" in row.keys() else None
+        branches: List[str] = []
+        if raw_branches:
+            try:
+                parsed_b = json.loads(str(raw_branches))
+                if isinstance(parsed_b, list):
+                    branches = [str(b) for b in parsed_b if str(b).strip()]
+            except Exception:
+                branches = []
         return ScrapedItem(
             title=str(row["title"]),
             platform=str(row["platform"]),  # type: ignore[arg-type]
@@ -530,6 +598,7 @@ class PriceDatabase:
             stock_detail=str(row["stock_detail"]),
             url=str(row["url"]),
             cover_url=str(cover) if cover else None,
+            branches=branches,
             wishlist_id=str(row["wishlist_id"]) if row["wishlist_id"] else None,
             scraped_at=str(row["scraped_at"]),
         )

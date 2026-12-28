@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import asyncio
+import logging
 import re
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -70,7 +70,10 @@ class BaseShopifyGameScraper(BaseScraper):
         async with self.build_client(extra_headers=extra_headers) as client:
             if self.currency_cookie:
                 await self.throttle()
-                await client.get(f"{self.base_url}/?currency={self.currency_cookie}")
+                cr = await client.get(f"{self.base_url}/?currency={self.currency_cookie}")
+                c_blocked = detect_bot_block(cr.status_code, cr.text)
+                if c_blocked:
+                    raise BotBlockedError(c_blocked)
 
             products: List[Dict] = []
             for idx, q_text in enumerate(queries):
@@ -157,11 +160,17 @@ class BaseShopifyGameScraper(BaseScraper):
                 await self.throttle()
                 js_url = f"{self.base_url}{path_url}.js"
                 rj = await client.get(js_url)
+                j_blocked = detect_bot_block(rj.status_code, rj.text)
+                if j_blocked:
+                    raise BotBlockedError(j_blocked)
                 if rj.status_code != 200:
+                    if rj.status_code != 404:
+                        logging.warning("%s product JSON HTTP %s on %s", self.store_id, rj.status_code, js_url)
                     return []
                 try:
                     data = rj.json()
-                except Exception:
+                except Exception as exc:
+                    logging.warning("%s invalid product JSON on %s: %s", self.store_id, js_url, exc)
                     return []
 
                 feat_img = data.get("featured_image")
@@ -223,8 +232,8 @@ class BaseShopifyGameScraper(BaseScraper):
                     )
                 return found
 
-            nested = await asyncio.gather(*(fetch_js(*c) for c in candidates[:3]))
-            items = [it for sub in nested for it in sub]
+            for cand in candidates[:3]:
+                items.extend(await fetch_js(*cand))
 
         return items, f"Matched {len(items)} {self.store_name} offer(s)"
 
@@ -237,7 +246,7 @@ class RarewavesUKScraper(BaseShopifyGameScraper):
     base_url = "https://www.rarewaves.com"
     default_condition = "new"
     require_playstation_marker = True
-    rate_limit_seconds = 0.45
+    rate_limit_seconds = 0.75
 
 
 class TheGameCollectionUKScraper(BaseShopifyGameScraper):
@@ -248,7 +257,7 @@ class TheGameCollectionUKScraper(BaseShopifyGameScraper):
     base_url = "https://www.thegamecollection.net"
     default_condition = "new"
     require_playstation_marker = False
-    rate_limit_seconds = 0.45
+    rate_limit_seconds = 0.75
 
 
 class ToyOrGameSGScraper(BaseShopifyGameScraper):
@@ -259,7 +268,7 @@ class ToyOrGameSGScraper(BaseShopifyGameScraper):
     base_url = "https://toyorgame.com.sg"
     default_condition = "new"
     require_playstation_marker = True
-    rate_limit_seconds = 0.45
+    rate_limit_seconds = 0.75
 
 
 class ShopitreeSGScraper(BaseShopifyGameScraper):
@@ -271,4 +280,4 @@ class ShopitreeSGScraper(BaseShopifyGameScraper):
     default_condition = "new"
     currency_cookie = "SGD"
     require_playstation_marker = True
-    rate_limit_seconds = 0.45
+    rate_limit_seconds = 0.75

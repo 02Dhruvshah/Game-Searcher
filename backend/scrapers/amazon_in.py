@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import re
 from typing import Dict, List, Optional, Sequence, Tuple
 from urllib.parse import quote_plus
@@ -139,32 +140,40 @@ class AmazonInScraper(BaseScraper):
                         await page.wait_for_timeout(1200)
                         p_html = await page.content()
                         p_title = await page.title()
-                        if not detect_bot_block(p_resp.status if p_resp else 200, p_html, p_title):
-                            crumb_loc = page.locator("#wayfinding-breadcrumbs_feature_div")
-                            crumb_txt = (await crumb_loc.inner_text()).lower() if await crumb_loc.count() else ""
-                            if any(bad in crumb_txt for bad in ("books", "kindle store", "movies & tv", "music")):
-                                skip_non_disc = True
-                            if "video games" in crumb_txt and ("ps4" in raw_title.lower() or "ps5" in raw_title.lower() or "playstation" in raw_title.lower()):
-                                verified_disc = True
+                        p_status = p_resp.status if p_resp else 200
+                        p_blocked = detect_bot_block(p_status, p_html, p_title)
+                        if p_blocked:
+                            logging.warning("amazon_in PDP blocked (%s) on %s", p_blocked, prod_url)
+                            raise BotBlockedError(p_blocked)
+                        if p_status not in (200, 304):
+                            logging.warning("amazon_in PDP HTTP %s on %s", p_status, prod_url)
+                        crumb_loc = page.locator("#wayfinding-breadcrumbs_feature_div")
+                        crumb_txt = (await crumb_loc.inner_text()).lower() if await crumb_loc.count() else ""
+                        if any(bad in crumb_txt for bad in ("books", "kindle store", "movies & tv", "music")):
+                            skip_non_disc = True
+                        if "video games" in crumb_txt and ("ps4" in raw_title.lower() or "ps5" in raw_title.lower() or "playstation" in raw_title.lower()):
+                            verified_disc = True
 
-                            avail_loc = page.locator("#availability")
-                            avail_txt = (await avail_loc.inner_text()).strip() if await avail_loc.count() else ""
-                            add_btn = page.locator("#add-to-cart-button, #buy-now-button")
-                            p_price_loc = page.locator("#corePriceDisplay_desktop_feature_div .a-price .a-offscreen, #corePrice_feature_div .a-price .a-offscreen").first
-                            if await p_price_loc.count():
-                                pv = parse_price_number(await p_price_loc.inner_text())
-                                if pv:
-                                    verified_price = pv
+                        avail_loc = page.locator("#availability")
+                        avail_txt = (await avail_loc.inner_text()).strip() if await avail_loc.count() else ""
+                        add_btn = page.locator("#add-to-cart-button, #buy-now-button")
+                        p_price_loc = page.locator("#corePriceDisplay_desktop_feature_div .a-price .a-offscreen, #corePrice_feature_div .a-price .a-offscreen").first
+                        if await p_price_loc.count():
+                            pv = parse_price_number(await p_price_loc.inner_text())
+                            if pv:
+                                verified_price = pv
 
-                            avail_low = avail_txt.lower()
-                            if any(p in avail_low for p in OUT_OF_STOCK_PHRASES):
-                                in_stock = False
-                                stock_detail = re.sub(r"\s+", " ", avail_txt)[:70] or "Currently Unavailable"
-                            elif await add_btn.count() > 0:
-                                in_stock = True
-                                stock_detail = re.sub(r"\s+", " ", avail_txt)[:70] or "In Stock (Add to Cart)"
-                    except Exception:
-                        pass
+                        avail_low = avail_txt.lower()
+                        if any(p in avail_low for p in OUT_OF_STOCK_PHRASES):
+                            in_stock = False
+                            stock_detail = re.sub(r"\s+", " ", avail_txt)[:70] or "Currently Unavailable"
+                        elif await add_btn.count() > 0:
+                            in_stock = True
+                            stock_detail = re.sub(r"\s+", " ", avail_txt)[:70] or "In Stock (Add to Cart)"
+                    except BotBlockedError:
+                        raise
+                    except Exception as exc:
+                        logging.warning("amazon_in PDP verify error on %s: %s: %s", prod_url, type(exc).__name__, exc)
 
                 if skip_non_disc:
                     continue

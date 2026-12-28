@@ -456,3 +456,314 @@ def test_export_snapshot_purges_foreign_editions_books_and_poisoned_buyback_atls
     assert [o["title"] for o in by_id["tearaway-unfolded-ps4"]["offers"]] == ["Tearaway Unfolded PS4 (New)"]
     assert by_id["tearaway-unfolded-ps4"]["all_time_low"]["price_inr"] == 499.0
 
+
+class _MidRunBlockedShopScraper(BaseScraper):
+    store_id = "shopitree_sg"
+    store_name = "Shopitree SG"
+    region = "SG"
+    currency = "SGD"
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.calls = 0
+
+    async def _scrape(self, query, platform, aliases=(), exclude_keywords=(), fx_rates=None):
+        self.calls += 1
+        if self.calls == 1:
+            return [
+                ScrapedItem(
+                    title=f"{query} ({platform}) Fresh",
+                    platform=platform if platform != "ALL" else "PS5",
+                    condition="new",
+                    region="SG",
+                    store=self.store_name,
+                    store_id=self.store_id,
+                    price_local=39.9,
+                    currency="SGD",
+                    price_inr=2590.0,
+                    in_stock=True,
+                    stock_detail="In Stock",
+                    url="https://www.shopitree.com/fresh-0",
+                )
+            ], "ok"
+        raise BotBlockedError("Rate limited by site (HTTP 429)")
+
+
+class _SmallStoreAlwaysBlockedScraper(BaseScraper):
+    store_id = "rarewaves_uk"
+    store_name = "Rarewaves UK"
+    region = "UK"
+    currency = "GBP"
+
+    async def _scrape(self, query, platform, aliases=(), exclude_keywords=(), fx_rates=None):
+        raise BotBlockedError("Blocked by store anti-bot protection (HTTP 403)")
+
+
+def test_export_snapshot_preserves_small_and_midrun_blocked_stores_and_prints_summary(
+    tmp_path: Path,
+    monkeypatch,
+    capsys,
+):
+    wl_path = tmp_path / "wishlist.json"
+    wl_path.write_text(
+        json.dumps(
+            [
+                {
+                    "id": f"item-{i}-ps5",
+                    "title": f"Alpha Title {i}",
+                    "platform": "PS5",
+                    "category": "Popular Third-Party (AAA)",
+                    "psn_in_url": "https://store.playstation.com/en-in/concept/123" if i == 0 else None,
+                }
+                for i in range(4)
+            ]
+        ),
+        encoding="utf-8",
+    )
+    pur_path = tmp_path / "purchased.json"
+    pur_path.write_text("[]", encoding="utf-8")
+
+    out_path = tmp_path / "public" / "prices.json"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    # Prior snapshot:
+    # - rarewaves_uk has ONLY 2 offers (< 5 threshold previously!)
+    # - shopitree_sg has 4 offers (1 per game); mid-run scrape will succeed on 1 then trip HTTP 429!
+    # - item-0-ps5 has a cached digital_psn_in entry
+    prior_games = []
+    for i in range(4):
+        offers = [
+            {
+                "title": f"Alpha Title {i} PS5",
+                "platform": "PS5",
+                "condition": "new",
+                "region": "SG",
+                "store": "Shopitree SG",
+                "store_id": "shopitree_sg",
+                "price_local": 45.0,
+                "currency": "SGD",
+                "price_inr": 2925.0,
+                "in_stock": True,
+                "stock_detail": "In Stock",
+                "url": f"https://www.shopitree.com/prior-{i}",
+            }
+        ]
+        if i < 2:
+            offers.append(
+                {
+                    "title": f"Alpha Title {i} PS5",
+                    "platform": "PS5",
+                    "condition": "new",
+                    "region": "UK",
+                    "store": "Rarewaves UK",
+                    "store_id": "rarewaves_uk",
+                    "price_local": 22.0,
+                    "currency": "GBP",
+                    "price_inr": 2596.0,
+                    "in_stock": True,
+                    "stock_detail": "In Stock",
+                    "url": f"https://www.rarewaves.com/prior-{i}",
+                }
+            )
+        g = {
+            "id": f"item-{i}-ps5",
+            "title": f"Alpha Title {i}",
+            "offers": offers,
+        }
+        if i == 0:
+            g["digital_psn_in"] = {
+                "base_price_inr": 3999.0,
+                "current_price_inr": 1999.0,
+                "discount_pct": 50,
+                "ps_plus_included": False,
+                "edition_title": "Alpha Title 0",
+                "url": "https://store.playstation.com/en-in/concept/123",
+                "fetched_at": "2026-12-27T00:00:00+00:00",
+                "stale": False,
+            }
+        prior_games.append(g)
+
+    out_path.write_text(json.dumps({"games": prior_games}), encoding="utf-8")
+
+    # Simulate missing Playwright Chromium executable in PSN India scraper
+    async def _raise_missing_browser(*_args, **_kwargs):
+        raise RuntimeError("Executable doesn't exist at /home/runner/.cache/ms-playwright/chromium")
+
+    monkeypatch.setattr("backend.export_snapshot.probe_or_scrape_psn_entries", _raise_missing_browser)
+
+    mid_shop = _MidRunBlockedShopScraper()
+    small_rw = _SmallStoreAlwaysBlockedScraper()
+    snap = asyncio.run(
+        build_and_write_snapshot(
+            wishlist_path=wl_path,
+            db_path=tmp_path / "prices.db",
+            purchased_path=pur_path,
+            output_path=out_path,
+            scrapers_override=[mid_shop, small_rw],
+            enable_psn_india=True,
+        )
+    )
+    stdout = capsys.readouterr().out
+
+    # 1. Store with < 5 prior offers must keep its 2 offers marked stale=True
+    assert "rarewaves_uk" in snap["skipped_blocked_stores"]
+    assert "rarewaves_uk" in snap["stale_stores"]
+    rw_offers = [o for g in snap["games"] for o in g["offers"] if o["store_id"] == "rarewaves_uk"]
+    assert len(rw_offers) == 2
+    assert all(o.get("stale") is True for o in rw_offers)
+
+    # 2. Mid-run blocked store keeps fresh offer non-stale and carries missing 3 offers with stale=True
+    assert "shopitree_sg" in snap["skipped_blocked_stores"]
+    assert "shopitree_sg" in snap["stale_stores"]
+    shop_offers = [o for g in snap["games"] for o in g["offers"] if o["store_id"] == "shopitree_sg"]
+    assert len(shop_offers) == 4
+    fresh_shop = [o for o in shop_offers if not o.get("stale")]
+    stale_shop = [o for o in shop_offers if o.get("stale") is True]
+    assert len(fresh_shop) == 1
+    assert fresh_shop[0]["price_inr"] == 2590.0
+    assert len(stale_shop) == 3
+
+    # 3. PSN India Chromium failure preserves digital_psn_in marked stale=True instead of wiping
+    psn0 = snap["games"][0].get("digital_psn_in")
+    assert psn0 is not None
+    assert psn0["current_price_inr"] == 1999.0
+    assert psn0.get("stale") is True
+
+    # 4. Per-store summary table printed with required columns & error details
+    assert "store_id | in_stock | oos | carried_stale | http_or_error | elapsed_s" in stdout
+    assert "shopitree_sg | 1 | 0 | 3 | Rate limited by site (HTTP 429)" in stdout
+    assert "rarewaves_uk | 0 | 0 | 2 | Blocked by store anti-bot protection (HTTP 403)" in stdout
+    assert "psn_india | 0 | 0 | 1 | RuntimeError: Executable doesn't exist" in stdout
+
+
+def test_history_json_dedupes_12h_buckets_caps_180_and_excludes_poisoned_rows(tmp_path: Path):
+    from datetime import datetime, timedelta, timezone
+    from backend.db import PriceDatabase
+    from backend.export_snapshot import MAX_HISTORY_POINTS, update_and_write_history
+    from backend.models import WishlistEntry
+    from backend.scrapers.cex import order_branches_mumbai_first
+
+    # 1. Verify Mumbai-first CeX branch ordering without false matching Bengaluru Phoenix
+    ordered = order_branches_mumbai_first(
+        ["Pune Phoenix Mall", "Bengaluru Phoenix Mall", "Mumbai Kurla Phoenix Mall", "Mumbai Ghatkopar R City Mall", "Delhi Connaught"],
+        region="IN",
+    )
+    assert ordered[:2] == ["Mumbai Kurla Phoenix Mall", "Mumbai Ghatkopar R City Mall"]
+    assert "Pune Phoenix Mall" in ordered and "Bengaluru Phoenix Mall" in ordered
+
+    db_path = tmp_path / "prices.db"
+    db = PriceDatabase(db_path=db_path)
+    wl_entries = [WishlistEntry(id="god-of-war-ps4", title="God of War", platform="PS4")]
+
+    # Save 1 clean DB snapshot and 2 poisoned historical snapshots (pre-fix ConsoleGarage <= 550 and Amazon book)
+    db.save_search_results(
+        query_key="PS4:god of war",
+        items=[
+            ScrapedItem(
+                title="God of War PS4 (New)",
+                platform="PS4",
+                condition="new",
+                region="IN",
+                store="Console Garage",
+                store_id="consolegarage",
+                price_local=399.0,
+                currency="INR",
+                price_inr=399.0,
+                in_stock=True,
+                stock_detail="In Stock",
+                url="https://consolegarage.com/products/god-of-war",
+                scraped_at="2026-12-20T05:00:00+00:00",
+            ),
+            ScrapedItem(
+                title="God of War Lore Book Paperback",
+                platform="PS4",
+                condition="new",
+                region="IN",
+                store="Amazon.in",
+                store_id="amazon_in",
+                price_local=299.0,
+                currency="INR",
+                price_inr=299.0,
+                in_stock=True,
+                stock_detail="In Stock",
+                url="https://www.amazon.in/dp/0744020506",
+                scraped_at="2026-12-21T05:00:00+00:00",
+            ),
+            ScrapedItem(
+                title="God of War (PS4) Pre-owned",
+                platform="PS4",
+                condition="used",
+                region="IN",
+                store="CeX India",
+                store_id="cex_in",
+                price_local=900.0,
+                currency="INR",
+                price_inr=900.0,
+                in_stock=True,
+                stock_detail="In Store (2 IN stores: Mumbai Kurla Phoenix Mall, Pune Phoenix Mall)",
+                url="https://in.webuy.com/product-detail?id=123",
+                branches=ordered,
+                scraped_at="2026-12-24T04:00:00+00:00",
+            ),
+        ],
+        wishlist_id="god-of-war-ps4",
+    )
+
+    # Confirm DB persists & reloads branches cleanly
+    reloaded = db.get_latest_for_wishlist("god-of-war-ps4")
+    cex_item = next(it for it in reloaded if it.store_id == "cex_in")
+    assert cex_item.branches == ordered
+
+    # Seed history.json with 185 prior 12-hour buckets so we test 180-point cap
+    hist_path = tmp_path / "history.json"
+    base_dt = datetime(2026, 6, 1, 0, 0, tzinfo=timezone.utc)
+    prior_pts = []
+    for k in range(185):
+        t = base_dt + timedelta(hours=12 * k)
+        slot_h = 0 if t.hour < 12 else 12
+        prior_pts.append([f"{t:%Y-%m-%d}T{slot_h:02d}:00Z", 1200.0 + k, 1100.0 + k, None])
+    hist_path.write_text(json.dumps({"god-of-war-ps4": prior_pts}), encoding="utf-8")
+
+    games_payload = [
+        {
+            "id": "god-of-war-ps4",
+            "best_india": {"price_inr": 850.0},
+            "cheapest_overall": {"price_inr": 790.0},
+            "digital_psn_in": {"current_price_inr": 749.0},
+        }
+    ]
+    # Run twice inside the SAME 12-hour UTC window -> must dedupe into single bucket!
+    update_and_write_history(
+        entries=wl_entries,
+        db=db,
+        games_payload=games_payload,
+        now_iso="2026-12-29T01:15:00+00:00",
+        history_path=hist_path,
+    )
+    res_hist = update_and_write_history(
+        entries=wl_entries,
+        db=db,
+        games_payload=[
+            {
+                "id": "god-of-war-ps4",
+                "best_india": {"price_inr": 825.0},
+                "cheapest_overall": {"price_inr": 790.0},
+                "digital_psn_in": {"current_price_inr": 749.0},
+            }
+        ],
+        now_iso="2026-12-29T09:45:00+00:00",
+        history_path=hist_path,
+    )
+
+    series = res_hist["god-of-war-ps4"]
+    assert len(series) == MAX_HISTORY_POINTS
+    buckets = [pt[0] for pt in series]
+    assert len(buckets) == len(set(buckets))
+    # Poisoned pre-fix Console Garage (399) and Amazon book (299) must NEVER appear
+    assert all(pt[1] != 399.0 and pt[1] != 299.0 for pt in series)
+    # Clean historical 2026-12-24 snapshot preserved
+    assert ["2026-12-24T00:00Z", 900.0, 900.0, None] in series
+    # Same-bucket update updated price cleanly without duplicating 2026-12-29T00:00Z
+    assert series[-1] == ["2026-12-29T00:00Z", 825.0, 790.0, 749.0]
+
+
+

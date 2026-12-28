@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import asyncio
+import logging
 import re
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
@@ -169,7 +169,7 @@ class ConsoleGarageScraper(BaseScraper):
     store_name = STORE_METADATA["consolegarage"]["name"]
     region: Region = "IN"
     currency: Currency = "INR"
-    rate_limit_seconds = 0.4
+    rate_limit_seconds = 0.75
 
     async def _scrape(
         self,
@@ -255,12 +255,19 @@ class ConsoleGarageScraper(BaseScraper):
 
             async def fetch_js(path_url: str, title: str, item_plat: Platform, cover: Optional[str]) -> List[ScrapedItem]:
                 await self.throttle()
-                rj = await client.get(f"https://consolegarage.com{path_url}.js")
+                js_url = f"https://consolegarage.com{path_url}.js"
+                rj = await client.get(js_url)
+                j_blocked = detect_bot_block(rj.status_code, rj.text)
+                if j_blocked:
+                    raise BotBlockedError(j_blocked)
                 if rj.status_code != 200:
+                    if rj.status_code != 404:
+                        logging.warning("consolegarage product JSON HTTP %s on %s", rj.status_code, js_url)
                     return []
                 try:
                     data = rj.json()
-                except Exception:
+                except Exception as exc:
+                    logging.warning("consolegarage invalid product JSON on %s: %s", js_url, exc)
                     return []
                 return parse_consolegarage_product_payload(
                     data=data,
@@ -275,7 +282,7 @@ class ConsoleGarageScraper(BaseScraper):
                     fallback_cover=cover,
                 )
 
-            nested = await asyncio.gather(*(fetch_js(u, t, p, c) for u, t, p, c in matched_handles[:4]))
-            items = [it for sub in nested for it in sub]
+            for u, t, p, c in matched_handles[:4]:
+                items.extend(await fetch_js(u, t, p, c))
 
         return items, f"Fetched {len(items)} Console Garage offer(s)"

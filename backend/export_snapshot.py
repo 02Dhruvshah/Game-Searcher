@@ -5,7 +5,10 @@ import asyncio
 import json
 import logging
 import os
+import re
 import sys
+import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
@@ -32,6 +35,8 @@ from backend.scrapers.base import BaseScraper, sort_items_availability_first
 from backend.scrapers.psn_india import probe_or_scrape_psn_entries
 
 DEFAULT_OUTPUT_PATH = BASE_DIR / "public" / "prices.json"
+DEFAULT_HISTORY_PATH = BASE_DIR / "public" / "history.json"
+MAX_HISTORY_POINTS = 180
 
 # Fallback list when data/store_prefs.json is absent
 RELIABLE_SNAPSHOT_STORES: Tuple[str, ...] = (
@@ -139,7 +144,12 @@ def load_enabled_snapshot_stores(prefs_path: Path = STORE_PREFS_PATH) -> Tuple[s
     enabled = tuple(p["store_id"] for p in prefs if p.get("enabled_in_scrape"))
     return enabled or RELIABLE_SNAPSHOT_STORES
 
-BLOCKED_TRIP_THRESHOLD = 3
+BLOCKED_TRIP_THRESHOLD = 2
+
+_SNAP_BUYBACK_RE = re.compile(
+    r"(?:buy\s*back|buyback|sell\s*to\s*us|\(\s*sell\s*\)|trade[\s-]*in)",
+    re.I,
+)
 
 
 def load_wishlist(path: Path = WISHLIST_PATH) -> List[WishlistEntry]:
@@ -419,7 +429,10 @@ def load_previous_snapshot_store_offers(
             try:
                 otitle = str(o.get("title") or g.get("title") or "")
                 ourl = str(o.get("url") or "")
+                ostock = str(o.get("stock_detail") or "")
                 if is_non_game_product(otitle, url=ourl):
+                    continue
+                if _SNAP_BUYBACK_RE.search(f"{otitle} {ostock} {ourl}"):
                     continue
                 item = ScrapedItem(
                     title=otitle,
@@ -434,6 +447,7 @@ def load_previous_snapshot_store_offers(
                     in_stock=bool(o.get("in_stock")),
                     stock_detail=str(o.get("stock_detail") or ""),
                     url=ourl,
+                    branches=[str(b) for b in (o.get("branches") or []) if str(b).strip()],
                     wishlist_id=wid,
                 )
             except Exception:
@@ -458,9 +472,172 @@ def _compact_offer(item: ScrapedItem, stale: bool = False) -> Dict[str, Any]:
         "stock_detail": item.stock_detail,
         "url": item.url,
     }
+    if getattr(item, "branches", None):
+        out["branches"] = [str(b) for b in item.branches if str(b).strip()]
     if stale:
         out["stale"] = True
     return out
+
+
+def to_12h_bucket(iso_ts: str) -> str:
+    """Normalize an ISO-8601 timestamp into a UTC 12-hour bucket (YYYY-MM-DDTHH:00Z)."""
+    raw = str(iso_ts or "").strip()
+    if not raw:
+        dt = datetime.now(timezone.utc)
+    else:
+        if raw.endswith("Z"):
+            raw = raw[:-1] + "+00:00"
+        dt = datetime.fromisoformat(raw)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        dt = dt.astimezone(timezone.utc)
+    slot_hour = 0 if dt.hour < 12 else 12
+    return f"{dt:%Y-%m-%d}T{slot_hour:02d}:00Z"
+
+
+def _sanitized_hist_price(val: Any, allow_zero: bool = False) -> Optional[float]:
+    if val is None or isinstance(val, bool):
+        return None
+    try:
+        num = float(val)
+    except Exception:
+        return None
+    if allow_zero:
+        if not (0 <= num <= MAX_VALID_PRICE_INR):
+            return None
+    else:
+        if not (0 < num <= MAX_VALID_PRICE_INR):
+            return None
+    return round(num, 2)
+
+
+def load_previous_history(history_path: Path) -> Dict[str, List[List[Any]]]:
+    """Load prior lightweight price history series from public/history.json safely."""
+    if not history_path.exists():
+        return {}
+    try:
+        raw = json.loads(history_path.read_text(encoding="utf-8"))
+        if not isinstance(raw, dict):
+            return {}
+    except Exception:
+        return {}
+
+    out: Dict[str, List[List[Any]]] = {}
+    for gid, pts in raw.items():
+        if not isinstance(pts, list):
+            continue
+        by_bucket: Dict[str, List[Any]] = {}
+        for pt in pts:
+            if not isinstance(pt, (list, tuple)) or len(pt) < 4:
+                continue
+            try:
+                bkt = to_12h_bucket(str(pt[0]))
+            except Exception:
+                continue
+            p_in = _sanitized_hist_price(pt[1], allow_zero=False)
+            p_all = _sanitized_hist_price(pt[2], allow_zero=False)
+            p_psn = _sanitized_hist_price(pt[3], allow_zero=True)
+            if p_in is None and p_all is None and p_psn is None:
+                continue
+            by_bucket[bkt] = [bkt, p_in, p_all, p_psn]
+        if by_bucket:
+            ordered = sorted(by_bucket.values(), key=lambda x: x[0])[-MAX_HISTORY_POINTS:]
+            out[str(gid)] = ordered
+    return out
+
+
+def update_and_write_history(
+    entries: Sequence[WishlistEntry],
+    db: PriceDatabase,
+    games_payload: Sequence[Dict[str, Any]],
+    now_iso: str,
+    history_path: Path,
+    max_points: int = MAX_HISTORY_POINTS,
+) -> Dict[str, List[List[Any]]]:
+    """
+    Maintain lightweight public/history.json mapping:
+      game_id -> [[iso_date_hour, best_in_inr, best_all_inr, psn_in_inr], ...]
+    Deduplicates by 12-hour bucket, seeds clean price_snapshots rows, and caps each game cleanly.
+    """
+    prev_history = load_previous_history(history_path)
+    valid_ids = [e.id for e in entries]
+    valid_id_set = set(valid_ids)
+
+    # Start with prior clean buckets scoped to active catalog entries
+    buckets_by_game: Dict[str, Dict[str, List[Any]]] = {}
+    for wid in valid_ids:
+        pts = prev_history.get(wid) or []
+        if pts:
+            buckets_by_game[wid] = {pt[0]: list(pt) for pt in pts}
+
+    # Merge clean historical DB snapshots (excluding pre-fix poisoned Console Garage / Amazon rows)
+    db_agg: Dict[str, Dict[str, List[Optional[float]]]] = {}
+    for row in db.get_clean_in_stock_history_rows(valid_wishlist_ids=valid_ids):
+        wid = str(row["wishlist_id"])
+        if wid not in valid_id_set:
+            continue
+        try:
+            bkt = to_12h_bucket(str(row["scraped_at"]))
+        except Exception:
+            continue
+        pinr = float(row["price_inr"])
+        reg = str(row["region"]).upper()
+        slot = db_agg.setdefault(wid, {}).setdefault(bkt, [None, None])
+        if reg == "IN" and (slot[0] is None or pinr < slot[0]):
+            slot[0] = pinr
+        if slot[1] is None or pinr < slot[1]:
+            slot[1] = pinr
+
+    for wid, bmap in db_agg.items():
+        g_bkts = buckets_by_game.setdefault(wid, {})
+        for bkt, (db_in, db_all) in bmap.items():
+            existing = g_bkts.get(bkt)
+            if existing is None:
+                g_bkts[bkt] = [bkt, round(db_in, 2) if db_in is not None else None, round(db_all, 2) if db_all is not None else None, None]
+            else:
+                if existing[1] is None and db_in is not None:
+                    existing[1] = round(db_in, 2)
+                if existing[2] is None and db_all is not None:
+                    existing[2] = round(db_all, 2)
+
+    # Upsert current snapshot's 12h bucket per game
+    cur_bucket = to_12h_bucket(now_iso)
+    for g_obj in games_payload:
+        wid = str(g_obj.get("id") or "")
+        if not wid:
+            continue
+        best_in = g_obj.get("best_india")
+        best_all = g_obj.get("cheapest_overall")
+        psn_obj = g_obj.get("digital_psn_in")
+        cur_in = _sanitized_hist_price(best_in.get("price_inr") if isinstance(best_in, dict) else None)
+        cur_all = _sanitized_hist_price(best_all.get("price_inr") if isinstance(best_all, dict) else None)
+        cur_psn = _sanitized_hist_price(
+            psn_obj.get("current_price_inr") if isinstance(psn_obj, dict) else None,
+            allow_zero=True,
+        )
+        if cur_in is None and cur_all is None and cur_psn is None:
+            continue
+        g_bkts = buckets_by_game.setdefault(wid, {})
+        prev_cur = g_bkts.get(cur_bucket)
+        kept_psn = cur_psn if cur_psn is not None else (prev_cur[3] if prev_cur else None)
+        g_bkts[cur_bucket] = [cur_bucket, cur_in, cur_all, kept_psn]
+
+    final_history: Dict[str, List[List[Any]]] = {}
+    cap = max(1, int(max_points))
+    for wid in valid_ids:
+        bmap = buckets_by_game.get(wid)
+        if not bmap:
+            continue
+        clean_pts = [
+            pt for pt in sorted(bmap.values(), key=lambda x: x[0])
+            if pt[1] is not None or pt[2] is not None or pt[3] is not None
+        ][-cap:]
+        if clean_pts:
+            final_history[wid] = clean_pts
+
+    history_path.parent.mkdir(parents=True, exist_ok=True)
+    history_path.write_text(json.dumps(final_history, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    return final_history
 
 
 def _pick_best_offer(
@@ -557,7 +734,7 @@ async def scrape_wishlist_for_snapshot(
     store_ids: Sequence[str] = RELIABLE_SNAPSHOT_STORES,
     concurrency: int = 4,
     scrapers_override: Optional[List[BaseScraper]] = None,
-) -> Tuple[List[str], Dict[str, int]]:
+) -> Tuple[List[str], Dict[str, Any]]:
     """
     Scrape wishlist entries across reliable scrapers with automatic circuit-breaking
     for any store returning repeated Cloudflare/bot blocks.
@@ -567,7 +744,21 @@ async def scrape_wishlist_for_snapshot(
     skipped_stores: set[str] = set()
     strike_lock = asyncio.Lock()
     sem = asyncio.Semaphore(max(1, concurrency))
-    stats = {"games_scraped": 0, "items_saved": 0, "in_stock_saved": 0}
+    stats: Dict[str, Any] = {"games_scraped": 0, "items_saved": 0, "in_stock_saved": 0}
+    store_telemetry: Dict[str, Dict[str, Any]] = {
+        sc.store_id: {
+            "store_id": sc.store_id,
+            "blocked_count": 0,
+            "error_count": 0,
+            "ok_count": 0,
+            "empty_count": 0,
+            "last_http_or_error": "ok",
+            "elapsed_s": 0.0,
+            "_started": None,
+            "_ended": None,
+        }
+        for sc in scrapers
+    }
 
     async def scrape_one(entry: WishlistEntry) -> None:
         async with sem:
@@ -575,6 +766,7 @@ async def scrape_wishlist_for_snapshot(
             if not active_scrapers:
                 return
             clean_q, eff_aliases = effective_search_params(entry)
+            t_start = time.monotonic()
             results = await asyncio.gather(
                 *(
                     sc.search(
@@ -587,6 +779,7 @@ async def scrape_wishlist_for_snapshot(
                     for sc in active_scrapers
                 )
             )
+            t_end = time.monotonic()
 
             now = utc_now_iso()
             all_items: List[ScrapedItem] = []
@@ -595,13 +788,47 @@ async def scrape_wishlist_for_snapshot(
             for items, st in results:
                 db.record_store_health(st.store_id, st.store, st.region, st.status, st.message)
                 async with strike_lock:
+                    tel = store_telemetry.setdefault(
+                        st.store_id,
+                        {
+                            "store_id": st.store_id,
+                            "blocked_count": 0,
+                            "error_count": 0,
+                            "ok_count": 0,
+                            "empty_count": 0,
+                            "last_http_or_error": "ok",
+                            "elapsed_s": 0.0,
+                            "_started": None,
+                            "_ended": None,
+                        },
+                    )
+                    if tel["_started"] is None or t_start < tel["_started"]:
+                        tel["_started"] = t_start
+                    if tel["_ended"] is None or t_end > tel["_ended"]:
+                        tel["_ended"] = t_end
+
                     if st.status == "blocked":
+                        tel["blocked_count"] += 1
+                        tel["last_http_or_error"] = st.message or "blocked"
                         blocked_strikes[st.store_id] = blocked_strikes.get(st.store_id, 0) + 1
                         if blocked_strikes[st.store_id] >= BLOCKED_TRIP_THRESHOLD:
                             skipped_stores.add(st.store_id)
+                            logging.warning(
+                                "[WARN] Circuit-breaker skipped '%s' after %d block(s): %s",
+                                st.store_id,
+                                blocked_strikes[st.store_id],
+                                tel["last_http_or_error"],
+                            )
+                    elif st.status == "error":
+                        tel["error_count"] += 1
+                        tel["last_http_or_error"] = st.message or "error"
                     elif st.status in ("ok", "empty"):
                         blocked_strikes[st.store_id] = 0
                         succeeded_ids.append(st.store_id)
+                        if st.status == "ok":
+                            tel["ok_count"] += 1
+                        else:
+                            tel["empty_count"] += 1
 
                 for it in items:
                     it.wishlist_id = entry.id
@@ -620,7 +847,32 @@ async def scrape_wishlist_for_snapshot(
             stats["in_stock_saved"] += sum(1 for it in sorted_items if it.in_stock)
 
     await asyncio.gather(*(scrape_one(e) for e in entries))
+    for tel in store_telemetry.values():
+        s_t = tel.pop("_started", None)
+        e_t = tel.pop("_ended", None)
+        if s_t is not None and e_t is not None and e_t >= s_t:
+            tel["elapsed_s"] = round(e_t - s_t, 2)
+        else:
+            tel["elapsed_s"] = 0.0
+    stats["store_telemetry"] = store_telemetry
     return sorted(skipped_stores), stats
+
+
+def format_store_summary_table(rows: Sequence[Dict[str, Any]]) -> str:
+    """Format a compact per-store run summary table matching CI verification columns."""
+    header = "store_id | in_stock | oos | carried_stale | http_or_error | elapsed_s"
+    lines = [header, "-" * len(header)]
+    for r in rows:
+        sid = str(r.get("store_id") or "")
+        in_stock = int(r.get("in_stock") or 0)
+        oos = int(r.get("oos") or 0)
+        carried_stale = int(r.get("carried_stale") or 0)
+        err_raw = str(r.get("http_or_error") or "ok").replace("\n", " ").strip()
+        if len(err_raw) > 56:
+            err_raw = err_raw[:53] + "..."
+        elapsed_s = f"{float(r.get('elapsed_s') or 0.0):.1f}s"
+        lines.append(f"{sid} | {in_stock} | {oos} | {carried_stale} | {err_raw} | {elapsed_s}")
+    return "\n".join(lines)
 
 
 def _purchased_to_valuation_entries(purchased_items: Sequence[Dict[str, Any]]) -> List[WishlistEntry]:
@@ -653,6 +905,7 @@ async def build_and_write_snapshot(
     db_path: Path = DB_PATH,
     purchased_path: Path = PURCHASED_PATH,
     output_path: Path = DEFAULT_OUTPUT_PATH,
+    history_path: Optional[Path] = None,
     skip_scrape: bool = False,
     limit: Optional[int] = None,
     only_ids: Optional[Sequence[str]] = None,
@@ -685,14 +938,40 @@ async def build_and_write_snapshot(
     purchased_base = load_purchased(purchased_path=purchased_path, db=db)
 
     skipped_stores: List[str] = []
+    run_store_telemetry: Dict[str, Dict[str, Any]] = {}
+
+    def _merge_telemetry(chunk: Dict[str, Dict[str, Any]]) -> None:
+        for sid, t in (chunk or {}).items():
+            cur = run_store_telemetry.setdefault(
+                sid,
+                {
+                    "store_id": sid,
+                    "blocked_count": 0,
+                    "error_count": 0,
+                    "ok_count": 0,
+                    "empty_count": 0,
+                    "last_http_or_error": "ok",
+                    "elapsed_s": 0.0,
+                },
+            )
+            cur["blocked_count"] += int(t.get("blocked_count") or 0)
+            cur["error_count"] += int(t.get("error_count") or 0)
+            cur["ok_count"] += int(t.get("ok_count") or 0)
+            cur["empty_count"] += int(t.get("empty_count") or 0)
+            cur["elapsed_s"] = round(float(cur["elapsed_s"]) + float(t.get("elapsed_s") or 0.0), 2)
+            msg = str(t.get("last_http_or_error") or "ok").strip()
+            if msg and msg != "ok":
+                cur["last_http_or_error"] = msg
+
     if not skip_scrape and scrape_targets:
-        skipped_stores, _stats = await scrape_wishlist_for_snapshot(
+        skipped_stores, wl_stats = await scrape_wishlist_for_snapshot(
             entries=scrape_targets,
             db=db,
             fx_rates=fx_rates,
             store_ids=active_store_ids,
             scrapers_override=scrapers_override,
         )
+        _merge_telemetry(wl_stats.get("store_telemetry") or {})
 
     # Valuation scrape for owned discs (India stores only) — kept out of unowned games[]
     if not skip_scrape and include_purchased_valuation and purchased_base and not only_ids and limit is None:
@@ -711,7 +990,7 @@ async def build_and_write_snapshot(
 
         if india_store_ids:
             pur_entries = _purchased_to_valuation_entries(purchased_base)
-            pur_skipped, _ = await scrape_wishlist_for_snapshot(
+            pur_skipped, pur_stats = await scrape_wishlist_for_snapshot(
                 entries=pur_entries,
                 db=db,
                 fx_rates=fx_rates,
@@ -719,6 +998,7 @@ async def build_and_write_snapshot(
                 concurrency=3,
                 scrapers_override=india_scrapers,
             )
+            _merge_telemetry(pur_stats.get("store_telemetry") or {})
             for s in pur_skipped:
                 if s not in skipped_stores:
                     skipped_stores.append(s)
@@ -730,23 +1010,40 @@ async def build_and_write_snapshot(
         else os.environ.get("ENABLE_PSN_INDIA", "1").strip().lower() not in ("0", "false", "no")
     )
     psn_by_id: Dict[str, PsnIndiaOffer] = {}
+    psn_meta: Dict[str, Any] = {}
+    psn_run_failed = False
     if psn_offers_override is not None:
         psn_by_id = dict(psn_offers_override)
     elif not skip_scrape and psn_enabled and scrape_targets:
+        t_psn0 = time.monotonic()
         try:
             psn_by_id, psn_meta = await probe_or_scrape_psn_entries(
                 scrape_targets,
                 prev_psn_by_id=prev_psn_offers,
             )
-            if psn_meta.get("blocked"):
+            psn_meta["elapsed_s"] = round(time.monotonic() - t_psn0, 2)
+            if psn_meta.get("blocked") or psn_meta.get("aborted"):
+                psn_run_failed = True
                 logging.warning("[WARN] PSN India scrape encountered blocks: %s", psn_meta)
         except Exception as exc:
+            psn_run_failed = True
+            psn_meta = {
+                "targeted": sum(1 for e in scrape_targets if e.psn_in_url),
+                "scraped_ok": 0,
+                "blocked": 0,
+                "aborted": True,
+                "errors": [f"{type(exc).__name__}: {exc}"],
+                "elapsed_s": round(time.monotonic() - t_psn0, 2),
+            }
             logging.warning("[WARN] PSN India scrape skipped after error: %s", exc)
-    # Preserve previously captured digital_psn_in on --skip-scrape or partial runs without wiping
+    # Preserve previously captured digital_psn_in on --skip-scrape, block, or Chromium error without wiping
     for entry in entries:
         if entry.id not in psn_by_id and entry.id in prev_psn_offers:
             try:
-                psn_by_id[entry.id] = PsnIndiaOffer(**prev_psn_offers[entry.id])
+                prev_raw = dict(prev_psn_offers[entry.id])
+                if psn_run_failed:
+                    prev_raw["stale"] = True
+                psn_by_id[entry.id] = PsnIndiaOffer(**prev_raw)
             except Exception:
                 pass
 
@@ -756,21 +1053,32 @@ async def build_and_write_snapshot(
     db_atls = db.get_all_time_lows()
     now_iso = utc_now_iso()
 
-    # Anti-wipe safeguard: if a store had >= 5 offers previously and returned 0 in this run,
-    # preserve its prior offers marked stale=true instead of wiping to OOS / N/A.
+    # Anti-wipe safeguard: preserve clean prior offers marked stale=true for ANY store (>= 1 prior offer)
+    # that hit skipped_blocked, returned 0 fresh offers, or dropped coverage after blocks/errors.
     new_store_counts: Dict[str, int] = {}
     for entry in entries:
         for it in latest_grouped.get(entry.id, []):
             if it.store_id:
                 new_store_counts[it.store_id] = new_store_counts.get(it.store_id, 0) + 1
 
+    skipped_set = set(skipped_stores)
     anti_wiped_stores: Set[str] = set()
     for sid, prev_cnt in prev_store_counts.items():
-        if prev_cnt >= 5 and new_store_counts.get(sid, 0) == 0:
+        if prev_cnt < 1:
+            continue
+        new_cnt = new_store_counts.get(sid, 0)
+        tel = run_store_telemetry.get(sid, {})
+        had_failure = (int(tel.get("blocked_count") or 0) > 0) or (int(tel.get("error_count") or 0) > 0)
+        if sid in skipped_set or new_cnt == 0 or (had_failure and new_cnt < prev_cnt):
             anti_wiped_stores.add(sid)
+            reason = (
+                "tripped blocked/skipped"
+                if sid in skipped_set
+                else ("had 0 fresh offers" if new_cnt == 0 else f"partial wipe ({prev_cnt} -> {new_cnt}) after block/error")
+            )
             msg = (
                 f"[WARN] Anti-wipe safeguard triggered for '{sid}': "
-                f"had {prev_cnt} offers in previous snapshot but 0 now; keeping prior offers as stale."
+                f"{reason}; keeping missing clean prior offers as stale."
             )
             logging.warning(msg)
             print(msg, file=sys.stderr)
@@ -780,8 +1088,11 @@ async def build_and_write_snapshot(
         db_items = list(latest_grouped.get(entry.id, []))
         stale_ids: Set[int] = set()
         if anti_wiped_stores:
+            present_store_ids = {it.store_id for it in db_items if it.store_id}
             prior_for_entry = prev_store_offers.get(entry.id, {})
             for sid in sorted(anti_wiped_stores):
+                if sid in present_store_ids:
+                    continue
                 for prev_it in prior_for_entry.get(sid, []):
                     stale_ids.add(id(prev_it))
                     db_items.append(prev_it)
@@ -885,11 +1196,108 @@ async def build_and_write_snapshot(
                 snapshot["rawg_attribution"] = True
         except Exception:
             pass
-    if anti_wiped_stores:
-        snapshot["stale_stores"] = sorted(anti_wiped_stores)
+    actual_stale_stores = sorted(
+        {
+            str(o.get("store_id") or "")
+            for g in games_payload
+            for o in (g.get("offers") or [])
+            if o.get("stale") and o.get("store_id")
+        }
+    )
+    if actual_stale_stores:
+        snapshot["stale_stores"] = actual_stale_stores
+
+    # Build and print per-store summary table
+    final_in_stock: Dict[str, int] = {}
+    final_oos: Dict[str, int] = {}
+    final_carried_stale: Dict[str, int] = {}
+    for g_obj in games_payload:
+        for o in g_obj.get("offers") or []:
+            sid = str(o.get("store_id") or "")
+            if not sid:
+                continue
+            if o.get("stale"):
+                final_carried_stale[sid] = final_carried_stale.get(sid, 0) + 1
+            elif o.get("in_stock"):
+                final_in_stock[sid] = final_in_stock.get(sid, 0) + 1
+            else:
+                final_oos[sid] = final_oos.get(sid, 0) + 1
+
+    ordered_summary_sids: List[str] = []
+    seen_summary_sids: Set[str] = set()
+    pref_enabled_map = {str(p.get("store_id")): bool(p.get("enabled_in_scrape")) for p in store_prefs if p.get("store_id")}
+    candidate_pools = (
+        [sc.store_id for sc in (scrapers_override or [])],
+        list(active_store_ids),
+        list(pref_enabled_map.keys()) if scrapers_override is None else [],
+        sorted(set(final_in_stock) | set(final_oos) | set(final_carried_stale) | set(run_store_telemetry) | set(skipped_stores)),
+    )
+    for pool in candidate_pools:
+        for sid in pool:
+            if sid and sid not in seen_summary_sids:
+                seen_summary_sids.add(sid)
+                ordered_summary_sids.append(sid)
+
+    summary_rows: List[Dict[str, Any]] = []
+    for sid in ordered_summary_sids:
+        tel = run_store_telemetry.get(sid, {})
+        if skip_scrape:
+            err_label = "skip-scrape (cached)" if (final_in_stock.get(sid, 0) + final_oos.get(sid, 0) + final_carried_stale.get(sid, 0)) > 0 else "skip-scrape"
+        elif tel:
+            err_label = str(tel.get("last_http_or_error") or "ok")
+        elif sid in skipped_stores:
+            err_label = "skipped (blocked)"
+        elif scrapers_override is None and sid in pref_enabled_map and not pref_enabled_map[sid]:
+            err_label = "disabled (carried stale)" if final_carried_stale.get(sid, 0) > 0 else "disabled"
+        else:
+            err_label = "ok"
+        summary_rows.append(
+            {
+                "store_id": sid,
+                "in_stock": final_in_stock.get(sid, 0),
+                "oos": final_oos.get(sid, 0),
+                "carried_stale": final_carried_stale.get(sid, 0),
+                "http_or_error": err_label,
+                "elapsed_s": float(tel.get("elapsed_s") or 0.0),
+            }
+        )
+
+    if psn_meta or psn_by_id:
+        psn_fresh = sum(1 for p in psn_by_id.values() if not p.stale)
+        psn_stale = sum(1 for p in psn_by_id.values() if p.stale)
+        psn_errs = psn_meta.get("errors") or []
+        if skip_scrape:
+            psn_status = "skip-scrape (cached)"
+        elif psn_errs:
+            psn_status = str(psn_errs[-1])
+        elif psn_meta.get("aborted"):
+            psn_status = "aborted (blocked)"
+        else:
+            psn_status = "ok"
+        summary_rows.append(
+            {
+                "store_id": "psn_india",
+                "in_stock": psn_fresh,
+                "oos": 0,
+                "carried_stale": psn_stale,
+                "http_or_error": psn_status,
+                "elapsed_s": float(psn_meta.get("elapsed_s") or 0.0),
+            }
+        )
+
+    print(format_store_summary_table(summary_rows))
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(snapshot, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+
+    resolved_history_path = history_path if history_path is not None else (output_path.parent / "history.json")
+    update_and_write_history(
+        entries=entries,
+        db=db,
+        games_payload=games_payload,
+        now_iso=now_iso,
+        history_path=resolved_history_path,
+    )
     return snapshot
 
 

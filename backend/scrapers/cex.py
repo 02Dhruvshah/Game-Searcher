@@ -1,12 +1,38 @@
 from __future__ import annotations
 
-from typing import Dict, List, Optional, Sequence, Tuple
+import re
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 from urllib.parse import urlencode
 
 from ..config import CEX_ALGOLIA_API_KEY, CEX_ALGOLIA_APP_ID, CEX_ALGOLIA_URL, STORE_METADATA
 from ..matcher import is_price_valid, matches_game
 from ..models import Currency, Platform, Region, ScrapedItem, SearchPlatform
 from .base import BaseScraper, BotBlockedError, detect_bot_block
+
+MUMBAI_BRANCH_RE = re.compile(
+    r"\b(?:mumbai|thane|navi\s*mumbai|ghatkopar|kurla|malad|oberoi|lower\s*parel|inorbit)\b",
+    re.I,
+)
+
+
+def is_mumbai_branch(branch_name: str) -> bool:
+    return bool(MUMBAI_BRANCH_RE.search(str(branch_name or "")))
+
+
+def order_branches_mumbai_first(raw_stores: Sequence[Any], region: str = "IN") -> List[str]:
+    """Deduplicate CeX branch strings and surface Mumbai/MMR branches first for India."""
+    cleaned: List[str] = []
+    seen: set[str] = set()
+    for b in raw_stores or []:
+        s = str(b or "").strip()
+        if s and s not in seen:
+            seen.add(s)
+            cleaned.append(s)
+    if str(region).upper() != "IN":
+        return cleaned
+    mumbai = [b for b in cleaned if is_mumbai_branch(b)]
+    rest = [b for b in cleaned if not is_mumbai_branch(b)]
+    return mumbai + rest
 
 
 class BaseCeXScraper(BaseScraper):
@@ -117,7 +143,7 @@ class BaseCeXScraper(BaseScraper):
                         ecom_qty = 0
                     online_flag = str(h.get("inStockOnline") or "0") == "1" or ecom_qty > 0
                     store_flag = str(h.get("inStockStore") or "0") == "1"
-                    stores_list = h.get("stores") or []
+                    stores_list = order_branches_mumbai_first(h.get("stores") or [], region=self.region)
                     store_count = len(stores_list)
 
                     if online_flag:
@@ -150,6 +176,7 @@ class BaseCeXScraper(BaseScraper):
                             stock_detail=stock_detail,
                             url=f"{self.base_web_url}/product-detail?id={box_id}",
                             cover_url=cover_url,
+                            branches=stores_list,
                         )
                     )
                 if items:

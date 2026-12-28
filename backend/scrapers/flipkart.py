@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-import asyncio
 import json
+import logging
 import re
 from typing import Dict, List, Optional, Sequence, Tuple
 from urllib.parse import quote_plus
@@ -133,7 +133,12 @@ class FlipkartScraper(BaseScraper):
                 try:
                     await self.throttle()
                     pr = await client.get(prod_url)
-                    if pr.status_code == 200 and not detect_bot_block(pr.status_code, pr.text):
+                    p_blocked = detect_bot_block(pr.status_code, pr.text)
+                    if p_blocked:
+                        raise BotBlockedError(p_blocked)
+                    if pr.status_code != 200:
+                        logging.warning("flipkart PDP HTTP %s on %s", pr.status_code, prod_url)
+                    else:
                         psoup = BeautifulSoup(pr.text, "lxml")
                         schema_checked = False
                         for sc in psoup.select("script[type='application/ld+json']"):
@@ -171,8 +176,10 @@ class FlipkartScraper(BaseScraper):
                         elif not schema_checked and ("add to cart" in body_low or "buy now" in body_low):
                             in_stock = True
                             stock_detail = "In Stock (Add to Cart / Buy Now)"
-                except Exception:
-                    pass
+                except BotBlockedError:
+                    raise
+                except Exception as exc:
+                    logging.warning("flipkart PDP verify error on %s: %s: %s", prod_url, type(exc).__name__, exc)
 
                 price_inr = self.convert_to_inr(verified_price, self.currency, fx_rates)
                 if not is_price_valid(price_inr, self.store_id, verified_disc=verified_disc):
