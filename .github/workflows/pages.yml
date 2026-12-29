@@ -33,10 +33,17 @@ jobs:
         with:
           enablement: true
 
+      - name: Stage Pages site bundle
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          cp -r frontend/. _site/
+          cp public/prices.json public/history.json _site/
+
       - name: Upload frontend artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: frontend
+          path: _site
 
       - name: Deploy to GitHub Pages
         id: deployment
