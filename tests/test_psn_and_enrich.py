@@ -413,3 +413,369 @@ def test_parse_psn_graphql_payloads_handles_free_and_rupee_strings():
     assert offer.current_price_inr == 3499.0
     assert offer.ps_plus_included is True
 
+
+def test_steam_payload_parsing_and_nongame_rejection(tmp_path: Path, monkeypatch):
+    import scripts.enrich_wave2 as ew2
+
+    monkeypatch.setattr(ew2, "CACHE_DIR", tmp_path / "cache")
+
+    search_payload = {
+        "items": [
+            {"type": "app", "id": 111, "name": "The Witcher 3: Wild Hunt - Soundtrack"},
+            {"type": "app", "id": 222, "name": "The Witcher 3: Wild Hunt - Expansion Pass (DLC)"},
+            {"type": "app", "id": 333, "name": "Watch Dogs 2"},
+            {"type": "app", "id": 444, "name": "The Witcher 3: Wild Hunt Demo"},
+            {"type": "app", "id": 292030, "name": "The Witcher® 3: Wild Hunt"},
+        ]
+    }
+    cands = ew2.select_best_steam_candidates("The Witcher 3: Wild Hunt", search_payload)
+    assert [int(c["id"]) for c in cands] == [292030]
+
+    # Reject unrelated sequels & DLC/demos cleanly
+    assert ew2.select_best_steam_candidates("Watch Dogs", {"items": [{"type": "app", "id": 333, "name": "Watch Dogs 2"}]}) == []
+    assert ew2.select_best_steam_candidates("The Last of Us Part I", {"items": [{"type": "app", "id": 999, "name": "The Last of Us Part II Remastered"}]}) == []
+
+    # appdetails validation: success: false -> None
+    assert ew2.parse_steam_appdetails(292030, {"292030": {"success": False}}, "The Witcher 3: Wild Hunt") is None
+
+    # appdetails validation: type != "game" -> None
+    dlc_details = {"222": {"success": True, "data": {"type": "dlc", "steam_appid": 222, "name": "The Witcher 3: Wild Hunt"}}}
+    assert ew2.parse_steam_appdetails(222, dlc_details, "The Witcher 3: Wild Hunt") is None
+
+    music_details = {"111": {"success": True, "data": {"type": "music", "steam_appid": 111, "name": "The Witcher 3: Wild Hunt"}}}
+    assert ew2.parse_steam_appdetails(111, music_details, "The Witcher 3: Wild Hunt") is None
+
+    # appdetails validation: type == "game" with price_overview: None succeeds & extracts zero critic data
+    valid_details = {
+        "292030": {
+            "success": True,
+            "data": {
+                "type": "game",
+                "steam_appid": 292030,
+                "name": "The Witcher 3: Wild Hunt",
+                "developers": ["CD PROJEKT RED"],
+                "metacritic": {"score": 93},
+                "price_overview": None,
+            },
+        }
+    }
+    parsed = ew2.parse_steam_appdetails(292030, valid_details, "The Witcher 3: Wild Hunt")
+    assert parsed == {
+        "steam_appid": 292030,
+        "steam_url": "https://store.steampowered.com/app/292030/",
+        "developer": "CD PROJEKT RED",
+    }
+    assert "critic_score" not in parsed
+
+    # Run-once idempotency: already populated entries are skipped without touching HTTP
+    already = {
+        "id": "the-witcher-3-ps4",
+        "title": "The Witcher 3: Wild Hunt",
+        "steam_url": "https://store.steampowered.com/app/292030/",
+        "steam_appid": 292030,
+        "developer": "CD PROJEKT RED",
+    }
+    assert ew2.enrich_steam_entry(already, force=False) is False
+
+
+def test_new_enrichment_fields_preserved_across_purchased_and_api(tmp_path: Path, monkeypatch):
+    from fastapi.testclient import TestClient
+    import backend.export_snapshot as bes
+    import backend.main as bmain
+    from backend.db import PriceDatabase
+    from backend.export_snapshot import _normalize_purchased_record
+
+    # Normalization preserves all additive fields & drops critic_score
+    norm = _normalize_purchased_record(
+        {
+            "id": "test-disc-ps4",
+            "title": "Test Disc",
+            "platform": "PS4",
+            "price_paid_inr": 800,
+            "psn_in_url": "https://store.playstation.com/en-in/product/TEST",
+            "steam_url": "https://store.steampowered.com/app/1234/",
+            "steam_appid": 1234,
+            "hltb_main_hrs": 15.0,
+            "hltb_extra_hrs": 28.5,
+            "developer": "Test Dev",
+            "title_id": "CUSA00001",
+            "offline_status": "playable",
+            "offline_note": "Full game on disc",
+            "critic_score": 90,
+        }
+    )
+    assert norm["psn_in_url"] == "https://store.playstation.com/en-in/product/TEST"
+    assert norm["steam_url"] == "https://store.steampowered.com/app/1234/"
+    assert norm["steam_appid"] == 1234
+    assert norm["hltb_main_hrs"] == 15.0
+    assert norm["hltb_extra_hrs"] == 28.5
+    assert norm["developer"] == "Test Dev"
+    assert norm["title_id"] == "CUSA00001"
+    assert norm["offline_status"] == "playable"
+    assert norm["offline_note"] == "Full game on disc"
+    assert "critic_score" not in norm
+
+    # Full isolated API roundtrip wishlist -> purchased -> patch -> restore -> export snapshot
+    wl_path = tmp_path / "wishlist.json"
+    pur_path = tmp_path / "purchased.json"
+    snap_path = tmp_path / "public" / "prices.json"
+    snap_path.parent.mkdir(parents=True, exist_ok=True)
+    wl_path.write_text("[]", encoding="utf-8")
+    pur_path.write_text("[]", encoding="utf-8")
+    temp_db = PriceDatabase(db_path=tmp_path / "prices.db")
+
+    monkeypatch.setattr(bmain, "WISHLIST_PATH", wl_path)
+    monkeypatch.setattr(bmain, "PURCHASED_PATH", pur_path)
+    monkeypatch.setattr(bes, "PURCHASED_PATH", pur_path)
+    monkeypatch.setattr(bmain, "db", temp_db)
+
+    client = TestClient(bmain.app)
+    r_add = client.post(
+        "/api/wishlist",
+        json={
+            "title": "Preserved Enrichment Disc",
+            "platform": "PS5",
+            "psn_in_url": "https://store.playstation.com/en-in/product/PPSA99999",
+            "steam_url": "https://store.steampowered.com/app/77777/",
+            "steam_appid": 77777,
+            "hltb_main_hrs": 11.5,
+            "hltb_extra_hrs": 19.0,
+            "developer": "Sample Studio",
+            "title_id": "PPSA99999",
+            "offline_status": "playable",
+            "offline_note": "Offline complete on disc",
+            "critic_score": 85,
+        },
+    )
+    assert r_add.status_code == 200
+    wid = r_add.json()["entry"]["id"]
+
+    # Move wishlist -> purchased and check preservation
+    r_buy = client.post("/api/purchased", json={"id": wid, "price_paid_inr": 1150, "store": "CeX India"})
+    assert r_buy.status_code == 200
+    pur_obj = r_buy.json()["purchased"]
+    assert pur_obj["psn_in_url"] == "https://store.playstation.com/en-in/product/PPSA99999"
+    assert pur_obj["steam_url"] == "https://store.steampowered.com/app/77777/"
+    assert pur_obj["steam_appid"] == 77777
+    assert pur_obj["hltb_main_hrs"] == 11.5
+    assert pur_obj["developer"] == "Sample Studio"
+    assert pur_obj["title_id"] == "PPSA99999"
+    assert pur_obj["offline_status"] == "playable"
+    assert "critic_score" not in pur_obj
+
+    # Patch notes/play_status and confirm nothing was stripped
+    r_patch = client.patch(f"/api/purchased/{wid}", json={"play_status": "playing", "notes": "Mint disc"})
+    assert r_patch.status_code == 200
+    patched = r_patch.json()["purchased"]
+    assert patched["steam_url"] == "https://store.steampowered.com/app/77777/"
+    assert patched["steam_appid"] == 77777
+    assert patched["psn_in_url"] == "https://store.playstation.com/en-in/product/PPSA99999"
+    assert patched["title_id"] == "PPSA99999"
+
+    # Details endpoint for purchased disc preserves fields too
+    r_det = client.get(f"/api/wishlist/{wid}/details")
+    assert r_det.status_code == 200
+    det_g = r_det.json()["game"]
+    assert det_g["steam_url"] == "https://store.steampowered.com/app/77777/"
+    assert det_g["psn_in_url"] == "https://store.playstation.com/en-in/product/PPSA99999"
+    assert det_g["title_id"] == "PPSA99999"
+
+    # Export snapshot in skip-scrape mode exports psn_in_url & steam_url on purchased rows cleanly
+    snap = asyncio.run(
+        build_and_write_snapshot(
+            wishlist_path=wl_path,
+            db_path=tmp_path / "prices.db",
+            purchased_path=pur_path,
+            output_path=snap_path,
+            skip_scrape=True,
+        )
+    )
+    assert len(snap["purchased"]) == 1
+    sp = snap["purchased"][0]
+    assert sp["psn_in_url"] == "https://store.playstation.com/en-in/product/PPSA99999"
+    assert sp["steam_url"] == "https://store.steampowered.com/app/77777/"
+    assert sp["steam_appid"] == 77777
+    assert sp["hltb_main_hrs"] == 11.5
+
+    # Move back to wishlist preserves all fields
+    r_del = client.delete(f"/api/purchased/{wid}")
+    assert r_del.status_code == 200
+    restored = r_del.json()["restored_entry"]
+    assert restored["steam_url"] == "https://store.steampowered.com/app/77777/"
+    assert restored["steam_appid"] == 77777
+    assert restored["psn_in_url"] == "https://store.playstation.com/en-in/product/PPSA99999"
+    assert restored["title_id"] == "PPSA99999"
+    assert restored["hltb_main_hrs"] == 11.5
+
+
+def test_strict_hltb_candidate_selection_and_serialstation_removed():
+    from types import SimpleNamespace
+    import scripts.enrich_wave2 as ew2
+
+    assert not hasattr(ew2, "enrich_serialstation_entry")
+
+    # Even if noisy/partial matches have higher HLTB similarity scores, "Days Gone" must pick exact match
+    noisy_with_exact = [
+        SimpleNamespace(game_name="Seven: The Days Long Gone", similarity=0.95, main_story=24.0, main_extra=32.0),
+        SimpleNamespace(game_name="Long Gone Days", similarity=0.90, main_story=6.5, main_extra=8.0),
+        SimpleNamespace(game_name="Days Gone", similarity=0.72, main_story=36.0, main_extra=50.5),
+    ]
+    picked = ew2.select_best_hltb_result("Days Gone", noisy_with_exact)
+    assert picked is not None
+    assert picked.game_name == "Days Gone"
+
+    # When only false-positive candidates exist, return None instead of wrong game
+    only_false = [
+        SimpleNamespace(game_name="Seven: The Days Long Gone", similarity=0.95, main_story=24.0, main_extra=32.0),
+        SimpleNamespace(game_name="Long Gone Days", similarity=0.90, main_story=6.5, main_extra=8.0),
+    ]
+    assert ew2.select_best_hltb_result("Days Gone", only_false) is None
+
+    # Disambiguate numeric/Roman sequel entries cleanly
+    assert (
+        ew2.select_best_hltb_result(
+            "The Last of Us Part I",
+            [SimpleNamespace(game_name="The Last of Us Part II", similarity=0.92, main_story=24.0, main_extra=30.0)],
+        )
+        is None
+    )
+    assert (
+        ew2.select_best_hltb_result(
+            "Resident Evil Village",
+            [SimpleNamespace(game_name="Resident Evil 7: Biohazard", similarity=0.88, main_story=9.5, main_extra=12.0)],
+        )
+        is None
+    )
+
+    # Alias matching for standalone titles ("Dragon's Crown Pro", "NieR: Automata", "The LEGO Ninjago Movie Videogame")
+    assert (
+        ew2.select_best_hltb_result(
+            "Dragon's Crown Pro",
+            [SimpleNamespace(game_name="Dragon's Crown", similarity=0.75, main_story=14.0, main_extra=20.8)],
+            alias_title=ew2.HLTB_SEARCH_ALIASES["dragons-crown-pro-ps4"],
+        ).game_name
+        == "Dragon's Crown"
+    )
+    assert (
+        ew2.select_best_hltb_result(
+            "NieR: Automata: Game of the YoRHa Edition",
+            [SimpleNamespace(game_name="NieR:Automata", similarity=0.8, main_story=21.3, main_extra=37.6)],
+            alias_title=ew2.HLTB_SEARCH_ALIASES["nier-automata-ps4"],
+        ).game_name
+        == "NieR:Automata"
+    )
+    assert (
+        ew2.select_best_hltb_result(
+            "LEGO Ninjago Movie Video Game",
+            [SimpleNamespace(game_name="The LEGO Ninjago Movie Videogame", similarity=0.54, main_story=6.25, main_extra=10.06)],
+            alias_title=ew2.HLTB_SEARCH_ALIASES["lego-ninjago-movie-video-game-ps4"],
+        ).game_name
+        == "The LEGO Ninjago Movie Videogame"
+    )
+
+
+def test_psn_ps_plus_zero_scrubbed_and_never_plots_zero_in_history(tmp_path: Path):
+    wl_path = tmp_path / "wishlist.json"
+    wl_path.write_text(
+        json.dumps(
+            [
+                {
+                    "id": "prey-ps4",
+                    "title": "Prey",
+                    "platform": "PS4",
+                    "category": "Popular Third-Party (AAA)",
+                    "psn_in_url": "https://store.playstation.com/en-in/product/EP1003-CUSA06559_00-PREYPS4FULLGAME1",
+                }
+            ]
+        ),
+        encoding="utf-8",
+    )
+    pur_path = tmp_path / "purchased.json"
+    pur_path.write_text("[]", encoding="utf-8")
+    out_path = tmp_path / "public" / "prices.json"
+    hist_path = tmp_path / "public" / "history.json"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    # Seed corrupted ₹0 PSN entry in both prior snapshot & prior history.json
+    out_path.write_text(
+        json.dumps(
+            {
+                "games": [
+                    {
+                        "id": "prey-ps4",
+                        "title": "Prey",
+                        "digital_psn_in": {
+                            "base_price_inr": 0.0,
+                            "current_price_inr": 0.0,
+                            "discount_pct": 0,
+                            "ps_plus_included": True,
+                            "edition_title": "Prey",
+                            "url": "https://store.playstation.com/en-in/product/EP1003-CUSA06559_00-PREYPS4FULLGAME1",
+                            "fetched_at": "2026-12-28T00:00:00+00:00",
+                        },
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    hist_path.write_text(
+        json.dumps({"prey-ps4": [["2026-12-28T00:00Z", 1199.0, 999.0, 0.0]]}),
+        encoding="utf-8",
+    )
+
+    # Also verify GraphQL parser ignores PS Plus / upsell / Included CTAs with ₹0
+    gql_offer = parse_psn_graphql_payloads(
+        [
+            {
+                "data": {
+                    "productRetrieve": {
+                        "name": "Prey",
+                        "webctas": [
+                            {
+                                "action": {"type": "PS_PLUS"},
+                                "price": {
+                                    "basePriceValue": 0,
+                                    "discountedPrice": "Included",
+                                    "upsellServiceBranding": ["PS_PLUS"],
+                                    "isFree": True,
+                                    "isTiedToSubscription": False,
+                                },
+                            }
+                        ],
+                    }
+                }
+            }
+        ],
+        url="https://store.playstation.com/en-in/product/EP1003-CUSA06559_00-PREYPS4FULLGAME1",
+        fetched_at="2026-12-29T00:00:00+00:00",
+    )
+    assert gql_offer is not None
+    assert gql_offer.ps_plus_included is True
+    assert gql_offer.current_price_inr is None
+
+    snap = asyncio.run(
+        build_and_write_snapshot(
+            wishlist_path=wl_path,
+            db_path=tmp_path / "prices.db",
+            purchased_path=pur_path,
+            output_path=out_path,
+            history_path=hist_path,
+            scrapers_override=[_DummyStoreScraper()],
+            enable_psn_india=True,
+            psn_offers_override={"prey-ps4": gql_offer},
+        )
+    )
+    psn = snap["games"][0]["digital_psn_in"]
+    assert psn["ps_plus_included"] is True
+    assert psn["current_price_inr"] is None
+    assert psn["base_price_inr"] is None
+    assert psn["discount_pct"] == 0
+
+    hist_doc = json.loads(hist_path.read_text(encoding="utf-8"))
+    for pt in hist_doc.get("prey-ps4", []):
+        assert pt[3] is None or pt[3] > 0, f"₹0 PSN leaked into history.json: {pt}"
+
+
+
+

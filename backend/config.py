@@ -13,9 +13,9 @@ DB_PATH = DATA_DIR / "prices.db"
 
 FALLBACK_FX_RATES: Dict[str, float] = {
     "INR": 1.0,
-    "GBP": 108.50,
-    "EUR": 92.50,
-    "SGD": 63.50,
+    "GBP": 119.52,
+    "EUR": 99.87,
+    "SGD": 72.00,
 }
 
 FX_TTL_HOURS = 24

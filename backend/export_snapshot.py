@@ -208,16 +208,29 @@ def _normalize_purchased_record(row: Dict[str, Any]) -> Dict[str, Any]:
         "ps5_perf",
         "psn_in_url",
         "psn_concept_id",
+        "steam_url",
+        "developer",
+        "title_id",
+        "offline_status",
+        "offline_note",
     ):
         val = row.get(opt_str)
         if val is not None and str(val).strip():
             out[opt_str] = str(val).strip()
     if row.get("year") is not None:
         out["year"] = int(row["year"])
+    if row.get("steam_appid") is not None and str(row.get("steam_appid")).strip() != "":
+        out["steam_appid"] = int(row["steam_appid"])
+    if row.get("hltb_main_hrs") is not None:
+        out["hltb_main_hrs"] = round(float(row["hltb_main_hrs"]), 1)
+    if row.get("hltb_extra_hrs") is not None:
+        out["hltb_extra_hrs"] = round(float(row["hltb_extra_hrs"]), 1)
     if row.get("ps5_upgrade_price_inr") is not None:
         out["ps5_upgrade_price_inr"] = int(row["ps5_upgrade_price_inr"])
     if row.get("target_price_inr") is not None:
         out["target_price_inr"] = float(row["target_price_inr"])
+    if row.get("priority_rank") is not None:
+        out["priority_rank"] = int(row["priority_rank"])
     if row.get("relevance_tier") is not None:
         out["relevance_tier"] = int(row["relevance_tier"])
     if row.get("in_personal_wishlist") is not None:
@@ -230,14 +243,15 @@ def _normalize_purchased_record(row: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def load_purchased(
-    purchased_path: Path = PURCHASED_PATH,
+    purchased_path: Optional[Path] = None,
     db: Optional[PriceDatabase] = None,
 ) -> List[Dict[str, Any]]:
     """Load owned/purchased game IDs & metadata from data/purchased.json and SQLite table."""
+    resolved_path = purchased_path if purchased_path is not None else PURCHASED_PATH
     items_by_id: Dict[str, Dict[str, Any]] = {}
-    if purchased_path.exists():
+    if resolved_path.exists():
         try:
-            raw = json.loads(purchased_path.read_text(encoding="utf-8"))
+            raw = json.loads(resolved_path.read_text(encoding="utf-8"))
             if isinstance(raw, list):
                 for row in raw:
                     if isinstance(row, dict) and row.get("title"):
@@ -304,8 +318,32 @@ def load_previous_snapshot_atls(output_path: Path) -> Dict[str, Dict[str, Any]]:
         return {}
 
 
+def _sanitize_psn_prices(
+    base_price_inr: Any,
+    current_price_inr: Any,
+    discount_pct: Any,
+    ps_plus_included: bool,
+) -> Tuple[Optional[float], Optional[float], int]:
+    """Scrub bogus ₹0 / Free PSN subscription leaks while preserving real standalone INR pricing."""
+    base_val = round(float(base_price_inr), 2) if base_price_inr is not None else None
+    curr_val = round(float(current_price_inr), 2) if current_price_inr is not None else None
+    if base_val is not None and base_val <= 0:
+        base_val = None
+    if curr_val is not None and curr_val <= 0:
+        # Both PS Plus ₹0 leaks and unpriced 0.0/0.0 trial artifacts collapse to None
+        curr_val = None
+    if ps_plus_included and curr_val is None:
+        return base_val, None, 0
+    if curr_val is None:
+        return None, None, 0
+    pct_val = int(discount_pct or 0)
+    if not (base_val and base_val > curr_val):
+        pct_val = 0
+    return base_val, curr_val, pct_val
+
+
 def load_previous_psn_offers(output_path: Path) -> Dict[str, Dict[str, Any]]:
-    """Preserve prior digital_psn_in offers from an existing public/prices.json for anti-wipe."""
+    """Preserve prior valid digital_psn_in offers from an existing public/prices.json for anti-wipe."""
     if not output_path.exists():
         return {}
     try:
@@ -315,17 +353,38 @@ def load_previous_psn_offers(output_path: Path) -> Dict[str, Dict[str, Any]]:
             wid = g.get("id")
             psn = g.get("digital_psn_in")
             if wid and isinstance(psn, dict) and psn.get("url"):
-                out[str(wid)] = psn
+                cleaned = dict(psn)
+                base_v, curr_v, pct_v = _sanitize_psn_prices(
+                    cleaned.get("base_price_inr"),
+                    cleaned.get("current_price_inr"),
+                    cleaned.get("discount_pct"),
+                    bool(cleaned.get("ps_plus_included")),
+                )
+                if curr_v is None and not cleaned.get("ps_plus_included"):
+                    # Drop legacy bogus 0.0/0.0 non-subscription leaks cleanly
+                    continue
+                cleaned["base_price_inr"] = base_v
+                cleaned["current_price_inr"] = curr_v
+                cleaned["discount_pct"] = pct_v
+                out[str(wid)] = cleaned
         return out
     except Exception:
         return {}
 
 
-def _compact_psn_offer(offer: PsnIndiaOffer) -> Dict[str, Any]:
+def _compact_psn_offer(offer: PsnIndiaOffer) -> Optional[Dict[str, Any]]:
+    base_v, curr_v, pct_v = _sanitize_psn_prices(
+        offer.base_price_inr,
+        offer.current_price_inr,
+        offer.discount_pct,
+        bool(offer.ps_plus_included),
+    )
+    if curr_v is None and not offer.ps_plus_included:
+        return None
     out: Dict[str, Any] = {
-        "base_price_inr": round(float(offer.base_price_inr), 2) if offer.base_price_inr is not None else None,
-        "current_price_inr": round(float(offer.current_price_inr), 2) if offer.current_price_inr is not None else None,
-        "discount_pct": int(offer.discount_pct or 0),
+        "base_price_inr": base_v,
+        "current_price_inr": curr_v,
+        "discount_pct": pct_v,
         "discount_end_iso": offer.discount_end_iso,
         "ps_plus_included": bool(offer.ps_plus_included),
         "edition_title": offer.edition_title,
@@ -536,7 +595,7 @@ def load_previous_history(history_path: Path) -> Dict[str, List[List[Any]]]:
                 continue
             p_in = _sanitized_hist_price(pt[1], allow_zero=False)
             p_all = _sanitized_hist_price(pt[2], allow_zero=False)
-            p_psn = _sanitized_hist_price(pt[3], allow_zero=True)
+            p_psn = _sanitized_hist_price(pt[3], allow_zero=False)
             if p_in is None and p_all is None and p_psn is None:
                 continue
             by_bucket[bkt] = [bkt, p_in, p_all, p_psn]
@@ -613,7 +672,7 @@ def update_and_write_history(
         cur_all = _sanitized_hist_price(best_all.get("price_inr") if isinstance(best_all, dict) else None)
         cur_psn = _sanitized_hist_price(
             psn_obj.get("current_price_inr") if isinstance(psn_obj, dict) else None,
-            allow_zero=True,
+            allow_zero=False,
         )
         if cur_in is None and cur_all is None and cur_psn is None:
             continue
@@ -910,6 +969,7 @@ async def build_and_write_snapshot(
     limit: Optional[int] = None,
     only_ids: Optional[Sequence[str]] = None,
     store_ids: Optional[Sequence[str]] = None,
+    only_stores: Optional[Sequence[str]] = None,
     scrapers_override: Optional[List[BaseScraper]] = None,
     enable_psn_india: Optional[bool] = None,
     psn_offers_override: Optional[Dict[str, PsnIndiaOffer]] = None,
@@ -920,7 +980,18 @@ async def build_and_write_snapshot(
     db = PriceDatabase(db_path=db_path)
     entries = load_wishlist(wishlist_path)
     store_prefs = load_store_prefs(store_prefs_path)
-    active_store_ids = tuple(store_ids) if store_ids is not None else load_enabled_snapshot_stores(store_prefs_path)
+    only_stores_tuple: Optional[Tuple[str, ...]] = (
+        tuple(dict.fromkeys(str(s).strip() for s in only_stores if str(s).strip()))
+        if only_stores
+        else None
+    )
+    only_stores_set: Set[str] = set(only_stores_tuple or ())
+    if only_stores_tuple is not None:
+        active_store_ids = only_stores_tuple
+    elif store_ids is not None:
+        active_store_ids = tuple(store_ids)
+    else:
+        active_store_ids = load_enabled_snapshot_stores(store_prefs_path)
     if only_ids:
         id_set = set(only_ids)
         scrape_targets = [e for e in entries if e.id in id_set]
@@ -934,6 +1005,17 @@ async def build_and_write_snapshot(
     prev_atls = {} if recompute_atl else load_previous_snapshot_atls(output_path)
     prev_pur_est = load_previous_purchased_estimates(output_path)
     prev_store_offers, prev_store_counts = load_previous_snapshot_store_offers(output_path)
+    prev_stale_keys: Set[Tuple[str, str, str]] = set()
+    if output_path.exists():
+        try:
+            prev_doc = json.loads(output_path.read_text(encoding="utf-8"))
+            for pg in prev_doc.get("games") or []:
+                pgid = str(pg.get("id") or "")
+                for po in pg.get("offers") or []:
+                    if isinstance(po, dict) and po.get("stale"):
+                        prev_stale_keys.add((pgid, str(po.get("store_id") or ""), str(po.get("url") or "")))
+        except Exception:
+            pass
     prev_psn_offers = load_previous_psn_offers(output_path)
     purchased_base = load_purchased(purchased_path=purchased_path, db=db)
 
@@ -1014,7 +1096,7 @@ async def build_and_write_snapshot(
     psn_run_failed = False
     if psn_offers_override is not None:
         psn_by_id = dict(psn_offers_override)
-    elif not skip_scrape and psn_enabled and scrape_targets:
+    elif not skip_scrape and psn_enabled and scrape_targets and not only_stores_set:
         t_psn0 = time.monotonic()
         try:
             psn_by_id, psn_meta = await probe_or_scrape_psn_entries(
@@ -1055,16 +1137,19 @@ async def build_and_write_snapshot(
 
     # Anti-wipe safeguard: preserve clean prior offers marked stale=true for ANY store (>= 1 prior offer)
     # that hit skipped_blocked, returned 0 fresh offers, or dropped coverage after blocks/errors.
+    # When --only-stores is active, only inspect targeted stores; untargeted stores are preserved verbatim.
     new_store_counts: Dict[str, int] = {}
     for entry in entries:
         for it in latest_grouped.get(entry.id, []):
-            if it.store_id:
+            if it.store_id and (not only_stores_set or it.store_id in only_stores_set):
                 new_store_counts[it.store_id] = new_store_counts.get(it.store_id, 0) + 1
 
     skipped_set = set(skipped_stores)
     anti_wiped_stores: Set[str] = set()
     for sid, prev_cnt in prev_store_counts.items():
         if prev_cnt < 1:
+            continue
+        if only_stores_set and sid not in only_stores_set:
             continue
         new_cnt = new_store_counts.get(sid, 0)
         tel = run_store_telemetry.get(sid, {})
@@ -1085,8 +1170,20 @@ async def build_and_write_snapshot(
 
     games_payload: List[Dict[str, Any]] = []
     for entry in entries:
-        db_items = list(latest_grouped.get(entry.id, []))
+        raw_db_items = list(latest_grouped.get(entry.id, []))
         stale_ids: Set[int] = set()
+        if only_stores_set:
+            db_items = [it for it in raw_db_items if it.store_id in only_stores_set]
+            prior_for_entry = prev_store_offers.get(entry.id, {})
+            for sid, prev_list in prior_for_entry.items():
+                if sid not in only_stores_set:
+                    for prev_it in prev_list:
+                        if (entry.id, sid, prev_it.url) in prev_stale_keys:
+                            stale_ids.add(id(prev_it))
+                        db_items.append(prev_it)
+        else:
+            db_items = raw_db_items
+
         if anti_wiped_stores:
             present_store_ids = {it.store_id for it in db_items if it.store_id}
             prior_for_entry = prev_store_offers.get(entry.id, {})
@@ -1162,10 +1259,30 @@ async def build_and_write_snapshot(
             g_obj["psn_in_url"] = entry.psn_in_url
         if entry.psn_concept_id:
             g_obj["psn_concept_id"] = entry.psn_concept_id
+        if entry.steam_url:
+            g_obj["steam_url"] = entry.steam_url
+        if entry.steam_appid is not None:
+            g_obj["steam_appid"] = int(entry.steam_appid)
         if entry.target_price_inr is not None:
             g_obj["target_price_inr"] = round(float(entry.target_price_inr), 2)
+        if entry.priority_rank is not None:
+            g_obj["priority_rank"] = int(entry.priority_rank)
+        if entry.hltb_main_hrs is not None:
+            g_obj["hltb_main_hrs"] = round(float(entry.hltb_main_hrs), 1)
+        if entry.hltb_extra_hrs is not None:
+            g_obj["hltb_extra_hrs"] = round(float(entry.hltb_extra_hrs), 1)
+        if entry.developer:
+            g_obj["developer"] = entry.developer
+        if entry.title_id:
+            g_obj["title_id"] = entry.title_id
+        if entry.offline_status:
+            g_obj["offline_status"] = entry.offline_status
+        if entry.offline_note:
+            g_obj["offline_note"] = entry.offline_note
         if entry.id in psn_by_id:
-            g_obj["digital_psn_in"] = _compact_psn_offer(psn_by_id[entry.id])
+            compact_psn = _compact_psn_offer(psn_by_id[entry.id])
+            if compact_psn is not None:
+                g_obj["digital_psn_in"] = compact_psn
         games_payload.append(g_obj)
 
     purchased_payload = enrich_purchased_with_estimates(
@@ -1243,6 +1360,8 @@ async def build_and_write_snapshot(
         tel = run_store_telemetry.get(sid, {})
         if skip_scrape:
             err_label = "skip-scrape (cached)" if (final_in_stock.get(sid, 0) + final_oos.get(sid, 0) + final_carried_stale.get(sid, 0)) > 0 else "skip-scrape"
+        elif only_stores_set and sid not in only_stores_set:
+            err_label = "preserved (not in --only-stores)"
         elif tel:
             err_label = str(tel.get("last_http_or_error") or "ok")
         elif sid in skipped_stores:
@@ -1307,14 +1426,28 @@ def main() -> None:
     parser.add_argument("--recompute-atl", action="store_true", help="Recompute All-Time Lows strictly from clean SQLite DB rows")
     parser.add_argument("--no-purchased-valuation", action="store_true", help="Skip India valuation scrape for owned purchased discs")
     parser.add_argument("--limit", type=int, default=None, help="Limit number of wishlist games to scrape")
+    parser.add_argument(
+        "--only-stores",
+        type=str,
+        default=None,
+        help="Comma-separated store_ids to refresh exclusively while preserving all other stores from existing prices.json",
+    )
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT_PATH, help="Output JSON file path")
     args = parser.parse_args()
+
+    only_stores_list: Optional[List[str]] = None
+    if args.only_stores:
+        only_stores_list = [s.strip() for s in args.only_stores.split(",") if s.strip()]
+        invalid = [s for s in only_stores_list if s not in STORE_METADATA]
+        if invalid:
+            parser.error(f"Unknown store_id(s) in --only-stores: {', '.join(invalid)}")
 
     snap = asyncio.run(
         build_and_write_snapshot(
             output_path=args.output,
             skip_scrape=args.skip_scrape,
             limit=args.limit,
+            only_stores=only_stores_list,
             recompute_atl=args.recompute_atl,
             include_purchased_valuation=not args.no_purchased_valuation,
         )

@@ -490,12 +490,30 @@ class PriceDatabase:
             "in_personal_wishlist",
             "presets",
             "relevance_tier",
+            "search_query",
+            "ps5_upgrade",
+            "ps5_upgrade_price_inr",
+            "ps5_upgrade_note",
+            "ps5_perf",
+            "ps5_features",
+            "psn_in_url",
+            "psn_concept_id",
+            "steam_url",
+            "steam_appid",
+            "target_price_inr",
+            "priority_rank",
             "price_paid_inr",
             "price_paid_raw",
             "disc_status",
             "play_status",
             "notes",
             "estimated_value_inr",
+            "hltb_main_hrs",
+            "hltb_extra_hrs",
+            "developer",
+            "title_id",
+            "offline_status",
+            "offline_note",
         )
         paid_val = entry.get("price_paid_inr")
         if paid_val is None:
@@ -566,6 +584,8 @@ class PriceDatabase:
                 meta = json.loads(str(row["meta_json"]))
                 if isinstance(meta, dict):
                     for k, v in meta.items():
+                        if k == "critic_score":
+                            continue
                         if v not in (None, [], ""):
                             out[k] = v
             except Exception:

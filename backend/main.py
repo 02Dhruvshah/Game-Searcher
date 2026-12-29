@@ -68,10 +68,31 @@ def load_wishlist() -> List[WishlistEntry]:
     return [WishlistEntry(**row) for row in raw]
 
 
+_OPTIONAL_WISHLIST_OMIT_NONE = (
+    "priority_rank",
+    "hltb_main_hrs",
+    "hltb_extra_hrs",
+    "developer",
+    "title_id",
+    "offline_status",
+    "offline_note",
+    "steam_url",
+    "steam_appid",
+)
+
+
+def _dump_wishlist_entry(entry: WishlistEntry) -> Dict[str, Any]:
+    d = entry.model_dump()
+    for k in _OPTIONAL_WISHLIST_OMIT_NONE:
+        if d.get(k) is None:
+            d.pop(k, None)
+    return d
+
+
 def save_wishlist(entries: List[WishlistEntry]) -> None:
     WISHLIST_PATH.parent.mkdir(parents=True, exist_ok=True)
     WISHLIST_PATH.write_text(
-        json.dumps([e.model_dump() for e in entries], indent=2, ensure_ascii=False),
+        json.dumps([_dump_wishlist_entry(e) for e in entries], indent=2, ensure_ascii=False),
         encoding="utf-8",
     )
 
@@ -296,6 +317,7 @@ async def add_purchased_item(req: PurchaseCreateRequest) -> Dict[str, Any]:
                             detail=f"Possible duplicate already in wishlist ({platform}): {e.title}",
                         )
 
+        prev_pur = by_id.get(clean_id) or {}
         raw_record: Dict[str, Any] = {
             "id": clean_id,
             "title": title,
@@ -309,24 +331,84 @@ async def add_purchased_item(req: PurchaseCreateRequest) -> Dict[str, Any]:
             "notes": (req.notes or "").strip(),
             "store": (req.store or "").strip() or None,
             "purchased_at": (req.purchased_at or "").strip() or date.today().isoformat(),
-            "year": req.year if req.year is not None else (wish_match.year if wish_match else None),
-            "category": req.category or (wish_match.category if wish_match else None),
-            "tags": req.tags or (wish_match.tags if wish_match else []),
-            "aliases": req.aliases or (wish_match.aliases if wish_match else []),
-            "exclude_keywords": req.exclude_keywords or (wish_match.exclude_keywords if wish_match else []),
-            "cover_url": req.cover_url or (wish_match.cover_url if wish_match else None),
-            "in_personal_wishlist": wish_match.in_personal_wishlist if wish_match else True,
-            "presets": wish_match.presets if wish_match else [],
-            "relevance_tier": wish_match.relevance_tier if wish_match else 10,
-            "search_query": wish_match.search_query if wish_match else None,
-            "ps5_upgrade": wish_match.ps5_upgrade if wish_match else "",
-            "ps5_upgrade_price_inr": wish_match.ps5_upgrade_price_inr if wish_match else None,
-            "ps5_upgrade_note": wish_match.ps5_upgrade_note if wish_match else "",
-            "ps5_perf": wish_match.ps5_perf if wish_match else "",
-            "ps5_features": wish_match.ps5_features if wish_match else [],
-            "psn_in_url": wish_match.psn_in_url if wish_match else None,
-            "psn_concept_id": wish_match.psn_concept_id if wish_match else None,
-            "target_price_inr": wish_match.target_price_inr if wish_match else None,
+            "year": req.year if req.year is not None else (wish_match.year if wish_match else prev_pur.get("year")),
+            "category": req.category or (wish_match.category if wish_match else prev_pur.get("category")),
+            "tags": req.tags or (wish_match.tags if wish_match else prev_pur.get("tags", [])),
+            "aliases": req.aliases or (wish_match.aliases if wish_match else prev_pur.get("aliases", [])),
+            "exclude_keywords": req.exclude_keywords
+            or (wish_match.exclude_keywords if wish_match else prev_pur.get("exclude_keywords", [])),
+            "cover_url": req.cover_url or (wish_match.cover_url if wish_match else prev_pur.get("cover_url")),
+            "in_personal_wishlist": (
+                wish_match.in_personal_wishlist
+                if wish_match
+                else prev_pur.get("in_personal_wishlist", True)
+            ),
+            "presets": wish_match.presets if wish_match else prev_pur.get("presets", []),
+            "relevance_tier": wish_match.relevance_tier if wish_match else prev_pur.get("relevance_tier", 10),
+            "search_query": wish_match.search_query if wish_match else prev_pur.get("search_query"),
+            "ps5_upgrade": wish_match.ps5_upgrade if wish_match else prev_pur.get("ps5_upgrade", ""),
+            "ps5_upgrade_price_inr": (
+                wish_match.ps5_upgrade_price_inr if wish_match else prev_pur.get("ps5_upgrade_price_inr")
+            ),
+            "ps5_upgrade_note": wish_match.ps5_upgrade_note if wish_match else prev_pur.get("ps5_upgrade_note", ""),
+            "ps5_perf": wish_match.ps5_perf if wish_match else prev_pur.get("ps5_perf", ""),
+            "ps5_features": wish_match.ps5_features if wish_match else prev_pur.get("ps5_features", []),
+            "psn_in_url": (
+                req.psn_in_url
+                if req.psn_in_url is not None
+                else (wish_match.psn_in_url if wish_match else prev_pur.get("psn_in_url"))
+            ),
+            "psn_concept_id": (
+                req.psn_concept_id
+                if req.psn_concept_id is not None
+                else (wish_match.psn_concept_id if wish_match else prev_pur.get("psn_concept_id"))
+            ),
+            "steam_url": (
+                req.steam_url
+                if req.steam_url is not None
+                else (wish_match.steam_url if wish_match else prev_pur.get("steam_url"))
+            ),
+            "steam_appid": (
+                req.steam_appid
+                if req.steam_appid is not None
+                else (wish_match.steam_appid if wish_match else prev_pur.get("steam_appid"))
+            ),
+            "target_price_inr": wish_match.target_price_inr if wish_match else prev_pur.get("target_price_inr"),
+            "priority_rank": (
+                req.priority_rank
+                if req.priority_rank is not None
+                else (wish_match.priority_rank if wish_match else prev_pur.get("priority_rank"))
+            ),
+            "hltb_main_hrs": (
+                req.hltb_main_hrs
+                if req.hltb_main_hrs is not None
+                else (wish_match.hltb_main_hrs if wish_match else prev_pur.get("hltb_main_hrs"))
+            ),
+            "hltb_extra_hrs": (
+                req.hltb_extra_hrs
+                if req.hltb_extra_hrs is not None
+                else (wish_match.hltb_extra_hrs if wish_match else prev_pur.get("hltb_extra_hrs"))
+            ),
+            "developer": (
+                req.developer
+                if req.developer is not None
+                else (wish_match.developer if wish_match else prev_pur.get("developer"))
+            ),
+            "title_id": (
+                req.title_id
+                if req.title_id is not None
+                else (wish_match.title_id if wish_match else prev_pur.get("title_id"))
+            ),
+            "offline_status": (
+                req.offline_status
+                if req.offline_status is not None
+                else (wish_match.offline_status if wish_match else prev_pur.get("offline_status"))
+            ),
+            "offline_note": (
+                req.offline_note
+                if req.offline_note is not None
+                else (wish_match.offline_note if wish_match else prev_pur.get("offline_note"))
+            ),
         }
         record = _normalize_purchased_record(raw_record)
 
@@ -440,7 +522,16 @@ async def remove_purchased_item(purchased_id: str) -> Dict[str, Any]:
                 ps5_features=list(target.get("ps5_features") or []),
                 psn_in_url=target.get("psn_in_url"),
                 psn_concept_id=target.get("psn_concept_id"),
+                steam_url=target.get("steam_url"),
+                steam_appid=target.get("steam_appid"),
                 target_price_inr=target.get("target_price_inr"),
+                priority_rank=target.get("priority_rank"),
+                hltb_main_hrs=target.get("hltb_main_hrs"),
+                hltb_extra_hrs=target.get("hltb_extra_hrs"),
+                developer=target.get("developer"),
+                title_id=target.get("title_id"),
+                offline_status=target.get("offline_status"),
+                offline_note=target.get("offline_note"),
             )
             entries.append(restored)
             save_wishlist(entries)
@@ -620,13 +711,45 @@ async def get_wishlist_dashboard(platform: Optional[Platform] = Query(None)) -> 
             }
         )
 
+    _CATEGORY_ORDER = {
+        "Sony First-Party": 0,
+        "Popular Third-Party (AAA)": 1,
+        "Collections & Bundles": 2,
+        "Third-Party & Rare": 3,
+    }
+    rows.sort(
+        key=lambda r: (
+            (r["game"]["priority_rank"] if r["game"].get("priority_rank") and r["game"]["priority_rank"] > 0 else 10**6),
+            _CATEGORY_ORDER.get(r["game"].get("category"), 4),
+            -(int(r["game"]["year"]) if r["game"].get("year") else 0),
+            int(r["game"].get("relevance_tier") if r["game"].get("relevance_tier") is not None else 10),
+            str(r["game"].get("title") or "").lower(),
+        )
+    )
+
     rawg_attrib = False
     ms_path = WISHLIST_PATH.parent / "metadata_sources.json"
     if ms_path.exists():
         try:
             rawg_attrib = bool(json.loads(ms_path.read_text(encoding="utf-8")).get("rawg_attribution"))
         except Exception:
-            rawg_attrib = False
+            _CATEGORY_ORDER = {
+        "Sony First-Party": 0,
+        "Popular Third-Party (AAA)": 1,
+        "Collections & Bundles": 2,
+        "Third-Party & Rare": 3,
+    }
+    rows.sort(
+        key=lambda r: (
+            (r["game"]["priority_rank"] if r["game"].get("priority_rank") and r["game"]["priority_rank"] > 0 else 10**6),
+            _CATEGORY_ORDER.get(r["game"].get("category"), 4),
+            -(int(r["game"]["year"]) if r["game"].get("year") else 0),
+            int(r["game"].get("relevance_tier") if r["game"].get("relevance_tier") is not None else 10),
+            str(r["game"].get("title") or "").lower(),
+        )
+    )
+
+    rawg_attrib = False
 
     return {
         "fx_rates": fx_rates,
@@ -867,7 +990,16 @@ async def add_wishlist_item(req: WishlistCreateRequest) -> Dict[str, Any]:
             ps5_features=req.ps5_features,
             psn_in_url=req.psn_in_url,
             psn_concept_id=req.psn_concept_id,
+            steam_url=req.steam_url,
+            steam_appid=req.steam_appid,
             target_price_inr=req.target_price_inr,
+            priority_rank=req.priority_rank,
+            hltb_main_hrs=req.hltb_main_hrs,
+            hltb_extra_hrs=req.hltb_extra_hrs,
+            developer=req.developer,
+            title_id=req.title_id,
+            offline_status=req.offline_status,
+            offline_note=req.offline_note,
         )
         entries.append(new_entry)
         save_wishlist(entries)
@@ -955,7 +1087,16 @@ async def get_wishlist_item_details(wishlist_id: str) -> Dict[str, Any]:
             ps5_features=list(purchase_info.get("ps5_features") or []),
             psn_in_url=purchase_info.get("psn_in_url"),
             psn_concept_id=purchase_info.get("psn_concept_id"),
+            steam_url=purchase_info.get("steam_url"),
+            steam_appid=purchase_info.get("steam_appid"),
             target_price_inr=purchase_info.get("target_price_inr"),
+            priority_rank=purchase_info.get("priority_rank"),
+            hltb_main_hrs=purchase_info.get("hltb_main_hrs"),
+            hltb_extra_hrs=purchase_info.get("hltb_extra_hrs"),
+            developer=purchase_info.get("developer"),
+            title_id=purchase_info.get("title_id"),
+            offline_status=purchase_info.get("offline_status"),
+            offline_note=purchase_info.get("offline_note"),
         )
 
     if not entry:

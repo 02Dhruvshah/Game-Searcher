@@ -77,7 +77,16 @@ class WishlistEntry(BaseModel):
     ps5_features: List[str] = Field(default_factory=list)
     psn_in_url: Optional[str] = None
     psn_concept_id: Optional[str] = None
+    steam_url: Optional[str] = None
+    steam_appid: Optional[int] = None
     target_price_inr: Optional[float] = None
+    priority_rank: Optional[int] = None
+    hltb_main_hrs: Optional[float] = None
+    hltb_extra_hrs: Optional[float] = None
+    developer: Optional[str] = None
+    title_id: Optional[str] = None
+    offline_status: Optional[str] = None
+    offline_note: Optional[str] = None
 
 
 class WishlistCreateRequest(BaseModel):
@@ -100,8 +109,17 @@ class WishlistCreateRequest(BaseModel):
     ps5_features: List[str] = Field(default_factory=list)
     psn_in_url: Optional[str] = None
     psn_concept_id: Optional[str] = None
+    steam_url: Optional[str] = None
+    steam_appid: Optional[int] = None
     target_price_inr: Optional[float] = None
+    priority_rank: Optional[int] = None
     force: bool = False
+    hltb_main_hrs: Optional[float] = None
+    hltb_extra_hrs: Optional[float] = None
+    developer: Optional[str] = None
+    title_id: Optional[str] = None
+    offline_status: Optional[str] = None
+    offline_note: Optional[str] = None
 
 
 class WishlistPersonalToggleRequest(BaseModel):
@@ -130,6 +148,17 @@ class PurchaseCreateRequest(BaseModel):
     aliases: List[str] = Field(default_factory=list)
     exclude_keywords: List[str] = Field(default_factory=list)
     cover_url: Optional[str] = None
+    psn_in_url: Optional[str] = None
+    psn_concept_id: Optional[str] = None
+    steam_url: Optional[str] = None
+    steam_appid: Optional[int] = None
+    hltb_main_hrs: Optional[float] = None
+    hltb_extra_hrs: Optional[float] = None
+    developer: Optional[str] = None
+    title_id: Optional[str] = None
+    offline_status: Optional[str] = None
+    offline_note: Optional[str] = None
+    priority_rank: Optional[int] = None
     force: bool = False
 
 

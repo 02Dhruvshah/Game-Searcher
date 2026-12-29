@@ -116,25 +116,61 @@ def parse_psn_graphql_payloads(
             tied_sub = bool(price.get("isTiedToSubscription"))
             membership = str(price.get("membershipType") or "").upper()
             branding = [str(s).upper() for s in (price.get("serviceBranding") or [])]
-            disc_txt = str(price.get("discountedPrice") or price.get("displayDiscountText") or "").lower()
+            upsell_branding = [str(s).upper() for s in (price.get("upsellServiceBranding") or [])]
+            action_type = str((cta.get("action") or {}).get("type") or "").upper()
+            disc_txt = str(price.get("discountedPrice") or price.get("displayDiscountText") or "").lower().strip()
             upsell_txt = str(price.get("displayUpsellText") or "").lower()
+            qual_txt = str(price.get("qualification") or "").lower()
+
+            is_trial_or_demo = (
+                "TRIAL" in action_type
+                or "DEMO" in action_type
+                or "trial" in disc_txt
+                or "demo" in disc_txt
+            )
+            if is_trial_or_demo:
+                continue
+
             is_included_tier = (
                 tied_sub
                 or membership == "PS_PLUS"
                 or "PS_PLUS" in branding
-                or ("included" in disc_txt and "ps_plus" in str(price).lower())
+                or "PS_PLUS" in upsell_branding
+                or "PS_PLUS" in action_type
+                or "EA_PLAY" in branding
+                or "EA_PLAY" in upsell_branding
+                or "included" in disc_txt
+                or "playstation plus" in upsell_txt
+                or "subscription" in qual_txt
             )
             if is_included_tier:
-                if bool(price.get("isFree")) or "included" in disc_txt or "ps_plus" in membership.lower() or "playstation plus" in upsell_txt or "PS_PLUS" in branding:
+                if (
+                    bool(price.get("isFree"))
+                    or "included" in disc_txt
+                    or "ps_plus" in membership.lower()
+                    or "playstation plus" in upsell_txt
+                    or "PS_PLUS" in branding
+                    or "PS_PLUS" in upsell_branding
+                    or "PS_PLUS" in action_type
+                ):
                     ps_plus = True
                 base_v = _parse_rupee_number(price.get("basePriceValue") or price.get("basePrice"))
-                if base_v and best_base is None:
+                if base_v and base_v > 0 and best_base is None:
                     best_base = base_v
                 continue
 
             base_v = _parse_rupee_number(price.get("basePriceValue") or price.get("basePrice"))
             curr_v = _parse_rupee_number(price.get("discountedValue") or price.get("discountedPrice"))
-            if bool(price.get("isFree")) and disc_txt in ("free", "included"):
+            # Never emit ₹0 / Free for subscription/ambiguous CTAs; only explicit DOWNLOAD "Free" without sub markers
+            if (
+                curr_v is None
+                and bool(price.get("isFree"))
+                and disc_txt == "free"
+                and action_type == "DOWNLOAD"
+                and not upsell_txt
+                and not branding
+                and not upsell_branding
+            ):
                 curr_v = 0.0
             elif curr_v is None and base_v is not None:
                 curr_v = base_v
@@ -145,7 +181,7 @@ def parse_psn_graphql_payloads(
 
             if curr_v is not None and (best_curr is None or curr_v < best_curr):
                 best_curr = curr_v
-                best_base = base_v if base_v is not None else curr_v
+                best_base = base_v if base_v is not None else (curr_v if curr_v > 0 else None)
                 best_pct = pct
                 best_end_iso = end_iso
             elif curr_v is not None and best_curr is not None and abs(curr_v - best_curr) < 0.01:
@@ -158,15 +194,22 @@ def parse_psn_graphql_payloads(
             elif base_v is not None and best_base is None:
                 best_base = base_v
 
+    # Never emit ₹0 standalone price alongside PS Plus Included (use None so UI shows "Included with PS Plus")
+    if ps_plus and (best_curr is None or best_curr <= 0):
+        best_curr = None
+        best_pct = 0
+        if best_base is not None and best_base <= 0:
+            best_base = None
+
     if not saw_webcta and not edition_title:
         return None
     if best_curr is None and best_base is None and not ps_plus:
         return None
 
     return PsnIndiaOffer(
-        base_price_inr=best_base,
-        current_price_inr=best_curr if best_curr is not None else best_base,
-        discount_pct=best_pct,
+        base_price_inr=best_base if (best_base is not None and best_base > 0) else None,
+        current_price_inr=best_curr if best_curr is not None else (best_base if (best_base is not None and best_base > 0 and not ps_plus) else None),
+        discount_pct=best_pct if (best_curr is not None and best_curr > 0) else 0,
         discount_end_iso=best_end_iso,
         ps_plus_included=ps_plus,
         edition_title=edition_title,

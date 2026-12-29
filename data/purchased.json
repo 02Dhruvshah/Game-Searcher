@@ -13,6 +13,8 @@
     "ps5_upgrade": "none",
     "ps5_perf": "bc_60",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP0001-CUSA09303_00-GAME000000000000",
+    "hltb_main_hrs": 45.7,
+    "hltb_extra_hrs": 85.7,
     "tags": [
       "Action",
       "RPG",
@@ -38,6 +40,8 @@
     "ps5_upgrade": "none",
     "ps5_perf": "ps5_issues",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP0001-CUSA02376_00-HCR0030000000000",
+    "hltb_main_hrs": 19.0,
+    "hltb_extra_hrs": 34.0,
     "tags": [
       "Action",
       "Stealth",
@@ -62,6 +66,8 @@
     "ps5_upgrade": "none",
     "ps5_perf": "bc_30",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP0001-CUSA04893_00-ACLEGACYHD000000",
+    "hltb_main_hrs": 51.2,
+    "hltb_extra_hrs": 72.7,
     "tags": [
       "Action",
       "Adventure",
@@ -85,6 +91,8 @@
     "cover_url": "https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_198",
     "ps5_upgrade": "none",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP0177-CUSA16163_00-BAYOVANQUISH10TH",
+    "hltb_main_hrs": 9.0,
+    "hltb_extra_hrs": 15.8,
     "tags": [
       "Action",
       "Shooter"
@@ -105,6 +113,8 @@
     "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 version)",
     "ps5_perf": "bc_30",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA03173_00-BLOODBORNE0000EU",
+    "hltb_main_hrs": 28.9,
+    "hltb_extra_hrs": 44.7,
     "tags": [
       "RPG",
       "Action",
@@ -129,6 +139,8 @@
     "ps5_upgrade_note": "Free PS5 next-gen digital upgrade via disc",
     "ps5_perf": "bc_60",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP4497-CUSA16579_00-0000000000000001",
+    "hltb_main_hrs": 26.1,
+    "hltb_extra_hrs": 63.3,
     "ps5_upgrade_price_inr": 0,
     "tags": [
       "RPG",
@@ -163,6 +175,8 @@
     "ps5_perf": "bc_30",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA09417_00-DETROIT000000001",
     "year": 2018,
+    "hltb_main_hrs": 12.1,
+    "hltb_extra_hrs": 15.8,
     "relevance_tier": 1,
     "in_personal_wishlist": true,
     "tags": [
@@ -194,6 +208,8 @@
     "ps5_upgrade": "none",
     "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
     "ps5_perf": "bc_30",
+    "hltb_main_hrs": 19.7,
+    "hltb_extra_hrs": 29.6,
     "tags": [
       "Racing"
     ],
@@ -216,6 +232,8 @@
     "ps5_upgrade_note": "Free PS5 next-gen update via disc",
     "ps5_perf": "ps5_issues",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP1003-PPSA09017_00-FALLOUT4FULLGAME",
+    "hltb_main_hrs": 27.8,
+    "hltb_extra_hrs": 83.4,
     "ps5_upgrade_price_inr": 0,
     "tags": [
       "RPG",
@@ -241,6 +259,8 @@
     "cover_url": "https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_62",
     "ps5_upgrade": "none",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP0001-CUSA00462_00-FC4GAMEPS4000001",
+    "hltb_main_hrs": 17.8,
+    "hltb_extra_hrs": 31.3,
     "tags": [
       "FPS",
       "Shooter",
@@ -263,6 +283,8 @@
     "ps5_upgrade": "none",
     "ps5_perf": "ps5_issues",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP0001-CUSA05847_00-FARCRY5GAME00000",
+    "hltb_main_hrs": 18.5,
+    "hltb_extra_hrs": 31.0,
     "tags": [
       "FPS",
       "Shooter",
@@ -290,6 +312,8 @@
     "ps5_upgrade": "free",
     "ps5_upgrade_note": "Free PS5 digital upgrade via disc",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP0001-PPSA01870_00-FC6EDGOTY0000000",
+    "hltb_main_hrs": 25.2,
+    "hltb_extra_hrs": 42.0,
     "ps5_upgrade_price_inr": 0,
     "tags": [
       "FPS",
@@ -313,6 +337,8 @@
     "ps5_upgrade": "none",
     "ps5_perf": "bc_30",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP0700-CUSA03415_00-GETEVENGAME00001",
+    "hltb_main_hrs": 7.3,
+    "hltb_extra_hrs": 10.6,
     "tags": [
       "Horror",
       "FPS",
@@ -341,6 +367,8 @@
     "ps5_perf": "bc_60",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA01715_00-0000GODOFWAR3PS4",
     "year": 2015,
+    "hltb_main_hrs": 10.0,
+    "hltb_extra_hrs": 11.1,
     "relevance_tier": 1,
     "in_personal_wishlist": true,
     "tags": [
@@ -377,6 +405,8 @@
     "ps5_perf": "bc_30",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP1004-PPSA01721_00-GTAVCROSSGENBUND",
     "year": 2014,
+    "hltb_main_hrs": 32.0,
+    "hltb_extra_hrs": 51.3,
     "relevance_tier": 1,
     "in_personal_wishlist": true,
     "tags": [
@@ -418,6 +448,8 @@
     "ps5_upgrade_note": "60 FPS PS5 BC on PS4 disc (no native PS5 SKU)",
     "ps5_perf": "bc_60",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA00004_00-SECONDSONSHIP000",
+    "hltb_main_hrs": 10.3,
+    "hltb_extra_hrs": 15.1,
     "tags": [
       "Action",
       "Open World"
@@ -442,6 +474,8 @@
     "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
     "ps5_perf": "ps5_issues",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA00006_00-KNACK00000000000",
+    "hltb_main_hrs": 10.4,
+    "hltb_extra_hrs": 12.3,
     "tags": [
       "Action",
       "Platformer",
@@ -467,6 +501,8 @@
     "ps5_upgrade_note": "Paid PS5 Remastered upgrade on PlayStation Store",
     "ps5_perf": "bc_30",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA11993_00-000000000MSMGOTY",
+    "hltb_main_hrs": 17.0,
+    "hltb_extra_hrs": 25.6,
     "tags": [
       "Action",
       "Adventure",
@@ -488,6 +524,8 @@
     "ps5_upgrade": "none",
     "ps5_perf": "bc_60",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA01073_00-RCPS400000000000",
+    "hltb_main_hrs": 12.0,
+    "hltb_extra_hrs": 15.4,
     "tags": [
       "Platformer",
       "Shooter",
@@ -513,6 +551,8 @@
     "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
     "ps5_perf": "bc_30",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP1004-CUSA08519_00-REDEMPTIONFULL02",
+    "hltb_main_hrs": 50.8,
+    "hltb_extra_hrs": 84.6,
     "tags": [
       "Open World",
       "Action",
@@ -538,6 +578,8 @@
     "ps5_upgrade": "free",
     "ps5_upgrade_note": "Free PS5 next-gen upgrade via disc",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP0102-PPSA04401_00-BH70000000000001",
+    "hltb_main_hrs": 9.2,
+    "hltb_extra_hrs": 12.1,
     "ps5_upgrade_price_inr": 0,
     "tags": [
       "Horror",
@@ -561,6 +603,8 @@
     "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
     "ps5_perf": "ps5_issues",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA08809_00-SOTC0000000000EU",
+    "hltb_main_hrs": 7.2,
+    "hltb_extra_hrs": 9.8,
     "tags": [
       "Action",
       "Adventure"
@@ -588,6 +632,8 @@
     "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
     "ps5_perf": "bc_60",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA03745_00-LASTGUARDIANEU00",
+    "hltb_main_hrs": 11.9,
+    "hltb_extra_hrs": 13.2,
     "tags": [
       "Adventure",
       "Story",
@@ -619,6 +665,8 @@
     "ps5_perf": "bc_60",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA10249_00-THELASTOFUSPART2",
     "year": 2020,
+    "hltb_main_hrs": 24.1,
+    "hltb_extra_hrs": 29.5,
     "ps5_upgrade_price_inr": 500,
     "relevance_tier": 1,
     "in_personal_wishlist": true,
@@ -658,6 +706,8 @@
     "ps5_upgrade_note": "PS4 backwards compatible only (no native PS5 SKU)",
     "ps5_perf": "bc_30",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP9000-CUSA00076_00-TO1886GAME000000",
+    "hltb_main_hrs": 7.2,
+    "hltb_extra_hrs": 8.4,
     "tags": [
       "Shooter",
       "Action",
@@ -680,6 +730,8 @@
     "cover_url": "https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_150",
     "ps5_perf": "bc_60",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP4829-CUSA13689_00-THEOUTERWORLDS01",
+    "hltb_main_hrs": 13.3,
+    "hltb_extra_hrs": 26.7,
     "tags": [
       "RPG",
       "FPS",
@@ -704,6 +756,8 @@
     "ps5_upgrade_note": "Free PS5 Complete Edition next-gen update via disc",
     "ps5_perf": "bc_30",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP4497-PPSA04021_00-0000000000GOTY11",
+    "hltb_main_hrs": 51.7,
+    "hltb_extra_hrs": 103.8,
     "ps5_upgrade_price_inr": 0,
     "tags": [
       "RPG",
@@ -729,6 +783,8 @@
     "cover_url": "https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_165",
     "ps5_upgrade": "none",
     "ps5_perf": "bc_60",
+    "hltb_main_hrs": 27.4,
+    "hltb_extra_hrs": 33.1,
     "tags": [
       "Action",
       "Adventure",
@@ -753,6 +809,8 @@
     "ps5_upgrade": "free",
     "ps5_upgrade_note": "Free PS5 digital upgrade via disc",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP0001-PPSA01488_00-WDLDLX0000000000",
+    "hltb_main_hrs": 18.2,
+    "hltb_extra_hrs": 33.1,
     "ps5_upgrade_price_inr": 0,
     "tags": [
       "Open World",
@@ -777,6 +835,8 @@
     "ps5_perf": "native_ps5",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP0001-PPSA28183_00-GAME000000000000",
     "year": 2026,
+    "hltb_main_hrs": 24.4,
+    "hltb_extra_hrs": 42.8,
     "relevance_tier": 4,
     "in_personal_wishlist": true,
     "tags": [
@@ -807,6 +867,8 @@
     "notes": "",
     "cover_url": "https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_4156",
     "ps5_perf": "native_ps5",
+    "hltb_main_hrs": 23.4,
+    "hltb_extra_hrs": 44.0,
     "tags": [
       "FPS",
       "Action",
@@ -827,6 +889,8 @@
     "cover_url": "https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_1584",
     "ps5_perf": "native_ps5",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP0177-PPSA02740_00-JUDGMENTRYUGAENG",
+    "hltb_main_hrs": 27.6,
+    "hltb_extra_hrs": 46.3,
     "tags": [
       "Action",
       "Adventure",
@@ -847,6 +911,8 @@
     "cover_url": "https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_3500",
     "ps5_perf": "native_ps5",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP0006-PPSA07784_00-APPLEJACKGAME000",
+    "hltb_main_hrs": 20.6,
+    "hltb_extra_hrs": 34.0,
     "tags": [
       "Action",
       "Adventure"
@@ -865,6 +931,8 @@
     "cover_url": "https://relay-bl-in-records.sgp1.cdn.digitaloceanspaces.com/GameNation/EA_3497",
     "ps5_perf": "native_ps5",
     "psn_in_url": "https://store.playstation.com/en-in/product/EP5262-PPSA03352_00-9436657797426872",
+    "hltb_main_hrs": 10.1,
+    "hltb_extra_hrs": 12.2,
     "tags": [
       "Horror",
       "Action",

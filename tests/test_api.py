@@ -73,7 +73,13 @@ def test_wishlist_cleanup_lost_soul_aside_and_api_routes():
     assert 'id="gh-actions-fallback-link"' in r_home.text
     assert "Refresh Now" in r_home.text
     assert "Last refreshed at:" in r_home.text
-    assert "View / Edit List" in r_home.text
+    assert "Manage List" in r_home.text
+    assert "Best Price in India" in r_home.text
+    assert 'id="digest-strip"' not in r_home.text
+    assert 'id="near-atl-btn"' not in r_home.text
+    assert 'id="mumbai-only-btn"' not in r_home.text
+    assert 'id="personal-wishlist-btn"' not in r_home.text
+    assert "⏻" not in r_home.text
     assert "Quit App" in r_home.text
     assert "PS4 Games" in r_home.text
     assert "PS5 Games" in r_home.text
@@ -149,7 +155,28 @@ def test_base_scraper_handles_bot_blocks_outliers_and_availability_first():
     asyncio.run(run())
 
 
-def test_add_and_delete_wishlist_roundtrip():
+def _isolate_api_storage(tmp_path, monkeypatch):
+    import shutil
+    import backend.export_snapshot as bes
+    import backend.main as bmain
+    from backend.config import PURCHASED_PATH, WISHLIST_PATH
+    from backend.db import PriceDatabase
+
+    wl_copy = tmp_path / "wishlist.json"
+    pur_copy = tmp_path / "purchased.json"
+    shutil.copy2(WISHLIST_PATH, wl_copy)
+    shutil.copy2(PURCHASED_PATH, pur_copy)
+    temp_db = PriceDatabase(db_path=tmp_path / "test_api_prices.db")
+
+    monkeypatch.setattr(bmain, "WISHLIST_PATH", wl_copy)
+    monkeypatch.setattr(bmain, "PURCHASED_PATH", pur_copy)
+    monkeypatch.setattr(bes, "PURCHASED_PATH", pur_copy)
+    monkeypatch.setattr(bmain, "db", temp_db)
+    return wl_copy, pur_copy
+
+
+def test_add_and_delete_wishlist_roundtrip(tmp_path, monkeypatch):
+    _isolate_api_storage(tmp_path, monkeypatch)
     client = TestClient(app)
     r_add = client.post(
         "/api/wishlist",
@@ -290,9 +317,11 @@ def test_api_input_validation_and_error_codes(monkeypatch):
     assert r_shut.json()["shutting_down"] is True
 
 
-def test_duplicate_normalization_guard_and_repo_merge_safeguards():
+def test_duplicate_normalization_guard_and_repo_merge_safeguards(tmp_path, monkeypatch):
     from pathlib import Path
     from backend.matcher import normalize_title_for_dedupe
+
+    _isolate_api_storage(tmp_path, monkeypatch)
 
     # Roman numerals and edition suffixes collapse consistently
     assert normalize_title_for_dedupe("God of War III Remastered") == normalize_title_for_dedupe("God of War 3")
@@ -378,4 +407,74 @@ def test_duplicate_normalization_guard_and_repo_merge_safeguards():
         assert r_set.json()["entry"]["target_price_inr"] == 1150.0
     finally:
         client.patch("/api/wishlist/days-gone-ps4/target", json={"target_price_inr": orig_target})
+
+
+def test_ps5_catalog_additions_priority_ranks_and_default_sort():
+    entries = load_wishlist()
+    by_id = {e.id: e for e in entries}
+
+    # Forbidden titles must remain absent
+    low_titles = [e.title.lower() for e in entries]
+    for bad in ("grand theft auto vi", "phantom blade zero", "final fantasy vii revelation"):
+        assert all(bad not in t for t in low_titles), f"Unexpected forbidden title {bad}"
+
+    # 11 physical PS5 additions must exist with cover_url & native_ps5
+    expected_ps5 = (
+        "crimson-desert-ps5",
+        "final-fantasy-xvi-ps5",
+        "resident-evil-requiem-ps5",
+        "pragmata-ps5",
+        "onimusha-way-of-the-sword-ps5",
+        "silent-hill-2-ps5",
+        "silent-hill-f-ps5",
+        "silent-hill-townfall-ps5",
+        "the-blood-of-dawnwalker-ps5",
+        "007-first-light-ps5",
+        "black-myth-wukong-ps5",
+    )
+    for wid in expected_ps5:
+        assert wid in by_id, f"Missing {wid}"
+        item = by_id[wid]
+        assert item.platform == "PS5"
+        assert item.category == "Popular Third-Party (AAA)"
+        assert item.ps5_perf == "native_ps5"
+        assert item.cover_url and item.cover_url.startswith("http")
+        assert item.year and item.year >= 2023
+
+    assert "day 1 patch" in by_id["007-first-light-ps5"].ps5_upgrade_note.lower()
+    assert "silent hill f" in by_id["silent-hill-2-ps5"].exclude_keywords
+    assert "townfall" in by_id["silent-hill-f-ps5"].exclude_keywords
+    assert "silent hill 2" in by_id["silent-hill-townfall-ps5"].exclude_keywords
+
+    # Exact pinned priorities
+    assert by_id["hitman-3-ps4"].priority_rank == 1
+    assert "World of Assassination" in by_id["hitman-3-ps4"].ps5_upgrade_note
+    assert by_id["crimson-desert-ps5"].priority_rank == 2
+    assert by_id["resident-evil-village-ps4"].priority_rank == 3
+    assert by_id["marvels-spider-man-2-ps5"].priority_rank == 4
+    assert by_id["batman-arkham-knight-ps4"].priority_rank is None
+    assert by_id["days-gone-ps4"].priority_rank is None
+
+    # Server default /api/wishlist sort: Pinned 1..4 -> Category -> Year desc
+    client = TestClient(app)
+    items = client.get("/api/wishlist").json()["items"]
+    assert [it["game"]["id"] for it in items[:4]] == [
+        "hitman-3-ps4",
+        "crimson-desert-ps5",
+        "resident-evil-village-ps4",
+        "marvels-spider-man-2-ps5",
+    ]
+    cat_rank = {
+        "Sony First-Party": 0,
+        "Popular Third-Party (AAA)": 1,
+        "Collections & Bundles": 2,
+        "Third-Party & Rare": 3,
+    }
+    rest = [it["game"] for it in items[4:]]
+    cat_ranks = [cat_rank.get(g["category"], 4) for g in rest]
+    assert cat_ranks == sorted(cat_ranks)
+    for cat_name in cat_rank:
+        yrs = [int(g["year"] or 0) for g in rest if g["category"] == cat_name]
+        assert yrs == sorted(yrs, reverse=True), f"Years not newest-first inside {cat_name}"
+
 

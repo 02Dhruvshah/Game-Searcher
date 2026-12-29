@@ -766,4 +766,137 @@ def test_history_json_dedupes_12h_buckets_caps_180_and_excludes_poisoned_rows(tm
     assert series[-1] == ["2026-12-29T00:00Z", 825.0, 790.0, 749.0]
 
 
+def test_only_stores_scrapes_subset_and_preserves_untargeted_stores(tmp_path: Path):
+    wl_path = tmp_path / "wishlist.json"
+    wl_path.write_text(
+        json.dumps(
+            [
+                {
+                    "id": "game-0-ps4",
+                    "title": "Game 0",
+                    "platform": "PS4",
+                    "category": "Sony First-Party",
+                    "hltb_main_hrs": 12.5,
+                    "developer": "Test Studio",
+                    "steam_url": "https://store.steampowered.com/app/12345/",
+                    "steam_appid": 12345,
+                    "offline_status": "playable",
+                    "critic_score": 88,
+                }
+            ]
+        ),
+        encoding="utf-8",
+    )
+    pur_path = tmp_path / "purchased.json"
+    pur_path.write_text("[]", encoding="utf-8")
+    out_path = tmp_path / "public" / "prices.json"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    # Prior snapshot has both untargeted cex_in (fresh) & cex_uk (stale) AND old gamenation
+    out_path.write_text(
+        json.dumps(
+            {
+                "games": [
+                    {
+                        "id": "game-0-ps4",
+                        "title": "Game 0",
+                        "offers": [
+                            {
+                                "title": "Game 0 PS4",
+                                "platform": "PS4",
+                                "condition": "used",
+                                "region": "IN",
+                                "store": "CeX India",
+                                "store_id": "cex_in",
+                                "price_local": 1200.0,
+                                "currency": "INR",
+                                "price_inr": 1200.0,
+                                "in_stock": True,
+                                "stock_detail": "In Stock Online",
+                                "url": "https://in.webuy.com/keep-me",
+                            },
+                            {
+                                "title": "Game 0 PS4",
+                                "platform": "PS4",
+                                "condition": "used",
+                                "region": "UK",
+                                "store": "CeX UK",
+                                "store_id": "cex_uk",
+                                "price_local": 10.0,
+                                "currency": "GBP",
+                                "price_inr": 1180.0,
+                                "in_stock": True,
+                                "stock_detail": "In Stock Online",
+                                "url": "https://uk.webuy.com/keep-stale",
+                                "stale": True,
+                            },
+                            {
+                                "title": "Game 0 Old GN",
+                                "platform": "PS4",
+                                "condition": "used",
+                                "region": "IN",
+                                "store": "GameNation",
+                                "store_id": "gamenation",
+                                "price_local": 1499.0,
+                                "currency": "INR",
+                                "price_inr": 1499.0,
+                                "in_stock": True,
+                                "stock_detail": "In Stock",
+                                "url": "https://gamenation.in/old-gn",
+                            },
+                        ],
+                        "digital_psn_in": {
+                            "base_price_inr": 2499.0,
+                            "current_price_inr": 999.0,
+                            "discount_pct": 60,
+                            "ps_plus_included": False,
+                            "edition_title": "Game 0",
+                            "url": "https://store.playstation.com/en-in/product/TEST",
+                            "fetched_at": "2026-12-28T00:00:00+00:00",
+                            "stale": False,
+                        },
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    good = _DummyGoodScraper()
+    snap = asyncio.run(
+        build_and_write_snapshot(
+            wishlist_path=wl_path,
+            db_path=tmp_path / "prices.db",
+            purchased_path=pur_path,
+            output_path=out_path,
+            only_stores=["gamenation"],
+            scrapers_override=[good],
+            enable_psn_india=True,
+        )
+    )
+    g0 = snap["games"][0]
+    by_sid = {}
+    for o in g0["offers"]:
+        by_sid.setdefault(o["store_id"], []).append(o)
+
+    # Fresh gamenation replaced old 1499 offer cleanly with 799
+    assert [o["price_inr"] for o in by_sid["gamenation"]] == [799.0, 499.0]
+    assert all(not o.get("stale") for o in by_sid["gamenation"])
+    # Untargeted cex_in and cex_uk preserved verbatim (including stale flag on cex_uk, NOT falsely stale on cex_in)
+    assert by_sid["cex_in"][0]["url"] == "https://in.webuy.com/keep-me"
+    assert not by_sid["cex_in"][0].get("stale")
+    assert by_sid["cex_uk"][0]["stale"] is True
+    # Existing PSN offer preserved untagged as stale because only_stores skips PSN scrape safely
+    assert g0["digital_psn_in"]["current_price_inr"] == 999.0
+    assert not g0["digital_psn_in"].get("stale")
+    # Additive Wave 2 fields emitted only when populated (critic_score permanently ignored)
+    assert g0["hltb_main_hrs"] == 12.5
+    assert g0["developer"] == "Test Studio"
+    assert g0["steam_url"] == "https://store.steampowered.com/app/12345/"
+    assert g0["steam_appid"] == 12345
+    assert g0["offline_status"] == "playable"
+    assert "critic_score" not in g0
+    assert "title_id" not in g0
+
+
+
 

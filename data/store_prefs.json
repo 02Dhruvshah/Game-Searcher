@@ -80,8 +80,8 @@
         "used",
         "new"
       ],
-      "enabled_in_scrape": true,
-      "enabled_in_ui": true
+      "enabled_in_scrape": false,
+      "enabled_in_ui": false
     },
     {
       "store_id": "amazon_in",
@@ -114,7 +114,7 @@
         "new"
       ],
       "enabled_in_scrape": false,
-      "enabled_in_ui": true
+      "enabled_in_ui": false
     },
     {
       "store_id": "cex_uk",

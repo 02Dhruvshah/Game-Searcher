@@ -126,7 +126,7 @@ const BUNDLE_COMPARISON_GROUPS = [
 const state = {
   staticMode: false,
   snapshotUpdatedAt: null,
-  fxRates: { INR: 1, GBP: 108.5, EUR: 92.5, SGD: 63.5 },
+  fxRates: { INR: 1, GBP: 119.52, SGD: 72.0, EUR: 99.87 },
   storePrefs: [],
   baseWishlistRows: [],
   rawSnapshotGames: [],
@@ -230,8 +230,17 @@ function sanitizePurchasedList(items) {
         ...(p.ps5_upgrade_note ? { ps5_upgrade_note: String(p.ps5_upgrade_note) } : {}),
         ...(p.ps5_perf ? { ps5_perf: String(p.ps5_perf) } : {}),
         ...(Array.isArray(p.ps5_features) && p.ps5_features.length ? { ps5_features: p.ps5_features } : {}),
+        ...(p.priority_rank != null ? { priority_rank: Number(p.priority_rank) } : {}),
         ...(p.psn_in_url ? { psn_in_url: String(p.psn_in_url) } : {}),
         ...(p.psn_concept_id ? { psn_concept_id: String(p.psn_concept_id) } : {}),
+        ...(p.steam_url ? { steam_url: String(p.steam_url) } : {}),
+        ...(p.steam_appid != null ? { steam_appid: Number(p.steam_appid) } : {}),
+        ...(p.hltb_main_hrs != null ? { hltb_main_hrs: Number(p.hltb_main_hrs) } : {}),
+        ...(p.hltb_extra_hrs != null ? { hltb_extra_hrs: Number(p.hltb_extra_hrs) } : {}),
+        ...(p.developer ? { developer: String(p.developer) } : {}),
+        ...(p.title_id ? { title_id: String(p.title_id) } : {}),
+        ...(p.offline_status ? { offline_status: String(p.offline_status) } : {}),
+        ...(p.offline_note ? { offline_note: String(p.offline_note) } : {}),
         ...(p.digital_psn_in ? { digital_psn_in: p.digital_psn_in } : {}),
         ...(Array.isArray(p.offers) && p.offers.length ? { offers: p.offers } : {}),
       };
@@ -243,7 +252,7 @@ function sanitizeUserConfig(raw) {
   if (!raw || typeof raw !== "object") return base;
   const defaultPreset = PRESET_FILTERS.includes(raw.defaultPreset) ? raw.defaultPreset : "all";
   const activePreset = PRESET_FILTERS.includes(raw.activePreset) ? raw.activePreset : defaultPreset;
-  const sortBy = ["relevance", "price_asc", "price_desc", "alpha"].includes(raw.sortBy)
+  const sortBy = ["relevance", "price_asc", "price_desc", "discount_desc", "alpha"].includes(raw.sortBy)
     ? raw.sortBy
     : "relevance";
   const preferredTags = Array.isArray(raw.preferredTags)
@@ -420,11 +429,6 @@ function renderProfileHeaderChip() {
       chip.textContent = cfg.activePreset;
     }
   }
-  const pwCountEl = document.getElementById("personal-wishlist-count");
-  if (pwCountEl) {
-    const pwCount = state.allUnownedWishlistRows.filter((r) => isGameInPersonalWishlist(r.game)).length;
-    pwCountEl.textContent = String(pwCount);
-  }
 }
 
 function syncSortToolbarForTab() {
@@ -452,13 +456,14 @@ function syncSortToolbarForTab() {
       { value: "relevance", label: "Sort: Relevance" },
       { value: "price_asc", label: "Price: Low to High" },
       { value: "price_desc", label: "Price: High to Low" },
+      { value: "discount_desc", label: "Discount: High to Low" },
       { value: "alpha", label: "Alphabetical (A–Z)" },
     ];
     sortSel.innerHTML = opts
       .map((o) => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`)
       .join("");
     sortSel.setAttribute("aria-label", "Sort games");
-    const cur = ["relevance", "price_asc", "price_desc", "alpha"].includes(cfg.sortBy)
+    const cur = ["relevance", "price_asc", "price_desc", "discount_desc", "alpha"].includes(cfg.sortBy)
       ? cfg.sortBy
       : "relevance";
     sortSel.value = cur;
@@ -490,6 +495,8 @@ function renderPresetPillsBar() {
   syncSortToolbarForTab();
 }
 
+const DEFUNCT_STORE_IDS = new Set(["gex", "mx2games"]);
+
 const FALLBACK_STORE_PREFS = [
   { store_id: "cex_in", name: "CeX India", region: "IN", currency: "INR", enabled_in_scrape: true, enabled_in_ui: true },
   { store_id: "gameloot", name: "GameLoot", region: "IN", currency: "INR", enabled_in_scrape: true, enabled_in_ui: true },
@@ -497,10 +504,10 @@ const FALLBACK_STORE_PREFS = [
   { store_id: "dacby", name: "Dacby", region: "IN", currency: "INR", enabled_in_scrape: true, enabled_in_ui: true },
   { store_id: "hgworld", name: "HGWorld", region: "IN", currency: "INR", enabled_in_scrape: true, enabled_in_ui: true },
   { store_id: "consolegarage", name: "Console Garage", region: "IN", currency: "INR", enabled_in_scrape: true, enabled_in_ui: true },
-  { store_id: "gex", name: "GEX", region: "IN", currency: "INR", enabled_in_scrape: true, enabled_in_ui: true },
+  { store_id: "gex", name: "GEX", region: "IN", currency: "INR", enabled_in_scrape: false, enabled_in_ui: false },
   { store_id: "amazon_in", name: "Amazon.in", region: "IN", currency: "INR", enabled_in_scrape: false, enabled_in_ui: true },
   { store_id: "flipkart", name: "Flipkart", region: "IN", currency: "INR", enabled_in_scrape: false, enabled_in_ui: true },
-  { store_id: "mx2games", name: "Mx2Games", region: "IN", currency: "INR", enabled_in_scrape: false, enabled_in_ui: true },
+  { store_id: "mx2games", name: "Mx2Games", region: "IN", currency: "INR", enabled_in_scrape: false, enabled_in_ui: false },
   { store_id: "cex_uk", name: "CeX UK", region: "UK", currency: "GBP", enabled_in_scrape: true, enabled_in_ui: true },
   { store_id: "rarewaves_uk", name: "Rarewaves", region: "UK", currency: "GBP", enabled_in_scrape: true, enabled_in_ui: true },
   { store_id: "thegamecollection_uk", name: "The Game Collection", region: "UK", currency: "GBP", enabled_in_scrape: true, enabled_in_ui: true },
@@ -516,13 +523,18 @@ function getEffectiveStorePrefs() {
   const list = Array.isArray(state.storePrefs) && state.storePrefs.length ? state.storePrefs : FALLBACK_STORE_PREFS;
   const cfg = state.userConfig || loadUserConfig();
   const overrides = cfg.enabledStoreOverrides;
-  return list.map((s) => ({
-    ...s,
-    enabled_in_ui:
-      overrides && Object.hasOwn(overrides, s.store_id)
+  return list.map((s) => {
+    const isDefunct = DEFUNCT_STORE_IDS.has(s.store_id);
+    return {
+      ...s,
+      enabled_in_ui: isDefunct
+        ? false
+        : overrides && Object.hasOwn(overrides, s.store_id)
         ? Boolean(overrides[s.store_id])
         : s.enabled_in_ui !== false,
-  }));
+      enabled_in_scrape: isDefunct ? false : s.enabled_in_scrape !== false,
+    };
+  });
 }
 
 function getEnabledStoreSet() {
@@ -1342,7 +1354,16 @@ function applyStaticSnapshotPayload(snapshot) {
         ps5_features: Array.isArray(g.ps5_features) ? g.ps5_features : [],
         psn_in_url: g.psn_in_url || "",
         psn_concept_id: g.psn_concept_id || "",
+        steam_url: g.steam_url || "",
+        steam_appid: g.steam_appid != null ? Number(g.steam_appid) : null,
         target_price_inr: g.target_price_inr != null ? Number(g.target_price_inr) : null,
+        priority_rank: g.priority_rank != null ? Number(g.priority_rank) : null,
+        hltb_main_hrs: g.hltb_main_hrs != null ? Number(g.hltb_main_hrs) : null,
+        hltb_extra_hrs: g.hltb_extra_hrs != null ? Number(g.hltb_extra_hrs) : null,
+        developer: g.developer || "",
+        title_id: g.title_id || "",
+        offline_status: g.offline_status || "",
+        offline_note: g.offline_note || "",
       },
       best_india: bestInAny,
       best_in_used: bestInUsed,
@@ -1599,7 +1620,6 @@ function recomputeAndRenderViews() {
   renderPresetPillsBar();
   renderTagFilterControls();
   renderAllTables();
-  renderDigestStrip();
   state.insightsDirty = true;
   document.getElementById("badge-insights").textContent = String(state.insights.length);
   if (state.activeTab === "insights") {
@@ -1636,12 +1656,15 @@ async function loadHealth() {
 }
 
 function renderFxBadge() {
-  const gbp = Number(state.fxRates.GBP || 108.5).toFixed(2);
-  const eur = Number(state.fxRates.EUR || 92.5).toFixed(2);
-  const sgd = Number(state.fxRates.SGD || 63.5).toFixed(2);
-  const text = `FX: £1 = ₹${gbp} · €1 = ₹${eur} · S$1 = ₹${sgd}`;
+  const gbp = Number(state.fxRates.GBP || 119.52).toFixed(2);
+  const sgd = Number(state.fxRates.SGD || 72.0).toFixed(2);
+  const eur = Number(state.fxRates.EUR || 99.87).toFixed(2);
+  const text = `£1 ≈ ₹${gbp} · S$1 ≈ ₹${sgd} · €1 ≈ ₹${eur}`;
   const badge = document.getElementById("fx-badge");
-  if (badge) badge.textContent = text;
+  if (badge) {
+    badge.textContent = text;
+    badge.title = "Currency conversion rates applied across UK, Singapore & Ireland prices";
+  }
   const profileBadge = document.getElementById("profile-fx-badge");
   if (profileBadge) profileBadge.textContent = text;
 }
@@ -1870,10 +1893,6 @@ function isNearAtlRow(row) {
 
 function filterRow(row) {
   const idx = state.searchIndexById.get(row?.game?.id);
-  if (state.nearAtlOnly && !(idx ? idx.isNearAtl : isNearAtlRow(row))) return false;
-  if (state.mumbaiOnly && !(idx ? idx.mumbaiBranches.length > 0 : getRowMumbaiBranches(row).length > 0)) {
-    return false;
-  }
   if (state.quickFilterQuery && !(idx ? idx.searchHay.includes(state.quickFilterQuery) : row.game.title.toLowerCase().includes(state.quickFilterQuery))) {
     return false;
   }
@@ -1886,6 +1905,25 @@ function rowBestPriceInr(row) {
   if (row.best_overall_any) return Number(row.best_overall_any.price_inr);
   if (row.best_overall_used) return Number(row.best_overall_used.price_inr);
   return Infinity;
+}
+
+const CATEGORY_SORT_ORDER = {
+  "Sony First-Party": 0,
+  "Popular Third-Party (AAA)": 1,
+  "Collections & Bundles": 2,
+  "Third-Party & Rare": 3,
+};
+
+function rowDiscountScorePct(row) {
+  let best = Number(row?.digital_psn_in?.discount_pct || 0);
+  if (!Number.isFinite(best)) best = 0;
+  const psnBase = Number(row?.digital_psn_in?.base_price_inr || 0);
+  const inBest = row?.best_india || row?.best_in_used;
+  if (psnBase > 0 && inBest && Number(inBest.price_inr) > 0 && Number(inBest.price_inr) < psnBase) {
+    const discVsMsrp = ((psnBase - Number(inBest.price_inr)) / psnBase) * 100;
+    if (discVsMsrp > best) best = discVsMsrp;
+  }
+  return best;
 }
 
 function sortWishlistRows(rows) {
@@ -1914,12 +1952,33 @@ function sortWishlistRows(rows) {
       return collator.compare(a.game.title, b.game.title);
     }
 
-    // Default: "relevance" -> popular AAA titles first, niche tier 30 titles lower
+    if (mode === "discount_desc") {
+      const ad = rowDiscountScorePct(a);
+      const bd = rowDiscountScorePct(b);
+      if (ad !== bd) return bd - ad;
+      if (aHas !== bHas) return aHas - bHas;
+      if (ap !== bp) return ap - bp;
+      return collator.compare(a.game.title, b.game.title);
+    }
+
+    // Default ("relevance"): Pinned Priority -> Category -> Year (newest first) -> relevance_tier -> A-Z
+    const aPrio =
+      a.game.priority_rank != null && Number(a.game.priority_rank) > 0 ? Number(a.game.priority_rank) : Infinity;
+    const bPrio =
+      b.game.priority_rank != null && Number(b.game.priority_rank) > 0 ? Number(b.game.priority_rank) : Infinity;
+    if (aPrio !== bPrio) return aPrio - bPrio;
+
+    const aCat = Object.hasOwn(CATEGORY_SORT_ORDER, a.game.category) ? CATEGORY_SORT_ORDER[a.game.category] : 4;
+    const bCat = Object.hasOwn(CATEGORY_SORT_ORDER, b.game.category) ? CATEGORY_SORT_ORDER[b.game.category] : 4;
+    if (aCat !== bCat) return aCat - bCat;
+
+    const aYear = Number.isFinite(Number(a.game.year)) ? Number(a.game.year) : 0;
+    const bYear = Number.isFinite(Number(b.game.year)) ? Number(b.game.year) : 0;
+    if (aYear !== bYear) return bYear - aYear;
+
     const aTier = Number.isFinite(Number(a.game.relevance_tier)) ? Number(a.game.relevance_tier) : 10;
     const bTier = Number.isFinite(Number(b.game.relevance_tier)) ? Number(b.game.relevance_tier) : 10;
     if (aTier !== bTier) return aTier - bTier;
-    if (aHas !== bHas) return aHas - bHas;
-    if (ap !== bp) return ap - bp;
     return collator.compare(a.game.title, b.game.title);
   });
 }
@@ -1999,24 +2058,31 @@ function buildPerfBadgeHtml(g) {
 
 function buildPsnInlineHtml(row) {
   const psn = row && row.digital_psn_in;
-  if (!psn || (psn.current_price_inr == null && !psn.ps_plus_included)) return "";
+  if (!psn) return "";
   const g = row.game || {};
-  const currVal = psn.current_price_inr != null ? Number(psn.current_price_inr) : null;
-  const baseVal = psn.base_price_inr != null ? Number(psn.base_price_inr) : null;
+  const rawCurr = psn.current_price_inr != null ? Number(psn.current_price_inr) : null;
+  const currVal = rawCurr != null && Number.isFinite(rawCurr) && rawCurr > 0 ? rawCurr : null;
+  const rawBase = psn.base_price_inr != null ? Number(psn.base_price_inr) : null;
+  const baseVal = rawBase != null && Number.isFinite(rawBase) && rawBase > 0 ? rawBase : null;
+  if (currVal == null && !psn.ps_plus_included) return "";
   const hasSale = baseVal != null && currVal != null && baseVal > currVal;
   const mrpHtml = hasSale
     ? `<del class="psn-mrp"><span class="visually-hidden">MRP </span>${escapeHtml(formatInr(baseVal))}</del>`
     : "";
   const currHtml =
     currVal != null
-      ? `<span class="psn-curr">${currVal === 0 ? "Free" : escapeHtml(formatInr(currVal))}</span>`
+      ? `<span class="psn-curr">${escapeHtml(formatInr(currVal))}</span>`
+      : psn.ps_plus_included
+      ? `<span class="psn-curr muted">Included with PS Plus</span>`
       : "";
   const discHtml =
-    Number(psn.discount_pct) > 0 ? `<span class="psn-disc">-${Math.round(Number(psn.discount_pct))}%</span>` : "";
+    currVal != null && Number(psn.discount_pct) > 0
+      ? `<span class="psn-disc">-${Math.round(Number(psn.discount_pct))}%</span>`
+      : "";
   const plusHtml = psn.ps_plus_included ? `<span class="psn-plus-tag">PS Plus</span>` : "";
 
   const tipParts = [`PlayStation Store India${psn.edition_title ? ` — ${psn.edition_title}` : ""}`];
-  if (currVal != null) tipParts.push(`Price: ${currVal === 0 ? "Free" : formatInr(currVal)}`);
+  if (currVal != null) tipParts.push(`Price: ${formatInr(currVal)}`);
   if (hasSale) tipParts.push(`MRP: ${formatInr(baseVal)} (-${Math.round(Number(psn.discount_pct || 0))}%)`);
   if (psn.ps_plus_included) tipParts.push("Included with PS Plus");
   if (psn.stale) tipParts.push("Cached snapshot");
@@ -2030,6 +2096,7 @@ function buildPsnInlineHtml(row) {
   const bestInUsed = row.best_in_used || row.best_used_in;
   const digitalCheaper =
     currVal != null &&
+    currVal > 0 &&
     bestInUsed &&
     Number.isFinite(Number(bestInUsed.price_inr)) &&
     currVal < Number(bestInUsed.price_inr);
@@ -2039,42 +2106,31 @@ function buildPsnInlineHtml(row) {
   return `${pillHtml}${cheaperBadge}`;
 }
 
+function buildWave2BadgesHtml(g) {
+  if (!g) return "";
+  const parts = [];
+  if (g.offline_status) {
+    const map = {
+      playable: { label: "Offline Playable", cls: "upgrade-badge free" },
+      patch_required: { label: "Patch Req.", cls: "upgrade-badge paid" },
+      online_required: { label: "Online Req.", cls: "status-bad" },
+    };
+    const meta = map[g.offline_status];
+    if (meta) {
+      parts.push(
+        `<span class="tag-chip ${meta.cls}" title="${escapeHtml(g.offline_note || meta.label)}">${escapeHtml(meta.label)}</span>`
+      );
+    }
+  }
+  return parts.join("");
+}
+
 function buildGameCellHtml(row) {
   const g = row.game;
-  const cfg = state.userConfig || loadUserConfig();
-  const prefSet = new Set(cfg.preferredTags || []);
-  const rowIdx = state.searchIndexById.get(g.id);
-  const rareTag = (g.tags || []).includes("rare") ? `<span class="tag-chip rare">★ Rare</span>` : "";
-  const cheaperInInfo = rowIdx ? rowIdx.cheaperInInfo : null;
-  const cheaperInBadge = cheaperInInfo
-    ? `<span class="tag-chip cheaper-in-badge" title="${escapeHtml(`Cheaper in India than UK by ₹${cheaperInInfo.diffInr.toLocaleString("en-IN")} (${cheaperInInfo.inPrice} IN vs ${cheaperInInfo.ukPrice} at ${cheaperInInfo.ukStore})`)}">Cheaper in IN</span>`
-    : "";
   const upgBadge = buildUpgradeBadgeHtml(g);
   const perfBadge = buildPerfBadgeHtml(g);
-  const psnHtml = buildPsnInlineHtml(row);
-  const mumbaiList = rowIdx ? rowIdx.mumbaiBranches : getRowMumbaiBranches(row);
-  const mumbaiBadge =
-    mumbaiList && mumbaiList.length
-      ? `<span class="tag-chip mumbai-branch-pill" title="${escapeHtml(`In stock at Mumbai CeX: ${mumbaiList.join(", ")}`)}">Mumbai CeX</span>`
-      : "";
-  const buyBadge =
-    rowIdx && rowIdx.targetHit
-      ? `<span class="tag-chip buy-target-badge" title="${escapeHtml(`Target price hit: Best India ₹${Math.round(rowIdx.inBestInr)} ≤ Target ₹${Math.round(rowIdx.targetPrice)}`)}">BUY ≤ ₹${Math.round(rowIdx.targetPrice).toLocaleString("en-IN")}</span>`
-      : "";
   const catCls = categoryClass(g.category);
   const yearStr = g.year ? `(${g.year})` : "";
-  const genres = getDisplayGenreTags(g).slice(0, 3);
-  const genreHtml = genres.length
-    ? `<span class="row-genres">${genres
-        .map((t) => (prefSet.has(t) ? `<span class="pref-hit">${escapeHtml(t)}</span>` : escapeHtml(t)))
-        .join(" · ")}</span>`
-    : "";
-  const pendingScrape = Number(row.total_listings || 0) === 0;
-  const countTxt = pendingScrape
-    ? "Pending scrape"
-    : state.staticMode
-    ? `${row.in_stock_count} in stock`
-    : `${row.in_stock_count} in stock · ${row.oos_count} OOS`;
   return `
     <div class="game-row-wrap">
       ${buildThumbHtml(g)}
@@ -2084,15 +2140,8 @@ function buildGameCellHtml(row) {
         </button>
         <div class="game-meta">
           <span class="tag-chip ${catCls}">${escapeHtml(g.category)}</span>
-          ${rareTag}
           ${upgBadge}
           ${perfBadge}
-          ${psnHtml}
-          ${mumbaiBadge}
-          ${buyBadge}
-          ${cheaperInBadge}
-          ${genreHtml}
-          <span>${countTxt}</span>
         </div>
       </div>
     </div>
@@ -2227,7 +2276,6 @@ function buildCatalogTableRows(tbody, rows) {
       const bestNew = row.best_new || null;
       const inVal = bestIn ? bestIn.price_inr : 999999999;
       const ovVal = bestAll ? bestAll.price_inr : 999999999;
-      const atlVal = row.all_time_low ? row.all_time_low.price_inr : 999999999;
       const newVal = bestNew ? bestNew.price_inr : 999999999;
       const isPending = Number(row.total_listings || 0) === 0;
       const showNewRegion = Boolean(bestNew && bestNew.region && bestNew.region !== "IN");
@@ -2235,15 +2283,14 @@ function buildCatalogTableRows(tbody, rows) {
       return `
         <tr data-id="${escapeHtml(g.id)}" data-row-detail-id="${escapeHtml(g.id)}">
           <td data-value="${escapeHtml(g.title)}">${buildGameCellHtml(row)}</td>
-          <td data-label="Best India" data-value="${inVal}">${renderPricePill(bestIn, "", { pendingScrape: isPending, showCondition: true })}</td>
+          <td data-label="Best Price in India" data-value="${inVal}">${renderPricePill(bestIn, "", { pendingScrape: isPending, showCondition: true })}</td>
           <td data-label="Cheapest Overall" data-value="${ovVal}">${renderPricePill(bestAll, "best-overall", { pendingScrape: isPending, showRegion: true, showCondition: true })}</td>
-          <td data-label="All-Time Low" data-value="${atlVal}">${renderAtlCell(row.all_time_low, row)}</td>
           <td data-label="New" data-value="${newVal}">${renderPricePill(bestNew, row.has_new_deal ? "new-deal" : "", { pendingScrape: isPending, showRegion: showNewRegion, showCondition: true })}</td>
         </tr>
       `;
     },
-    5,
-    `<tr><td colspan="5" class="muted">No matching games.</td></tr>`
+    4,
+    `<tr><td colspan="4" class="muted">No matching games.</td></tr>`
   );
 }
 
@@ -2376,6 +2423,7 @@ function renderPurchasedTable() {
   if (incBtn) incBtn.setAttribute("aria-pressed", String(Boolean(state.filterIncompletePurchased)));
 
   populateRouletteTagOptions();
+  updateWave2BacklogControls();
 
   const selectedTags = state.selectedTags || [];
   const filtered = sortPurchasedItems(
@@ -2710,7 +2758,13 @@ function computeDigestSignals() {
     }
     const psn = row.digital_psn_in;
     const inUsed = row.best_in_used || row.best_used_in;
-    if (psn && psn.current_price_inr != null && inUsed && Number(psn.current_price_inr) < Number(inUsed.price_inr)) {
+    if (
+      psn &&
+      psn.current_price_inr != null &&
+      Number(psn.current_price_inr) > 0 &&
+      inUsed &&
+      Number(psn.current_price_inr) < Number(inUsed.price_inr)
+    ) {
       const diff = Math.round(Number(inUsed.price_inr) - Number(psn.current_price_inr));
       if (Number(psn.discount_pct) > 0 || diff >= 50) {
         psnCheaper.push({ row, psnPrice: Number(psn.current_price_inr), diff });
@@ -2916,12 +2970,11 @@ function buildCombinedSeriesPoints(wishlistId, fallbackRows, curInBest, curOvera
   const basePts = (state.historyMap && state.historyMap[wishlistId]) || [];
   for (const pt of basePts) {
     if (!Array.isArray(pt) || pt.length < 4) continue;
-    byBucket.set(String(pt[0]), [
-      String(pt[0]),
-      pt[1] != null ? Number(pt[1]) : null,
-      pt[2] != null ? Number(pt[2]) : null,
-      pt[3] != null ? Number(pt[3]) : null,
-    ]);
+    const pIn = pt[1] != null && Number(pt[1]) > 0 ? Number(pt[1]) : null;
+    const pAll = pt[2] != null && Number(pt[2]) > 0 ? Number(pt[2]) : null;
+    const pPsn = pt[3] != null && Number(pt[3]) > 0 ? Number(pt[3]) : null;
+    if (pIn == null && pAll == null && pPsn == null) continue;
+    byBucket.set(String(pt[0]), [String(pt[0]), pIn, pAll, pPsn]);
   }
   if (Array.isArray(fallbackRows) && fallbackRows.length) {
     const agg = new Map();
@@ -2943,14 +2996,18 @@ function buildCombinedSeriesPoints(wishlistId, fallbackRows, curInBest, curOvera
       }
     }
   }
-  if (curInBest || curOverall || (curPsn && curPsn.current_price_inr != null)) {
+  const validCurPsn =
+    curPsn && curPsn.current_price_inr != null && Number(curPsn.current_price_inr) > 0
+      ? Number(curPsn.current_price_inr)
+      : null;
+  if (curInBest || curOverall || validCurPsn != null) {
     const curBkt = toUtc12hBucket(state.snapshotUpdatedAt || new Date().toISOString());
     if (curBkt && !byBucket.has(curBkt)) {
       byBucket.set(curBkt, [
         curBkt,
         curInBest ? Number(curInBest.price_inr) : null,
         curOverall ? Number(curOverall.price_inr) : null,
-        curPsn && curPsn.current_price_inr != null ? Number(curPsn.current_price_inr) : null,
+        validCurPsn,
       ]);
     }
   }
@@ -2968,7 +3025,7 @@ function buildSparklineHtml(wishlistId, fallbackRows, curInBest, curOverall, cur
           <strong>Price Trend</strong>
           <span class="muted" style="font-size:0.78rem">${pts.length} snapshot point</span>
         </div>
-        <p class="muted" style="font-size:0.82rem;margin:0">Trend builds automatically with each 12-hour refresh.</p>
+        <p class="muted" style="font-size:0.82rem;margin:0">Trend builds automatically with each daily (24-hour) refresh.</p>
       </div>
     `;
   }
@@ -3047,9 +3104,9 @@ function buildSparklineHtml(wishlistId, fallbackRows, curInBest, curOverall, cur
         <line x1="${pxLeft}" y1="${pyTop}" x2="${pxRight}" y2="${pyTop}" stroke="rgba(148,163,184,0.16)" stroke-dasharray="2 3"/>
         <line x1="${pxLeft}" y1="${(pyTop + pyBottom) / 2}" x2="${pxRight}" y2="${(pyTop + pyBottom) / 2}" stroke="rgba(148,163,184,0.12)" stroke-dasharray="2 3"/>
         <line x1="${pxLeft}" y1="${pyBottom}" x2="${pxRight}" y2="${pyBottom}" stroke="rgba(148,163,184,0.22)"/>
-        ${buildSeries(2, "dot-all", "Overall", "#38bdf8", false)}
-        ${buildSeries(1, "dot-in", "India", "#34d399", false)}
-        ${buildSeries(3, "dot-psn", "PSN IN", "#c084fc", true)}
+        ${buildSeries(2, "dot-all", "Overall", "#0070D1", false)}
+        ${buildSeries(1, "dot-in", "India", "#1FAA8C", false)}
+        ${buildSeries(3, "dot-psn", "PSN IN", "#A363D9", true)}
       </svg>
       <div class="sparkline-footer">
         <span class="muted mono" style="font-size:0.72rem">${escapeHtml(firstLabel)} -> ${escapeHtml(lastLabel)} (${pts.length} pts)</span>
@@ -3074,15 +3131,51 @@ function populateRouletteTagOptions() {
   sel.value = sorted.includes(prev) ? prev : "ALL";
 }
 
+function updateWave2BacklogControls() {
+  const list = state.purchased || [];
+  const withHltb = list.filter((p) => Number(p.hltb_main_hrs) > 0);
+  const clockEl = document.getElementById("pur-backlog-clock-chip");
+  const u15Wrap = document.getElementById("pur-roulette-under15-wrap");
+  const u15Cb = document.getElementById("pur-roulette-under15");
+
+  if (!withHltb.length) {
+    if (clockEl) clockEl.hidden = true;
+    if (u15Wrap) u15Wrap.hidden = true;
+    if (u15Cb) {
+      u15Cb.checked = false;
+      u15Cb.disabled = true;
+    }
+    return;
+  }
+
+  const remainingHrs = list
+    .filter((p) => {
+      const st = playStatusMeta(p.play_status).value;
+      return (st === "unplayed" || st === "playing") && Number(p.hltb_main_hrs) > 0;
+    })
+    .reduce((sum, p) => sum + Number(p.hltb_main_hrs), 0);
+
+  if (clockEl) {
+    clockEl.hidden = false;
+    clockEl.textContent = `Backlog Clock: ${Math.round(remainingHrs)}h remaining`;
+    clockEl.title = `Remaining main story hours across ${withHltb.length} HLTB-tagged owned discs`;
+  }
+  if (u15Wrap) u15Wrap.hidden = false;
+  if (u15Cb) u15Cb.disabled = false;
+}
+
 function rollPlayNextRoulette() {
   const box = document.getElementById("pur-roulette-result");
   if (!box) return;
   const plat = document.getElementById("pur-roulette-plat")?.value || "ALL";
   const tag = document.getElementById("pur-roulette-tag")?.value || "ALL";
   const includeFaulty = Boolean(document.getElementById("pur-roulette-include-faulty")?.checked);
+  const under15Cb = document.getElementById("pur-roulette-under15");
+  const under15Only = Boolean(under15Cb && !under15Cb.disabled && under15Cb.checked);
 
   let pool = state.purchased.filter((p) => {
     if (!includeFaulty && p.disc_status === "faulty_play_disc") return false;
+    if (under15Only && !(Number(p.hltb_main_hrs) > 0 && Number(p.hltb_main_hrs) < 15)) return false;
     if (plat !== "ALL" && (p.platform || "PS4") !== plat) return false;
     if (tag !== "ALL" && !getDisplayGenreTags(p).includes(tag)) return false;
     return true;
@@ -3166,6 +3259,68 @@ function getCollectionStatsSummary() {
   };
 }
 
+function escapeCsvCell(val) {
+  if (val === null || val === undefined) return "";
+  const s = String(val);
+  if (/[",\r\n]/.test(s)) {
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+  return s;
+}
+
+function buildPurchasedCsv(items) {
+  const headers = [
+    "title",
+    "platform",
+    "title_id",
+    "price_paid_inr",
+    "estimated_value_inr",
+    "disc_status",
+    "play_status",
+    "hltb_main_hrs",
+    "psn_in_url",
+    "steam_url",
+    "notes",
+  ];
+  const sorted = [...(items || [])].sort(
+    (a, b) => collator.compare(a.platform || "", b.platform || "") || collator.compare(a.title || "", b.title || "")
+  );
+  const rows = [headers.join(",")];
+  for (const p of sorted) {
+    const paid = getPaidInr(p);
+    const est = p.estimated_value_inr != null ? Number(p.estimated_value_inr) : null;
+    const vals = [
+      p.title || "",
+      p.platform || "PS4",
+      p.title_id || "",
+      paid != null ? Math.round(paid) : "",
+      est != null ? Math.round(est) : "",
+      p.disc_status || "complete",
+      playStatusMeta(p.play_status).value,
+      p.hltb_main_hrs != null ? p.hltb_main_hrs : "",
+      p.psn_in_url || "",
+      p.steam_url || "",
+      p.notes || "",
+    ];
+    rows.push(vals.map(escapeCsvCell).join(","));
+  }
+  return rows.join("\r\n");
+}
+
+function downloadPurchasedCsv() {
+  const csvText = buildPurchasedCsv(state.purchased || []);
+  const blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "discvault-collection.csv";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  announce(`Exported ${(state.purchased || []).length} owned discs to discvault-collection.csv`);
+}
+
 function buildCollectionStatsShareText() {
   const s = getCollectionStatsSummary();
   const estStr = s.estMatchedCount ? `${formatInr(s.estTotal)} (${s.estMatchedCount} matched)` : "Pending scrape";
@@ -3182,63 +3337,54 @@ function drawCollectionStatsCard() {
   const w = canvas.width;
   const h = canvas.height;
 
-  // Deep PlayStation gradient background
-  const bg = ctx.createLinearGradient(0, 0, w, h);
-  bg.addColorStop(0, "#080d1a");
-  bg.addColorStop(0.55, "#0d172c");
-  bg.addColorStop(1, "#091b3a");
-  ctx.fillStyle = bg;
+  // Authentic PlayStation Dark Theme Canvas backdrop
+  ctx.fillStyle = "#0A0A0D";
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle radial glow
-  const glow = ctx.createRadialGradient(w - 130, 110, 20, w - 130, 110, 320);
-  glow.addColorStop(0, "rgba(0, 112, 209, 0.34)");
-  glow.addColorStop(1, "rgba(0, 112, 209, 0)");
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "#131418";
+  ctx.fillRect(20, 20, w - 40, h - 40);
 
   // Outer card frame
-  ctx.strokeStyle = "rgba(96, 165, 250, 0.35)";
+  ctx.strokeStyle = "#2B2E38";
   ctx.lineWidth = 2;
-  ctx.strokeRect(18, 18, w - 36, h - 36);
+  ctx.strokeRect(20, 20, w - 40, h - 40);
 
   // Vector Optical Disc emblem
   const cx = 80;
   const cy = 76;
   const discGrad = ctx.createLinearGradient(cx - 28, cy - 28, cx + 28, cy + 28);
-  discGrad.addColorStop(0, "#38bdf8");
-  discGrad.addColorStop(0.5, "#0070d1");
+  discGrad.addColorStop(0, "#0070D1");
   discGrad.addColorStop(1, "#003791");
   ctx.beginPath();
   ctx.arc(cx, cy, 28, 0, Math.PI * 2);
   ctx.fillStyle = discGrad;
   ctx.fill();
-  ctx.strokeStyle = "#93c5fd";
+  ctx.strokeStyle = "#4A90E2";
   ctx.lineWidth = 2;
   ctx.stroke();
 
   ctx.beginPath();
   ctx.arc(cx, cy, 10, 0, Math.PI * 2);
-  ctx.fillStyle = "#080c14";
+  ctx.fillStyle = "#0A0A0D";
   ctx.fill();
-  ctx.strokeStyle = "#60a5fa";
+  ctx.strokeStyle = "#2B2E38";
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
   // Header typography
-  ctx.fillStyle = "#f1f5f9";
+  ctx.fillStyle = "#FFFFFF";
   ctx.font = "700 32px system-ui, -apple-system, Segoe UI, sans-serif";
   ctx.fillText("DiscVault Collection", 124, 72);
-  ctx.fillStyle = "#94a3b8";
+  ctx.fillStyle = "#A1A6B3";
   ctx.font = "500 16px system-ui, -apple-system, Segoe UI, sans-serif";
   ctx.fillText("Physical PS4 & PS5 Library Snapshot · Dhruv", 124, 98);
 
   // 4 Stat Cards
   const cards = [
-    { label: "TOTAL DISCS", value: `${s.totalCount}`, sub: `${s.ps4Count} PS4  ·  ${s.ps5Count} PS5`, color: "#38bdf8" },
-    { label: "TOTAL SPENT", value: formatInr(s.totalSpent), sub: `Avg ${formatInr(s.avg)} per disc`, color: "#60a5fa" },
-    { label: "EST. ONLINE VALUE", value: s.estMatchedCount ? formatInr(s.estTotal) : "N/A", sub: `${s.estMatchedCount} complete matched`, color: "#10b981" },
-    { label: "DISC HEALTH", value: `${s.completeCount} / ${s.totalCount}`, sub: `${s.incompleteCount} incomplete / faulty`, color: s.incompleteCount ? "#f59e0b" : "#10b981" },
+    { label: "TOTAL DISCS", value: `${s.totalCount}`, sub: `${s.ps4Count} PS4  ·  ${s.ps5Count} PS5`, color: "#0070D1" },
+    { label: "TOTAL SPENT", value: formatInr(s.totalSpent), sub: `Avg ${formatInr(s.avg)} per disc`, color: "#A363D9" },
+    { label: "EST. ONLINE VALUE", value: s.estMatchedCount ? formatInr(s.estTotal) : "N/A", sub: `${s.estMatchedCount} complete matched`, color: "#1FAA8C" },
+    { label: "DISC HEALTH", value: `${s.completeCount} / ${s.totalCount}`, sub: `${s.incompleteCount} incomplete / faulty`, color: s.incompleteCount ? "#D99B26" : "#1FAA8C" },
   ];
 
   const boxW = 210;
@@ -3249,9 +3395,9 @@ function drawCollectionStatsCard() {
 
   cards.forEach((c, idx) => {
     const bx = startX + idx * (boxW + gap);
-    ctx.fillStyle = "rgba(17, 24, 39, 0.88)";
+    ctx.fillStyle = "#1C1E24";
     ctx.fillRect(bx, boxY, boxW, boxH);
-    ctx.strokeStyle = "rgba(59, 130, 246, 0.35)";
+    ctx.strokeStyle = "#2B2E38";
     ctx.lineWidth = 1.5;
     ctx.strokeRect(bx, boxY, boxW, boxH);
 
@@ -3905,6 +4051,17 @@ async function markGameAsPurchased(game, priceVal, storeVal, dateVal) {
     ...(game.category ? { category: game.category } : {}),
     ...(Array.isArray(game.tags) && game.tags.length ? { tags: game.tags } : {}),
     ...(game.cover_url ? { cover_url: game.cover_url } : {}),
+    ...(game.psn_in_url ? { psn_in_url: game.psn_in_url } : {}),
+    ...(game.psn_concept_id ? { psn_concept_id: game.psn_concept_id } : {}),
+    ...(game.priority_rank != null ? { priority_rank: Number(game.priority_rank) } : {}),
+    ...(game.steam_url ? { steam_url: game.steam_url } : {}),
+    ...(game.steam_appid != null ? { steam_appid: Number(game.steam_appid) } : {}),
+    ...(game.hltb_main_hrs != null ? { hltb_main_hrs: Number(game.hltb_main_hrs) } : {}),
+    ...(game.hltb_extra_hrs != null ? { hltb_extra_hrs: Number(game.hltb_extra_hrs) } : {}),
+    ...(game.developer ? { developer: game.developer } : {}),
+    ...(game.title_id ? { title_id: game.title_id } : {}),
+    ...(game.offline_status ? { offline_status: game.offline_status } : {}),
+    ...(game.offline_note ? { offline_note: game.offline_note } : {}),
   };
 
   if (!state.staticMode) {
@@ -3969,6 +4126,16 @@ async function markGameAsPurchased(game, priceVal, storeVal, dateVal) {
               ...(removedMeta && typeof removedMeta.in_personal_wishlist === "boolean" ? { in_personal_wishlist: removedMeta.in_personal_wishlist } : {}),
               ...(Array.isArray(removedMeta?.presets) && removedMeta.presets.length ? { presets: removedMeta.presets } : {}),
               ...(removedMeta?.relevance_tier != null ? { relevance_tier: removedMeta.relevance_tier } : {}),
+              ...((removedMeta?.priority_rank ?? record.priority_rank) != null ? { priority_rank: Number(removedMeta?.priority_rank ?? record.priority_rank) } : {}),
+              ...((removedMeta?.psn_in_url || record.psn_in_url) ? { psn_in_url: removedMeta?.psn_in_url || record.psn_in_url } : {}),
+              ...((removedMeta?.steam_url || record.steam_url) ? { steam_url: removedMeta?.steam_url || record.steam_url } : {}),
+              ...((removedMeta?.steam_appid ?? record.steam_appid) != null ? { steam_appid: Number(removedMeta?.steam_appid ?? record.steam_appid) } : {}),
+              ...((removedMeta?.hltb_main_hrs ?? record.hltb_main_hrs) != null ? { hltb_main_hrs: Number(removedMeta?.hltb_main_hrs ?? record.hltb_main_hrs) } : {}),
+              ...((removedMeta?.hltb_extra_hrs ?? record.hltb_extra_hrs) != null ? { hltb_extra_hrs: Number(removedMeta?.hltb_extra_hrs ?? record.hltb_extra_hrs) } : {}),
+              ...((removedMeta?.developer || record.developer) ? { developer: removedMeta?.developer || record.developer } : {}),
+              ...((removedMeta?.title_id || record.title_id) ? { title_id: removedMeta?.title_id || record.title_id } : {}),
+              ...((removedMeta?.offline_status || record.offline_status) ? { offline_status: removedMeta?.offline_status || record.offline_status } : {}),
+              ...((removedMeta?.offline_note || record.offline_note) ? { offline_note: removedMeta?.offline_note || record.offline_note } : {}),
             };
             const filtered = items.filter((p) => p && p.id !== record.id);
             filtered.push(fullRecord);
@@ -4322,6 +4489,16 @@ async function moveGameBackToWishlist(game) {
               in_personal_wishlist: src.in_personal_wishlist !== false,
               presets: Array.isArray(src.presets) && src.presets.length ? src.presets : [src.category || "Popular Third-Party (AAA)"],
               relevance_tier: Number.isFinite(Number(src.relevance_tier)) ? Number(src.relevance_tier) : 10,
+              ...(src.priority_rank != null ? { priority_rank: Number(src.priority_rank) } : {}),
+              ...(src.psn_in_url ? { psn_in_url: src.psn_in_url } : {}),
+              ...(src.steam_url ? { steam_url: src.steam_url } : {}),
+              ...(src.steam_appid != null ? { steam_appid: Number(src.steam_appid) } : {}),
+              ...(src.hltb_main_hrs != null ? { hltb_main_hrs: Number(src.hltb_main_hrs) } : {}),
+              ...(src.hltb_extra_hrs != null ? { hltb_extra_hrs: Number(src.hltb_extra_hrs) } : {}),
+              ...(src.developer ? { developer: src.developer } : {}),
+              ...(src.title_id ? { title_id: src.title_id } : {}),
+              ...(src.offline_status ? { offline_status: src.offline_status } : {}),
+              ...(src.offline_note ? { offline_note: src.offline_note } : {}),
             };
             return { changed: true, items: [...items, restored] };
           },
@@ -4490,6 +4667,15 @@ async function openGameDetail(wishlistId) {
           ps5_features: Array.isArray(pur.ps5_features) ? pur.ps5_features : [],
           psn_in_url: pur.psn_in_url || "",
           psn_concept_id: pur.psn_concept_id || "",
+          priority_rank: pur.priority_rank != null ? Number(pur.priority_rank) : null,
+          steam_url: pur.steam_url || "",
+          steam_appid: pur.steam_appid != null ? Number(pur.steam_appid) : null,
+          hltb_main_hrs: pur.hltb_main_hrs != null ? Number(pur.hltb_main_hrs) : null,
+          hltb_extra_hrs: pur.hltb_extra_hrs != null ? Number(pur.hltb_extra_hrs) : null,
+          developer: pur.developer || "",
+          title_id: pur.title_id || "",
+          offline_status: pur.offline_status || "",
+          offline_note: pur.offline_note || "",
         }
       : null;
 
@@ -4519,38 +4705,53 @@ async function openGameDetail(wishlistId) {
   const purchaseRecord = state.purchased.find((p) => p.id === g.id) || null;
   const detailUpgBadge = buildUpgradeBadgeHtml(g);
   const detailPerfBadge = buildPerfBadgeHtml(g);
-  const detailFeatText =
-    Array.isArray(g.ps5_features) && g.ps5_features.length
-      ? `<span class="muted" style="font-size:0.78rem">${escapeHtml(g.ps5_features.join(" · "))}</span>`
-      : "";
-  const detailUpgradeNote = g.ps5_upgrade_note
-    ? `<span class="muted" style="font-size:0.78rem">${escapeHtml(g.ps5_upgrade_note)}</span>`
+  const detailWave2Badges = buildWave2BadgesHtml(g);
+  const detailTitleIdTxt = g.title_id ? `<span class="tag-chip mono">${escapeHtml(g.title_id)}</span>` : "";
+  const compatNotesList = [];
+  if (Array.isArray(g.ps5_features) && g.ps5_features.length) {
+    compatNotesList.push(...g.ps5_features);
+  }
+  if (g.ps5_upgrade_note) {
+    compatNotesList.push(g.ps5_upgrade_note);
+  }
+  if (g.offline_note) {
+    compatNotesList.push(g.offline_note);
+  }
+  if (g.developer) {
+    compatNotesList.push(`Dev: ${g.developer}`);
+  }
+  const detailNotesHtml = compatNotesList.length
+    ? `<span class="muted" style="font-size:0.78rem">${escapeHtml(compatNotesList.join(" · "))}</span>`
     : "";
   const detailCompatHtml =
-    detailUpgBadge || detailPerfBadge || detailFeatText || detailUpgradeNote
-      ? `<div class="detail-compat-strip">${detailUpgBadge}${detailPerfBadge}${detailFeatText}${detailUpgradeNote}</div>`
+    detailUpgBadge || detailPerfBadge || detailWave2Badges || detailTitleIdTxt || detailNotesHtml
+      ? `<div class="detail-compat-strip">${detailUpgBadge}${detailPerfBadge}${detailWave2Badges}${detailTitleIdTxt}${detailNotesHtml}</div>`
       : "";
 
   const psn = data.digital_psn_in || null;
   let detailPsnBarHtml = "";
-  if (psn && (psn.current_price_inr != null || psn.ps_plus_included)) {
-    const currVal = psn.current_price_inr != null ? Number(psn.current_price_inr) : null;
-    const baseVal = psn.base_price_inr != null ? Number(psn.base_price_inr) : null;
-    const hasSale = baseVal != null && currVal != null && baseVal > currVal;
+  const psnRawCurr = psn && psn.current_price_inr != null ? Number(psn.current_price_inr) : null;
+  const psnCurrVal = psnRawCurr != null && Number.isFinite(psnRawCurr) && psnRawCurr > 0 ? psnRawCurr : null;
+  const psnRawBase = psn && psn.base_price_inr != null ? Number(psn.base_price_inr) : null;
+  const psnBaseVal = psnRawBase != null && Number.isFinite(psnRawBase) && psnRawBase > 0 ? psnRawBase : null;
+  if (psn && (psnCurrVal != null || psn.ps_plus_included)) {
+    const hasSale = psnBaseVal != null && psnCurrVal != null && psnBaseVal > psnCurrVal;
     const mrpHtml = hasSale
-      ? `<del class="psn-mrp" style="font-size:0.84rem"><span class="visually-hidden">MRP </span>${escapeHtml(formatInr(baseVal))}</del>`
+      ? `<del class="psn-mrp" style="font-size:0.84rem"><span class="visually-hidden">MRP </span>${escapeHtml(formatInr(psnBaseVal))}</del>`
       : "";
     const currHtml =
-      currVal != null
-        ? `<strong style="font-family:var(--font-mono);color:#fff">${currVal === 0 ? "Free" : escapeHtml(formatInr(currVal))}</strong>`
+      psnCurrVal != null
+        ? `<strong style="font-family:var(--font-mono);color:#fff">${escapeHtml(formatInr(psnCurrVal))}</strong>`
+        : psn.ps_plus_included
+        ? `<span class="muted" style="font-size:0.85rem">Included with PS Plus</span>`
         : "";
     const discHtml =
-      Number(psn.discount_pct) > 0
+      psnCurrVal != null && Number(psn.discount_pct) > 0
         ? `<span class="psn-disc">-${Math.round(Number(psn.discount_pct))}%</span>`
         : "";
     const plusHtml = psn.ps_plus_included ? `<span class="psn-plus-tag">PS Plus Included</span>` : "";
     let endsHtml = "";
-    if (psn.discount_end_iso) {
+    if (psnCurrVal != null && psn.discount_end_iso) {
       try {
         const dt = new Date(psn.discount_end_iso);
         if (!Number.isNaN(dt.getTime())) {
@@ -4563,7 +4764,11 @@ async function openGameDetail(wishlistId) {
     const staleHtml = psn.stale ? `<span class="muted" style="font-size:0.75rem">(cached)</span>` : "";
     const bestPhysicalIn = (data.in_stock || []).find((o) => o.region === "IN" && o.condition === "used") || null;
     const digitalCheaperBadge =
-      currVal != null && bestPhysicalIn && Number.isFinite(Number(bestPhysicalIn.price_inr)) && currVal < Number(bestPhysicalIn.price_inr)
+      psnCurrVal != null &&
+      psnCurrVal > 0 &&
+      bestPhysicalIn &&
+      Number.isFinite(Number(bestPhysicalIn.price_inr)) &&
+      psnCurrVal < Number(bestPhysicalIn.price_inr)
         ? `<span class="tag-chip digital-cheaper-badge">Digital Cheaper than Used IN</span>`
         : "";
     const psnStoreUrl = psn.url || g.psn_in_url || "";
@@ -4613,6 +4818,86 @@ async function openGameDetail(wishlistId) {
 
   const stMeta = isPurchased ? discStatusMeta(purchaseRecord.disc_status) : null;
   const paidVal = isPurchased ? getPaidInr(purchaseRecord) : null;
+
+  const hltbMainHrs = g.hltb_main_hrs != null && Number(g.hltb_main_hrs) > 0 ? Number(g.hltb_main_hrs) : null;
+  const hltbExtraHrs = g.hltb_extra_hrs != null && Number(g.hltb_extra_hrs) > 0 ? Number(g.hltb_extra_hrs) : null;
+  const refCostInr = isPurchased
+    ? paidVal != null && Number(paidVal) > 0
+      ? Number(paidVal)
+      : null
+    : bestInStock && Number(bestInStock.price_inr) > 0
+    ? Number(bestInStock.price_inr)
+    : null;
+  const formatHltbHrs = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(1).replace(/\.0$/, ""));
+  const HLTB_BAR_CAP = 90;
+  const buildHltbTierRow = (label, hrs, isExtra) => {
+    const hrsStr = formatHltbHrs(hrs);
+    const barPct = Math.min(100, Math.max(4, Math.round((hrs / HLTB_BAR_CAP) * 100)));
+    const rphHtml =
+      refCostInr != null
+        ? `<span class="hltb-rph">~₹${Math.round(refCostInr / hrs).toLocaleString("en-IN")}/hr</span>`
+        : "";
+    return `
+      <div class="hltb-tier-row">
+        <div class="hltb-tier-top">
+          <span class="hltb-tier-label">${escapeHtml(label)}</span>
+          <span class="hltb-tier-val">
+            <span class="hltb-hrs">${escapeHtml(hrsStr)} hrs</span>
+            ${rphHtml}
+          </span>
+        </div>
+        <div class="hltb-bar-track" aria-hidden="true">
+          <div class="hltb-bar-fill${isExtra ? " is-extra" : ""}" style="inline-size:${barPct}%"></div>
+        </div>
+      </div>
+    `;
+  };
+  let detailHltbCardHtml = "";
+  if (hltbMainHrs != null || hltbExtraHrs != null) {
+    const tiers = [];
+    if (hltbMainHrs != null) tiers.push(buildHltbTierRow("Main Story", hltbMainHrs, false));
+    if (hltbExtraHrs != null) tiers.push(buildHltbTierRow("Main + Extras", hltbExtraHrs, true));
+    const basisNote =
+      refCostInr != null
+        ? `${isPurchased ? "Paid" : "Best IN"} ${formatInr(refCostInr)} ÷ hours`
+        : "Runtime scale (90h cap)";
+    detailHltbCardHtml = `
+      <div id="detail-hltb-card" class="detail-hltb-card">
+        <div class="hltb-hdr">
+          <strong>HowLongToBeat</strong>
+          <span class="hltb-hdr-sub mono">${escapeHtml(basisNote)}</span>
+        </div>
+        <div class="hltb-tier-grid">${tiers.join("")}</div>
+      </div>
+    `;
+  }
+
+  const quickPsnUrl = (psn && psn.url) || g.psn_in_url || "";
+  const quickSteamUrl = g.steam_url || "";
+  const ytQuery = encodeURIComponent(`${g.title || ""} ${g.platform || ""} gameplay`.trim()).replace(/%20/g, "+");
+  const ebayQuery = encodeURIComponent(`${g.title || ""} ${g.platform || ""}`.trim()).replace(/%20/g, "+");
+  const carousellQuery = encodeURIComponent(`${g.title || ""} ${g.platform || ""}`.trim());
+  const quickLinkBtns = [];
+  if (quickPsnUrl) {
+    quickLinkBtns.push(
+      `<a href="${escapeHtml(quickPsnUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-compact">PlayStation Store ↗</a>`
+    );
+  }
+  if (quickSteamUrl) {
+    quickLinkBtns.push(
+      `<a href="${escapeHtml(quickSteamUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-compact">Steam ↗</a>`
+    );
+  }
+  quickLinkBtns.push(
+    `<a href="https://www.youtube.com/results?search_query=${ytQuery}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-compact">YouTube Gameplay ↗</a>`
+  );
+  quickLinkBtns.push(
+    `<a href="https://www.ebay.com/sch/i.html?_nkw=${ebayQuery}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-compact">eBay Search ↗</a>`
+  );
+  quickLinkBtns.push(
+    `<a href="https://www.carousell.sg/search/${carousellQuery}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-compact">Carousell SG ↗</a>`
+  );
+  const detailQuickLinksHtml = `<div id="detail-quick-links" class="detail-quick-links" role="group" aria-label="External game links">${quickLinkBtns.join("")}</div>`;
 
   const purchaseBarHtml = isPurchased
     ? `
@@ -4712,12 +4997,10 @@ async function openGameDetail(wishlistId) {
           .map((it) => {
             const branches = it.store_id === "cex_in" ? getOfferBranches(it) : [];
             const mumbaiList = it.store_id === "cex_in" ? branches.filter((b) => isMumbaiBranch(b)) : [];
-            const mumbaiBadgesHtml = mumbaiList.length
-              ? `<div class="cex-mumbai-row">${mumbaiList.map((b) => `<span class="cex-branch-chip is-mumbai">${escapeHtml(b)}</span>`).join("")}</div>`
-              : "";
+            const mumbaiCountNote = mumbaiList.length > 0 ? ` (${mumbaiList.length} in Mumbai)` : "";
             const branchesCollapseHtml =
               branches.length > 0
-                ? `<details class="cex-branches-collapse"><summary>All ${branches.length} CeX branches</summary><div class="cex-branch-list">${branches
+                ? `<details class="cex-branches-collapse"><summary>All ${branches.length} CeX branches${mumbaiCountNote}</summary><div class="cex-branch-list">${branches
                     .map((b) => `<span class="cex-branch-chip${isMumbaiBranch(b) ? " is-mumbai" : ""}">${escapeHtml(b)}</span>`)
                     .join("")}</div></details>`
                 : "";
@@ -4728,7 +5011,6 @@ async function openGameDetail(wishlistId) {
             <td><span class="cond-mini-pill ${String(it.condition).toLowerCase() === "new" ? "new" : "used"}">${escapeHtml(String(it.condition).toUpperCase())}</span></td>
             <td>
               <span class="stock-badge in">${escapeHtml(formatCleanInStockDetail(it.stock_detail))}</span>
-              ${mumbaiBadgesHtml}
               ${branchesCollapseHtml}
             </td>
             <td>${renderPricePill(it, "", { showCondition: false })}</td>
@@ -4744,19 +5026,52 @@ async function openGameDetail(wishlistId) {
     { label: "Singapore", code: "SG", items: inOffersSg },
   ]
     .filter((grp) => grp.items.length > 0)
-    .map(
-      (grp) => `
+    .map((grp) => {
+      let visibleItems = grp.items;
+      let extraCcItems = [];
+      if (grp.code === "UK") {
+        visibleItems = [];
+        let ccShown = 0;
+        for (const it of grp.items) {
+          if (it.store_id === "cashconverters_uk") {
+            if (ccShown < 3) {
+              visibleItems.push(it);
+              ccShown += 1;
+            } else {
+              extraCcItems.push(it);
+            }
+          } else {
+            visibleItems.push(it);
+          }
+        }
+      }
+      const extraCcHtml =
+        extraCcItems.length > 0
+          ? `
+            <details class="oos-collapse cc-extra-collapse">
+              <summary>Show ${extraCcItems.length} more Cash Converters offer${extraCcItems.length === 1 ? "" : "s"}</summary>
+              <div tabindex="0" role="region" aria-label="Additional Cash Converters UK offers" class="table-wrapper">
+                <table class="data-table">
+                  <thead><tr><th>Title</th><th>Store</th><th>Cond</th><th>Stock</th><th>Price</th></tr></thead>
+                  <tbody>${renderDetailOfferRows(extraCcItems, "")}</tbody>
+                </table>
+              </div>
+            </details>
+          `
+          : "";
+      return `
       <div class="detail-region-subsection">
         <h4 class="detail-region-heading">${escapeHtml(grp.label)} <span class="region-mini-pill">${escapeHtml(grp.code)}</span> (${grp.items.length})</h4>
         <div tabindex="0" role="region" aria-label="${escapeHtml(`${grp.label} in-stock offers`)}" class="table-wrapper">
           <table class="data-table">
             <thead><tr><th>Title</th><th>Store</th><th>Cond</th><th>Stock</th><th>Price</th></tr></thead>
-            <tbody>${renderDetailOfferRows(grp.items, `No in-stock offers in ${grp.label}.`)}</tbody>
+            <tbody>${renderDetailOfferRows(visibleItems, `No in-stock offers in ${grp.label}.`)}</tbody>
           </table>
         </div>
+        ${extraCcHtml}
       </div>
-    `
-    )
+    `;
+    })
     .join("");
 
   const outsideCount = inOffersUk.length + inOffersIe.length + inOffersSg.length;
@@ -4827,6 +5142,8 @@ async function openGameDetail(wishlistId) {
     ${purchaseBarHtml}
     ${detailCompatHtml}
     <div class="meta-chip" style="align-self:flex-start">All-Time Low (In Stock): ${escapeHtml(atlStr)}</div>
+    ${detailQuickLinksHtml}
+    ${detailHltbCardHtml}
     ${sparkSlotHtml}
     ${detailPsnBarHtml}
     <h3 style="margin:0">India Stores (In Stock) (${inOffersIndia.length})</h3>
@@ -5011,7 +5328,7 @@ const REGION_LABELS = {
 function renderStorePreferencesUI() {
   const container = document.getElementById("store-prefs-regions");
   if (!container) return;
-  const prefs = getEffectiveStorePrefs();
+  const prefs = getEffectiveStorePrefs().filter((s) => !DEFUNCT_STORE_IDS.has(s.store_id));
   const byRegion = { IN: [], UK: [], IE: [], SG: [] };
   for (const s of prefs) {
     if (byRegion[s.region]) byRegion[s.region].push(s);
@@ -5086,7 +5403,7 @@ async function persistStorePreferencesMap(nextMap) {
             }
             let changed = false;
             const updatedStores = doc.stores.map((s) => {
-              if (!s || !s.store_id || !Object.hasOwn(nextMap, s.store_id)) return s;
+              if (!s || !s.store_id || DEFUNCT_STORE_IDS.has(s.store_id) || !Object.hasOwn(nextMap, s.store_id)) return s;
               const nextVal = Boolean(nextMap[s.store_id]);
               if (Boolean(s.enabled_in_ui) !== nextVal || Boolean(s.enabled_in_scrape) !== nextVal) {
                 changed = true;
@@ -5212,7 +5529,7 @@ async function importProfileFromFile(file) {
     }
     const cfg = state.userConfig || loadUserConfig();
     if (PRESET_FILTERS.includes(rawProf.activePreset)) cfg.activePreset = rawProf.activePreset;
-    if (["relevance", "price_asc", "price_desc", "alpha"].includes(rawProf.sortBy)) cfg.sortBy = rawProf.sortBy;
+    if (["relevance", "price_asc", "price_desc", "discount_desc", "alpha"].includes(rawProf.sortBy)) cfg.sortBy = rawProf.sortBy;
     if (Array.isArray(rawProf.purchased)) cfg.purchasedOverrides = sanitizePurchasedList(rawProf.purchased);
     if (Array.isArray(rawProf.unpurchasedSeedIds)) cfg.unpurchasedSeedIds = rawProf.unpurchasedSeedIds.map(String);
     if (rawProf.personalWishlistOverrides && typeof rawProf.personalWishlistOverrides === "object") {
@@ -5362,14 +5679,6 @@ function setupTabs() {
     const presetBar = document.getElementById("preset-pills-bar");
     if (presetBar) {
       presetBar.hidden = isPur;
-    }
-    const nearAtlBtn = document.getElementById("near-atl-btn");
-    if (nearAtlBtn) {
-      nearAtlBtn.hidden = isPur;
-    }
-    const mumbaiBtn = document.getElementById("mumbai-only-btn");
-    if (mumbaiBtn) {
-      mumbaiBtn.hidden = isPur;
     }
     syncSortToolbarForTab();
     renderTagFilterControls();
@@ -5543,6 +5852,7 @@ function wireEvents() {
     }
   });
   document.getElementById("pur-roulette-btn")?.addEventListener("click", rollPlayNextRoulette);
+  document.getElementById("pur-export-csv-btn")?.addEventListener("click", downloadPurchasedCsv);
   document.getElementById("pur-share-card-btn")?.addEventListener("click", () => {
     drawCollectionStatsCard();
     const tip = document.getElementById("stats-copy-tip");
@@ -5603,8 +5913,6 @@ function wireEvents() {
       const inp = document.getElementById("quick-search-input");
       inp?.focus();
       inp?.select();
-    } else if (e.key === "a" || e.key === "A") {
-      document.getElementById("near-atl-btn")?.click();
     } else if (e.key >= "1" && e.key <= "4") {
       const ids = ["tab-ps4", "tab-ps5", "tab-insights", "tab-purchased"];
       state.activateTabById?.(ids[Number(e.key) - 1], false);
@@ -5647,75 +5955,6 @@ function wireEvents() {
     renderTagFilterControls();
     renderAllTables();
     announce("Cleared tag filters");
-  });
-
-  document.getElementById("near-atl-btn")?.addEventListener("click", (e) => {
-    state.nearAtlOnly = !state.nearAtlOnly;
-    e.currentTarget.setAttribute("aria-pressed", String(state.nearAtlOnly));
-    renderAllTables();
-    announce(
-      state.nearAtlOnly
-        ? "Showing only games within 10% of All-Time Low"
-        : "Showing all price levels"
-    );
-  });
-
-  document.getElementById("mumbai-only-btn")?.addEventListener("click", (e) => {
-    state.mumbaiOnly = !state.mumbaiOnly;
-    e.currentTarget.setAttribute("aria-pressed", String(state.mumbaiOnly));
-    renderAllTables();
-    announce(
-      state.mumbaiOnly
-        ? "Showing only games in stock at Mumbai CeX branches"
-        : "Showing all locations"
-    );
-  });
-
-  document.getElementById("digest-dismiss-btn")?.addEventListener("click", () => {
-    try {
-      localStorage.setItem(DIGEST_DISMISSED_KEY, String(state.snapshotUpdatedAt || "local"));
-    } catch {
-      // ignore
-    }
-    const strip = document.getElementById("digest-strip");
-    if (strip) strip.hidden = true;
-    announce("Dismissed digest bar until next refresh");
-  });
-
-  document.getElementById("digest-chips")?.addEventListener("click", (e) => {
-    const chip = e.target.closest("[data-digest-action]");
-    if (!chip) return;
-    const action = chip.dataset.digestAction;
-    const gid = chip.dataset.digestGameId;
-    const plat = chip.dataset.digestPlat;
-    if (action === "detail" && gid) {
-      openGameDetail(gid);
-      return;
-    }
-    if (action === "filter_mumbai") {
-      const cfg = state.userConfig || loadUserConfig();
-      cfg.activePreset = "My Wishlist";
-      saveUserConfig();
-      state.mumbaiOnly = true;
-      document.getElementById("mumbai-only-btn")?.setAttribute("aria-pressed", "true");
-      state.activateTabById?.(plat === "PS5" ? "tab-ps5" : "tab-ps4", false);
-      recomputeAndRenderViews();
-      return;
-    }
-    if (action === "filter_rare") {
-      const cfg = state.userConfig || loadUserConfig();
-      cfg.activePreset = "Rare Only";
-      saveUserConfig();
-      state.activateTabById?.(plat === "PS5" ? "tab-ps5" : "tab-ps4", false);
-      recomputeAndRenderViews();
-      return;
-    }
-    if (action === "filter_atl") {
-      state.nearAtlOnly = true;
-      document.getElementById("near-atl-btn")?.setAttribute("aria-pressed", "true");
-      state.activateTabById?.(plat === "PS5" ? "tab-ps5" : "tab-ps4", false);
-      renderAllTables();
-    }
   });
 
   document.getElementById("pur-view-table-btn")?.addEventListener("click", () => {
@@ -5875,7 +6114,7 @@ function wireEvents() {
   });
 
   document.getElementById("store-prefs-regions")?.addEventListener("change", (e) => {
-    const prefs = getEffectiveStorePrefs();
+    const prefs = getEffectiveStorePrefs().filter((s) => !DEFUNCT_STORE_IDS.has(s.store_id));
     const map = Object.fromEntries(prefs.map((s) => [s.store_id, s.enabled_in_ui !== false]));
     const regCb = e.target.closest(".store-region-cb");
     const storeCb = e.target.closest(".store-pref-cb");
@@ -5898,8 +6137,12 @@ function wireEvents() {
     cfg.enabledStoreOverrides = null;
     saveUserConfig();
     const basePrefs = (Array.isArray(state.storePrefs) && state.storePrefs.length ? state.storePrefs : FALLBACK_STORE_PREFS);
-    const resetMap = Object.fromEntries(basePrefs.map((s) => [s.store_id, true]));
-    state.storePrefs = basePrefs.map((s) => ({ ...s, enabled_in_ui: true }));
+    const resetMap = Object.fromEntries(basePrefs.map((s) => [s.store_id, !DEFUNCT_STORE_IDS.has(s.store_id)]));
+    state.storePrefs = basePrefs.map((s) => ({
+      ...s,
+      enabled_in_ui: !DEFUNCT_STORE_IDS.has(s.store_id),
+      enabled_in_scrape: DEFUNCT_STORE_IDS.has(s.store_id) ? false : s.enabled_in_scrape,
+    }));
     recomputeAndRenderViews();
     if (!state.staticMode) {
       try {
@@ -5984,10 +6227,6 @@ function wireEvents() {
   });
 
   const pwDlg = document.getElementById("personal-wishlist-dialog");
-  document.getElementById("personal-wishlist-btn")?.addEventListener("click", () => {
-    renderPersonalWishlistModal();
-    pwDlg.showModal();
-  });
   document.getElementById("pw-close-btn")?.addEventListener("click", () => pwDlg.close());
   document.getElementById("pw-search-input")?.addEventListener("input", (e) => {
     state.pwSearchText = e.target.value;
@@ -6102,6 +6341,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (["platform", "franchise", "play_status"].includes(savedGroup)) state.purchasedShelfGroup = savedGroup;
   } catch {}
   loadUserConfig();
+  renderFxBadge();
   renderProfileHeaderChip();
   renderPresetPillsBar();
   renderTagFilterControls();
